@@ -4045,6 +4045,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share details'**
   String get walletShareDetails;
+
+  /// Heading of the tip card on the order tracking screen, before a delivery partner is assigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank your delivery partner'**
+  String get tipTitle;
+
+  /// Heading of the tip card once the delivery partner is known. {name} is their first name.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank {name} with a tip'**
+  String tipTitleNamed(String name);
+
+  /// Line under the tip card heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Every rupee of your tip goes to your delivery partner, paid out after delivery.'**
+  String get tipBody;
+
+  /// Chip that opens a box to type a tip amount of your own.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get tipOther;
+
+  /// Button that pays the chosen tip from the wallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount} tip'**
+  String tipPay(String amount);
+
+  /// Button when the wallet is short: it adds money to the wallet first, then pays the tip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {amount} and pay tip'**
+  String tipAddAndPay(String amount);
+
+  /// Small line under the tip button.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from your wallet · Balance {balance}'**
+  String tipFromWallet(String balance);
+
+  /// Small line under the tip button when the wallet does not have enough.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet has {balance}. We\'ll add money first, then pay the {amount} tip.'**
+  String tipWalletShort(String balance, String amount);
+
+  /// Message after a tip is paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! Your {amount} tip goes to your delivery partner.'**
+  String tipThanksSnack(String amount);
+
+  /// Heading of the tip card after paying a tip.
+  ///
+  /// In en, this message translates to:
+  /// **'You tipped {amount}'**
+  String tipPaidTitle(String amount);
+
+  /// Line under 'You tipped', before a delivery partner is assigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! All of it goes to your delivery partner.'**
+  String get tipPaidBody;
+
+  /// Line under 'You tipped'. {name} is the delivery partner's first name.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! All of it goes to {name}.'**
+  String tipPaidBodyNamed(String name);
+
+  /// Heading of the tip card when the order was cancelled and the tip returned.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {amount} tip is back in your wallet'**
+  String tipRefundedTitle(String amount);
+
+  /// Line under the refunded tip heading.
+  ///
+  /// In en, this message translates to:
+  /// **'The order was cancelled, so we returned your tip.'**
+  String get tipRefundedBody;
+
+  /// Title of the sheet for typing a tip amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a tip amount'**
+  String get tipOtherTitle;
+
+  /// Placeholder in the tip amount box.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get tipOtherHint;
+
+  /// Allowed range for a typed tip amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Between {min} and {max}'**
+  String tipOtherRange(String min, String max);
+
+  /// Button that confirms a typed tip amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this amount'**
+  String get tipOtherDone;
+
+  /// Under the delivery partner's name in the chat: which order it is about.
+  ///
+  /// In en, this message translates to:
+  /// **'{restaurant} order'**
+  String riderChatOrderFrom(String restaurant);
+
+  /// Note at the top of the chat with the delivery partner.
+  ///
+  /// In en, this message translates to:
+  /// **'Your delivery partner may be riding'**
+  String get riderChatRidingTitle;
+
+  /// Line under 'Your delivery partner may be riding'.
+  ///
+  /// In en, this message translates to:
+  /// **'They\'ll reply when it\'s safe to stop.'**
+  String get riderChatRidingBody;
+
+  /// Empty chat, before the partner's name is known.
+  ///
+  /// In en, this message translates to:
+  /// **'Send your delivery partner a quick note about your delivery.'**
+  String get riderChatEmpty;
+
+  /// Empty chat. {name} is the delivery partner's first name.
+  ///
+  /// In en, this message translates to:
+  /// **'Send {name} a quick note about your delivery.'**
+  String riderChatEmptyNamed(String name);
+
+  /// Placeholder in the chat's text box.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a message'**
+  String get riderChatHint;
+
+  /// Under a chat message that is being sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get riderChatSending;
+
+  /// Under a chat message the server has received.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get riderChatSent;
+
+  /// Under a chat message the delivery partner has read.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen'**
+  String get riderChatSeen;
+
+  /// Under a chat message that failed to send.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent. Tap to try again.'**
+  String get riderChatNotSent;
+
+  /// Replaces the text box once the chat with the delivery partner has closed.
+  ///
+  /// In en, this message translates to:
+  /// **'This chat has closed. For help with your order, contact support.'**
+  String get riderChatClosed;
+
+  /// Hint while listening for a spoken chat message.
+  ///
+  /// In en, this message translates to:
+  /// **'Say your message. It\'s sent when you stop talking.'**
+  String get riderChatVoiceHint;
+
+  /// When microphone access is refused in the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the microphone to speak your message. You can still type.'**
+  String get riderChatMicDenied;
+
+  /// Quick reply the customer can send to the delivery partner.
+  ///
+  /// In en, this message translates to:
+  /// **'Please leave it at the door'**
+  String get chatQrLeaveAtDoor;
+
+  /// Quick reply the customer can send to the delivery partner.
+  ///
+  /// In en, this message translates to:
+  /// **'Please call me when you arrive'**
+  String get chatQrCallOnArrival;
+
+  /// Quick reply the customer can send to the delivery partner.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m coming down'**
+  String get chatQrComingDown;
+
+  /// Quick reply the customer can send to the delivery partner.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait a few minutes'**
+  String get chatQrWaitFewMinutes;
+
+  /// Quick reply from the delivery partner, shown to the customer.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m on my way'**
+  String get chatQrOnMyWay;
+
+  /// Quick reply from the delivery partner, shown to the customer.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m at the restaurant, waiting for your food'**
+  String get chatQrAtRestaurant;
+
+  /// Quick reply from the delivery partner, shown to the customer.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve arrived'**
+  String get chatQrArrived;
+
+  /// Quick reply from the delivery partner, shown to the customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Stuck in traffic. A few more minutes'**
+  String get chatQrTraffic;
+
+  /// Quick reply from the delivery partner, shown to the customer.
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t find your address. Please call me'**
+  String get chatQrCantFind;
+
+  /// Quick reply from the delivery partner, shown to the customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Please come to the gate'**
+  String get chatQrComeToGate;
 }
 
 class _AppLocalizationsDelegate

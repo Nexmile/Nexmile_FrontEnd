@@ -2264,4 +2264,158 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get walletShareDetails => 'विवरणं सम्प्रेषयतु';
+
+  @override
+  String get tipTitle => 'प्रापणसहभागिने धन्यवादं ददातु';
+
+  @override
+  String tipTitleNamed(String name) {
+    return 'पारितोषिकं दत्त्वा $name इत्यस्मै धन्यवादं ददातु';
+  }
+
+  @override
+  String get tipBody =>
+      'भवतः पारितोषिकस्य प्रत्येकं रूप्यकं प्रापणानन्तरं भवतः प्रापणसहभागिने दीयते।';
+
+  @override
+  String get tipOther => 'अन्यत्';
+
+  @override
+  String tipPay(String amount) {
+    return '$amount पारितोषिकं ददातु';
+  }
+
+  @override
+  String tipAddAndPay(String amount) {
+    return '$amount योजयित्वा पारितोषिकं ददातु';
+  }
+
+  @override
+  String tipFromWallet(String balance) {
+    return 'भवतः धनकोशात् दीयते · शेषः $balance';
+  }
+
+  @override
+  String tipWalletShort(String balance, String amount) {
+    return 'भवतः धनकोशे $balance अस्ति। वयं प्रथमं धनं योजयिष्यामः, ततः $amount पारितोषिकं दास्यामः।';
+  }
+
+  @override
+  String tipThanksSnack(String amount) {
+    return 'धन्यवादः! भवतः $amount पारितोषिकं भवतः प्रापणसहभागिने गच्छति।';
+  }
+
+  @override
+  String tipPaidTitle(String amount) {
+    return 'भवता $amount पारितोषिकं दत्तम्';
+  }
+
+  @override
+  String get tipPaidBody =>
+      'धन्यवादः! सम्पूर्णं पारितोषिकं भवतः प्रापणसहभागिने गच्छति।';
+
+  @override
+  String tipPaidBodyNamed(String name) {
+    return 'धन्यवादः! सम्पूर्णं पारितोषिकं $name इत्यस्मै गच्छति।';
+  }
+
+  @override
+  String tipRefundedTitle(String amount) {
+    return 'भवतः $amount पारितोषिकं धनकोशं प्रत्यागतम्';
+  }
+
+  @override
+  String get tipRefundedBody =>
+      'आदेशः निरस्तः, अतः भवतः पारितोषिकं प्रत्यर्पितम्।';
+
+  @override
+  String get tipOtherTitle => 'पारितोषिकस्य राशिं लिखतु';
+
+  @override
+  String get tipOtherHint => 'राशिः';
+
+  @override
+  String tipOtherRange(String min, String max) {
+    return '$min तः $max पर्यन्तम्';
+  }
+
+  @override
+  String get tipOtherDone => 'एतं राशिं प्रयुङ्क्ताम्';
+
+  @override
+  String riderChatOrderFrom(String restaurant) {
+    return '$restaurant इत्यस्य आदेशः';
+  }
+
+  @override
+  String get riderChatRidingTitle => 'भवतः प्रापणसहभागी सम्भवतः वाहनं चालयति';
+
+  @override
+  String get riderChatRidingBody => 'सुरक्षिते स्थाने स्थित्वा उत्तरं दास्यति।';
+
+  @override
+  String get riderChatEmpty =>
+      'स्वप्रापणविषये प्रापणसहभागिने लघुसन्देशं प्रेषयतु।';
+
+  @override
+  String riderChatEmptyNamed(String name) {
+    return 'स्वप्रापणविषये $name इत्यस्मै लघुसन्देशं प्रेषयतु।';
+  }
+
+  @override
+  String get riderChatHint => 'सन्देशं लिखतु';
+
+  @override
+  String get riderChatSending => 'प्रेष्यते…';
+
+  @override
+  String get riderChatSent => 'प्रेषितम्';
+
+  @override
+  String get riderChatSeen => 'दृष्टम्';
+
+  @override
+  String get riderChatNotSent => 'न प्रेषितम्। पुनः प्रयत्नाय स्पृशतु।';
+
+  @override
+  String get riderChatClosed =>
+      'अयं वार्तालापः समापितः। आदेशविषये साहाय्यार्थं सहायकैः सह सम्पर्कं करोतु।';
+
+  @override
+  String get riderChatVoiceHint =>
+      'स्वसन्देशं वदतु। यदा भवान् वदनात् विरमति तदा सः प्रेष्यते।';
+
+  @override
+  String get riderChatMicDenied =>
+      'सन्देशं वक्तुं ध्वनिग्राहकस्य अनुमतिं ददातु। भवान् अधुना अपि टङ्कयितुं शक्नोति।';
+
+  @override
+  String get chatQrLeaveAtDoor => 'कृपया द्वारे स्थापयतु';
+
+  @override
+  String get chatQrCallOnArrival => 'आगत्य कृपया माम् आह्वयतु';
+
+  @override
+  String get chatQrComingDown => 'अधः आगच्छामि';
+
+  @override
+  String get chatQrWaitFewMinutes => 'कृपया कतिपयनिमेषान् प्रतीक्षताम्';
+
+  @override
+  String get chatQrOnMyWay => 'अहं मार्गे अस्मि';
+
+  @override
+  String get chatQrAtRestaurant => 'अहं भोजनालये अस्मि, भवतः भोजनं प्रतीक्षे';
+
+  @override
+  String get chatQrArrived => 'अहम् अत्र आगमम्';
+
+  @override
+  String get chatQrTraffic => 'वाहनसम्मर्देन विलम्बः। अन्ये कतिपयनिमेषाः';
+
+  @override
+  String get chatQrCantFind => 'भवतः सङ्केतः न लब्धः। कृपया माम् आह्वयतु';
+
+  @override
+  String get chatQrComeToGate => 'कृपया मुख्यद्वारम् आगच्छतु';
 }

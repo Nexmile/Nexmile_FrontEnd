@@ -24,6 +24,7 @@ import '../../features/permissions/permission_onboarding.dart';
 import '../../features/permissions/permissions_screen.dart';
 import '../../features/profile/devices_screen.dart';
 import '../../features/profile/profile_screen.dart';
+import '../../features/rider_chat/presentation/rider_chat_screen.dart';
 import '../../features/shell/app_shell.dart';
 import '../../features/splash/splash_screen.dart';
 import '../../features/support/presentation/support_screen.dart';
@@ -74,6 +75,9 @@ class AppRoutes {
   /// The rider, full screen. Pushed from the order screen, which owns the
   /// poll both of them read.
   static const String liveTracking = '/order/track';
+
+  /// The chat with the delivery partner, from tracking or a chat push.
+  static const String riderChat = '/order/chat';
 
   /// Ratings and reviews for one restaurant, and the screen that leaves one.
   static const String reviews = '/reviews';
@@ -222,6 +226,31 @@ class OrderArgs {
   const OrderArgs({required this.orderId});
 
   final int orderId;
+}
+
+/// Argument bundle for [AppRoutes.riderChat]. Only the order is needed: a
+/// chat opened from a notification has no name to hand, and the screen
+/// fills it in from the thread.
+@immutable
+class RiderChatArgs {
+  const RiderChatArgs({
+    required this.orderId,
+    this.riderName,
+    this.riderPhone,
+    this.restaurantName,
+  });
+
+  final int orderId;
+  final String? riderName;
+  final String? riderPhone;
+  final String? restaurantName;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RiderChatArgs && other.orderId == orderId;
+
+  @override
+  int get hashCode => orderId.hashCode;
 }
 
 /// Argument bundle for [AppRoutes.orderPlaced]: the order checkout just
@@ -380,6 +409,11 @@ class AppRouter {
           LiveTrackingScreen(orderId: args.orderId),
           settings,
         );
+
+      case AppRoutes.riderChat:
+        final Object? args = settings.arguments;
+        if (args is! RiderChatArgs) return _misroute(settings);
+        return _slideRoute(RiderChatScreen(args: args), settings);
 
       case AppRoutes.reviews:
         final Object? args = settings.arguments;

@@ -2258,4 +2258,161 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get walletShareDetails => 'বিবরণ শেয়ার করুন';
+
+  @override
+  String get tipTitle => 'আপনার ডেলিভারি পার্টনারকে ধন্যবাদ জানান';
+
+  @override
+  String tipTitleNamed(String name) {
+    return 'টিপস দিয়ে $name-কে ধন্যবাদ জানান';
+  }
+
+  @override
+  String get tipBody =>
+      'আপনার টিপসের প্রতিটি টাকা ডেলিভারির পরে আপনার ডেলিভারি পার্টনার পান।';
+
+  @override
+  String get tipOther => 'অন্য পরিমাণ';
+
+  @override
+  String tipPay(String amount) {
+    return '$amount টিপস দিন';
+  }
+
+  @override
+  String tipAddAndPay(String amount) {
+    return '$amount যোগ করে টিপস দিন';
+  }
+
+  @override
+  String tipFromWallet(String balance) {
+    return 'আপনার ওয়ালেট থেকে পেমেন্ট · ব্যালান্স $balance';
+  }
+
+  @override
+  String tipWalletShort(String balance, String amount) {
+    return 'আপনার ওয়ালেটে $balance আছে। আমরা আগে টাকা যোগ করব, তারপর $amount টিপস দেব।';
+  }
+
+  @override
+  String tipThanksSnack(String amount) {
+    return 'ধন্যবাদ! আপনার $amount টিপস আপনার ডেলিভারি পার্টনার পাবেন।';
+  }
+
+  @override
+  String tipPaidTitle(String amount) {
+    return 'আপনি $amount টিপস দিয়েছেন';
+  }
+
+  @override
+  String get tipPaidBody =>
+      'ধন্যবাদ! পুরো টিপসটাই আপনার ডেলিভারি পার্টনার পাবেন।';
+
+  @override
+  String tipPaidBodyNamed(String name) {
+    return 'ধন্যবাদ! পুরো টিপসটাই $name পাবেন।';
+  }
+
+  @override
+  String tipRefundedTitle(String amount) {
+    return 'আপনার $amount টিপস ওয়ালেটে ফেরত এসেছে';
+  }
+
+  @override
+  String get tipRefundedBody =>
+      'অর্ডার বাতিল হয়েছে, তাই আমরা আপনার টিপস ফেরত দিয়েছি।';
+
+  @override
+  String get tipOtherTitle => 'টিপসের পরিমাণ লিখুন';
+
+  @override
+  String get tipOtherHint => 'পরিমাণ';
+
+  @override
+  String tipOtherRange(String min, String max) {
+    return '$min থেকে $max-এর মধ্যে';
+  }
+
+  @override
+  String get tipOtherDone => 'এই পরিমাণ বেছে নিন';
+
+  @override
+  String riderChatOrderFrom(String restaurant) {
+    return '$restaurant-এর অর্ডার';
+  }
+
+  @override
+  String get riderChatRidingTitle =>
+      'আপনার ডেলিভারি পার্টনার হয়তো গাড়ি চালাচ্ছেন';
+
+  @override
+  String get riderChatRidingBody => 'নিরাপদে থামার পর উনি উত্তর দেবেন।';
+
+  @override
+  String get riderChatEmpty =>
+      'আপনার ডেলিভারি নিয়ে ডেলিভারি পার্টনারকে একটা ছোট মেসেজ পাঠান।';
+
+  @override
+  String riderChatEmptyNamed(String name) {
+    return 'আপনার ডেলিভারি নিয়ে $name-কে একটা ছোট মেসেজ পাঠান।';
+  }
+
+  @override
+  String get riderChatHint => 'মেসেজ লিখুন';
+
+  @override
+  String get riderChatSending => 'পাঠানো হচ্ছে…';
+
+  @override
+  String get riderChatSent => 'পাঠানো হয়েছে';
+
+  @override
+  String get riderChatSeen => 'দেখা হয়েছে';
+
+  @override
+  String get riderChatNotSent => 'পাঠানো যায়নি। আবার চেষ্টা করতে ট্যাপ করুন।';
+
+  @override
+  String get riderChatClosed =>
+      'এই চ্যাটটি বন্ধ হয়ে গেছে। অর্ডার নিয়ে সাহায্য দরকার হলে সহায়তার সঙ্গে যোগাযোগ করুন।';
+
+  @override
+  String get riderChatVoiceHint =>
+      'আপনার মেসেজ বলুন। কথা বলা থামালেই এটি পাঠানো হবে।';
+
+  @override
+  String get riderChatMicDenied =>
+      'মেসেজ বলে পাঠাতে মাইক্রোফোনের অনুমতি দিন। আপনি এখনও টাইপ করতে পারেন।';
+
+  @override
+  String get chatQrLeaveAtDoor => 'দয়া করে দরজায় রেখে যান';
+
+  @override
+  String get chatQrCallOnArrival => 'পৌঁছে দয়া করে আমাকে কল করুন';
+
+  @override
+  String get chatQrComingDown => 'আমি নিচে আসছি';
+
+  @override
+  String get chatQrWaitFewMinutes => 'দয়া করে কয়েক মিনিট অপেক্ষা করুন';
+
+  @override
+  String get chatQrOnMyWay => 'আমি পথে আছি';
+
+  @override
+  String get chatQrAtRestaurant =>
+      'আমি রেস্তোরাঁয় আছি, আপনার খাবারের জন্য অপেক্ষা করছি';
+
+  @override
+  String get chatQrArrived => 'আমি পৌঁছে গেছি';
+
+  @override
+  String get chatQrTraffic => 'ট্রাফিকে আটকে আছি। আর কয়েক মিনিট লাগবে';
+
+  @override
+  String get chatQrCantFind =>
+      'আপনার ঠিকানা খুঁজে পাচ্ছি না। দয়া করে আমাকে কল করুন';
+
+  @override
+  String get chatQrComeToGate => 'দয়া করে গেটে আসুন';
 }

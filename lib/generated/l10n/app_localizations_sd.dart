@@ -2262,4 +2262,160 @@ class AppLocalizationsSd extends AppLocalizations {
 
   @override
   String get walletShareDetails => 'تفصيل شيئر ڪريو';
+
+  @override
+  String get tipTitle => 'پنهنجي ڊليوري پارٽنر جو شڪريو ادا ڪريو';
+
+  @override
+  String tipTitleNamed(String name) {
+    return 'ٽِپ ڏئي $name جو شڪريو ادا ڪريو';
+  }
+
+  @override
+  String get tipBody =>
+      'توهان جي ٽِپ جو هر رپيو ڊليوري کان پوءِ توهان جي ڊليوري پارٽنر کي ملي ٿو.';
+
+  @override
+  String get tipOther => 'ٻي رقم';
+
+  @override
+  String tipPay(String amount) {
+    return '$amount ٽِپ ڏيو';
+  }
+
+  @override
+  String tipAddAndPay(String amount) {
+    return '$amount شامل ڪريو ۽ ٽِپ ڏيو';
+  }
+
+  @override
+  String tipFromWallet(String balance) {
+    return 'توهان جي والٽ مان ادائيگي · بيلنس $balance';
+  }
+
+  @override
+  String tipWalletShort(String balance, String amount) {
+    return 'توهان جي والٽ ۾ $balance آهن. اسان پهريان پئسا شامل ڪنداسين، پوءِ $amount ٽِپ ڏينداسين.';
+  }
+
+  @override
+  String tipThanksSnack(String amount) {
+    return 'مهرباني! توهان جي $amount ٽِپ توهان جي ڊليوري پارٽنر کي ملندي.';
+  }
+
+  @override
+  String tipPaidTitle(String amount) {
+    return 'توهان $amount ٽِپ ڏني';
+  }
+
+  @override
+  String get tipPaidBody => 'مهرباني! سڄي ٽِپ توهان جي ڊليوري پارٽنر کي ملندي.';
+
+  @override
+  String tipPaidBodyNamed(String name) {
+    return 'مهرباني! سڄي ٽِپ $name کي ملندي.';
+  }
+
+  @override
+  String tipRefundedTitle(String amount) {
+    return 'توهان جي $amount ٽِپ والٽ ۾ واپس اچي وئي';
+  }
+
+  @override
+  String get tipRefundedBody =>
+      'آرڊر رد ٿي ويو، تنهنڪري اسان توهان جي ٽِپ واپس ڪري ڇڏي.';
+
+  @override
+  String get tipOtherTitle => 'ٽِپ جي رقم داخل ڪريو';
+
+  @override
+  String get tipOtherHint => 'رقم';
+
+  @override
+  String tipOtherRange(String min, String max) {
+    return '$min ۽ $max جي وچ ۾';
+  }
+
+  @override
+  String get tipOtherDone => 'هيءَ رقم استعمال ڪريو';
+
+  @override
+  String riderChatOrderFrom(String restaurant) {
+    return '$restaurant جو آرڊر';
+  }
+
+  @override
+  String get riderChatRidingTitle =>
+      'توهان جا ڊليوري پارٽنر شايد گاڏي هلائي رهيا هجن';
+
+  @override
+  String get riderChatRidingBody => 'محفوظ جاءِ تي رڪڻ کان پوءِ هو جواب ڏيندا.';
+
+  @override
+  String get riderChatEmpty =>
+      'پنهنجي ڊليوري بابت ڊليوري پارٽنر کي هڪ ننڍو ميسيج موڪليو.';
+
+  @override
+  String riderChatEmptyNamed(String name) {
+    return 'پنهنجي ڊليوري بابت $name کي هڪ ننڍو ميسيج موڪليو.';
+  }
+
+  @override
+  String get riderChatHint => 'ميسيج لکو';
+
+  @override
+  String get riderChatSending => 'موڪليو پيو وڃي…';
+
+  @override
+  String get riderChatSent => 'موڪليو ويو';
+
+  @override
+  String get riderChatSeen => 'ڏٺو ويو';
+
+  @override
+  String get riderChatNotSent => 'نه موڪليو ويو. ٻيهر ڪوشش لاءِ دٻايو.';
+
+  @override
+  String get riderChatClosed =>
+      'هي چيٽ بند ٿي چڪي آهي. آرڊر ۾ مدد لاءِ سپورٽ سان رابطو ڪريو.';
+
+  @override
+  String get riderChatVoiceHint =>
+      'پنهنجو ميسيج ڳالهايو. ڳالهائڻ بند ڪندي ئي اهو موڪليو ويندو.';
+
+  @override
+  String get riderChatMicDenied =>
+      'ميسيج ڳالهائي موڪلڻ لاءِ مائڪروفون جي اجازت ڏيو. توهان اڃا به ٽائيپ ڪري سگهو ٿا.';
+
+  @override
+  String get chatQrLeaveAtDoor => 'مهرباني ڪري دروازي تي ڇڏي ڏيو';
+
+  @override
+  String get chatQrCallOnArrival => 'پهچي مهرباني ڪري مون کي ڪال ڪريو';
+
+  @override
+  String get chatQrComingDown => 'هيٺ اچي رهيا آهيون';
+
+  @override
+  String get chatQrWaitFewMinutes => 'مهرباني ڪري ڪجهه منٽ ترسو';
+
+  @override
+  String get chatQrOnMyWay => 'مان رستي ۾ آهيان';
+
+  @override
+  String get chatQrAtRestaurant =>
+      'مان ريسٽورنٽ تي آهيان، توهان جي کاڌي جو انتظار آهي';
+
+  @override
+  String get chatQrArrived => 'مان توهان جي پتي تي آهيان';
+
+  @override
+  String get chatQrTraffic => 'ٽريفڪ سبب دير ٿي رهي آهي. بس ڪجهه منٽ وڌيڪ';
+
+  @override
+  String get chatQrCantFind =>
+      'توهان جو پتو نٿو ملي. مهرباني ڪري مون کي ڪال ڪريو';
+
+  @override
+  String get chatQrComeToGate => 'مهرباني ڪري گيٽ تي اچو';
 }

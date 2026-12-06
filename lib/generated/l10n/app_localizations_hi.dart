@@ -2260,4 +2260,161 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get walletShareDetails => 'विवरण शेयर करें';
+
+  @override
+  String get tipTitle => 'अपने डिलीवरी पार्टनर को धन्यवाद कहें';
+
+  @override
+  String tipTitleNamed(String name) {
+    return 'टिप देकर $name को धन्यवाद कहें';
+  }
+
+  @override
+  String get tipBody =>
+      'आपकी टिप का हर रुपया डिलीवरी के बाद आपके डिलीवरी पार्टनर को मिलता है।';
+
+  @override
+  String get tipOther => 'अन्य';
+
+  @override
+  String tipPay(String amount) {
+    return '$amount टिप दें';
+  }
+
+  @override
+  String tipAddAndPay(String amount) {
+    return '$amount जोड़ें और टिप दें';
+  }
+
+  @override
+  String tipFromWallet(String balance) {
+    return 'आपके वॉलेट से भुगतान · बैलेंस $balance';
+  }
+
+  @override
+  String tipWalletShort(String balance, String amount) {
+    return 'आपके वॉलेट में $balance हैं। हम पहले पैसे जोड़ेंगे, फिर $amount की टिप देंगे।';
+  }
+
+  @override
+  String tipThanksSnack(String amount) {
+    return 'धन्यवाद! आपकी $amount की टिप आपके डिलीवरी पार्टनर को जाएगी।';
+  }
+
+  @override
+  String tipPaidTitle(String amount) {
+    return 'आपने $amount की टिप दी';
+  }
+
+  @override
+  String get tipPaidBody => 'धन्यवाद! पूरी टिप आपके डिलीवरी पार्टनर को जाएगी।';
+
+  @override
+  String tipPaidBodyNamed(String name) {
+    return 'धन्यवाद! पूरी टिप $name को जाएगी।';
+  }
+
+  @override
+  String tipRefundedTitle(String amount) {
+    return 'आपकी $amount की टिप वॉलेट में वापस आ गई';
+  }
+
+  @override
+  String get tipRefundedBody =>
+      'ऑर्डर रद्द हो गया, इसलिए हमने आपकी टिप लौटा दी।';
+
+  @override
+  String get tipOtherTitle => 'टिप की राशि दर्ज करें';
+
+  @override
+  String get tipOtherHint => 'राशि';
+
+  @override
+  String tipOtherRange(String min, String max) {
+    return '$min से $max के बीच';
+  }
+
+  @override
+  String get tipOtherDone => 'यह राशि इस्तेमाल करें';
+
+  @override
+  String riderChatOrderFrom(String restaurant) {
+    return '$restaurant का ऑर्डर';
+  }
+
+  @override
+  String get riderChatRidingTitle =>
+      'आपके डिलीवरी पार्टनर शायद गाड़ी चला रहे हों';
+
+  @override
+  String get riderChatRidingBody => 'सुरक्षित जगह रुकते ही वे जवाब देंगे।';
+
+  @override
+  String get riderChatEmpty =>
+      'अपनी डिलीवरी के बारे में डिलीवरी पार्टनर को एक छोटा-सा मैसेज भेजें।';
+
+  @override
+  String riderChatEmptyNamed(String name) {
+    return 'अपनी डिलीवरी के बारे में $name को एक छोटा-सा मैसेज भेजें।';
+  }
+
+  @override
+  String get riderChatHint => 'मैसेज लिखें';
+
+  @override
+  String get riderChatSending => 'भेजा जा रहा है…';
+
+  @override
+  String get riderChatSent => 'भेजा गया';
+
+  @override
+  String get riderChatSeen => 'देखा गया';
+
+  @override
+  String get riderChatNotSent =>
+      'नहीं भेजा गया। फिर कोशिश करने के लिए टैप करें।';
+
+  @override
+  String get riderChatClosed =>
+      'यह चैट बंद हो चुकी है। ऑर्डर में मदद के लिए सपोर्ट से संपर्क करें।';
+
+  @override
+  String get riderChatVoiceHint =>
+      'अपना मैसेज बोलें। बोलना बंद करते ही यह भेज दिया जाएगा।';
+
+  @override
+  String get riderChatMicDenied =>
+      'मैसेज बोलकर भेजने के लिए माइक्रोफ़ोन की अनुमति दें। आप अब भी टाइप कर सकते हैं।';
+
+  @override
+  String get chatQrLeaveAtDoor => 'कृपया दरवाज़े पर छोड़ दें';
+
+  @override
+  String get chatQrCallOnArrival => 'पहुँचकर कृपया मुझे कॉल करें';
+
+  @override
+  String get chatQrComingDown => 'नीचे आ रहे हैं';
+
+  @override
+  String get chatQrWaitFewMinutes => 'कृपया कुछ मिनट रुकें';
+
+  @override
+  String get chatQrOnMyWay => 'मैं रास्ते में हूँ';
+
+  @override
+  String get chatQrAtRestaurant =>
+      'मैं रेस्टोरेंट पर हूँ, आपके खाने का इंतज़ार है';
+
+  @override
+  String get chatQrArrived => 'मैं आपके पते पर हूँ';
+
+  @override
+  String get chatQrTraffic =>
+      'ट्रैफ़िक की वजह से देर हो रही है। बस कुछ मिनट और';
+
+  @override
+  String get chatQrCantFind => 'आपका पता नहीं मिल रहा। कृपया मुझे कॉल करें';
+
+  @override
+  String get chatQrComeToGate => 'कृपया गेट पर आ जाएँ';
 }

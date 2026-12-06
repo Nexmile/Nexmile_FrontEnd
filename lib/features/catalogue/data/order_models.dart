@@ -3,6 +3,11 @@ import 'package:flutter/foundation.dart';
 import 'cart_models.dart';
 import 'delivery_instruction.dart';
 import 'storefront_models.dart';
+import '../../rider_chat/data/rider_chat_models.dart' show OrderChatInfo;
+import 'tip_models.dart';
+
+export '../../rider_chat/data/rider_chat_models.dart' show OrderChatInfo;
+export 'tip_models.dart';
 
 /// Order lifecycle. Delivery and pickup share states up to [readyForPickup],
 /// then branch.
@@ -292,11 +297,15 @@ class Order {
     this.cancellationReason,
     this.dispatchStatus = DispatchStatus.unknown,
     this.dispatchLabel,
+    this.tip,
   });
 
   final int id;
   final String orderNumber;
   final OrderStatus status;
+
+  /// The tip for the delivery partner. Null when the server has tipping off.
+  final OrderTip? tip;
 
   /// Finding a rider, apart from the kitchen's progress.
   final DispatchStatus dispatchStatus;
@@ -450,6 +459,7 @@ class Order {
       cancellationReason: json['cancellation_reason'] as String?,
       dispatchStatus: DispatchStatus.fromWire(json['dispatch_status']),
       dispatchLabel: _nonEmpty(json['dispatch_status_label']),
+      tip: OrderTip.fromJson(json['tip']),
       items: asMapList(json['items'])
           .map(OrderItem.fromJson)
           .toList(growable: false),
@@ -486,10 +496,20 @@ class OrderTracking {
     this.destinationPin,
     this.staleAfter = const Duration(seconds: 45),
     this.cancellationReason,
+    this.tip,
+    this.chat,
   });
 
   final OrderStatus status;
   final String statusLabel;
+
+  /// The chat with the delivery partner: on, and how much is unread. Null
+  /// from a server without the chat.
+  final OrderChatInfo? chat;
+
+  /// The tip for the delivery partner, refreshed with every poll. Null when
+  /// the server has tipping off.
+  final OrderTip? tip;
   final int? estimatedMinutes;
   final String? pickupCode;
 
@@ -618,6 +638,8 @@ class OrderTracking {
           ? const Duration(seconds: 45)
           : Duration(seconds: asInt(json['stale_after_seconds'], 45)),
       cancellationReason: json['cancellation_reason'] as String?,
+      tip: OrderTip.fromJson(json['tip']),
+      chat: OrderChatInfo.fromJson(json['chat']),
     );
   }
 }

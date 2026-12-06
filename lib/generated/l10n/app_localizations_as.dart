@@ -2260,4 +2260,161 @@ class AppLocalizationsAs extends AppLocalizations {
 
   @override
   String get walletShareDetails => 'বিৱৰণ শ্বেয়াৰ কৰক';
+
+  @override
+  String get tipTitle => 'আপোনাৰ ডেলিভাৰী পাৰ্টনাৰক ধন্যবাদ দিয়ক';
+
+  @override
+  String tipTitleNamed(String name) {
+    return 'টিপছ দি $nameক ধন্যবাদ দিয়ক';
+  }
+
+  @override
+  String get tipBody =>
+      'আপোনাৰ টিপছৰ প্ৰতিটো টকা ডেলিভাৰীৰ পিছত আপোনাৰ ডেলিভাৰী পাৰ্টনাৰে পায়।';
+
+  @override
+  String get tipOther => 'অন্য পৰিমাণ';
+
+  @override
+  String tipPay(String amount) {
+    return '$amount টিপছ দিয়ক';
+  }
+
+  @override
+  String tipAddAndPay(String amount) {
+    return '$amount যোগ কৰি টিপছ দিয়ক';
+  }
+
+  @override
+  String tipFromWallet(String balance) {
+    return 'আপোনাৰ ৱালেটৰ পৰা পৰিশোধ · বেলেন্স $balance';
+  }
+
+  @override
+  String tipWalletShort(String balance, String amount) {
+    return 'আপোনাৰ ৱালেটত $balance আছে। আমি প্ৰথমে টকা যোগ কৰিম, তাৰ পিছত $amount টিপছ দিম।';
+  }
+
+  @override
+  String tipThanksSnack(String amount) {
+    return 'ধন্যবাদ! আপোনাৰ $amount টিপছ আপোনাৰ ডেলিভাৰী পাৰ্টনাৰে পাব।';
+  }
+
+  @override
+  String tipPaidTitle(String amount) {
+    return 'আপুনি $amount টিপছ দিলে';
+  }
+
+  @override
+  String get tipPaidBody =>
+      'ধন্যবাদ! গোটেই টিপছ আপোনাৰ ডেলিভাৰী পাৰ্টনাৰে পাব।';
+
+  @override
+  String tipPaidBodyNamed(String name) {
+    return 'ধন্যবাদ! গোটেই টিপছ $name লৈ যাব।';
+  }
+
+  @override
+  String tipRefundedTitle(String amount) {
+    return 'আপোনাৰ $amount টিপছ ৱালেটলৈ ঘূৰি আহিল';
+  }
+
+  @override
+  String get tipRefundedBody =>
+      'অৰ্ডাৰ বাতিল হ\'ল, সেয়ে আমি আপোনাৰ টিপছ ঘূৰাই দিলোঁ।';
+
+  @override
+  String get tipOtherTitle => 'টিপছৰ পৰিমাণ লিখক';
+
+  @override
+  String get tipOtherHint => 'পৰিমাণ';
+
+  @override
+  String tipOtherRange(String min, String max) {
+    return '$min ৰ পৰা $max লৈ';
+  }
+
+  @override
+  String get tipOtherDone => 'এই পৰিমাণ বাছি লওক';
+
+  @override
+  String riderChatOrderFrom(String restaurant) {
+    return '$restaurantৰ অৰ্ডাৰ';
+  }
+
+  @override
+  String get riderChatRidingTitle =>
+      'আপোনাৰ ডেলিভাৰী পাৰ্টনাৰে হয়তো গাড়ী চলাই আছে';
+
+  @override
+  String get riderChatRidingBody => 'সুৰক্ষিত ঠাইত ৰখাৰ পিছত তেওঁ উত্তৰ দিব।';
+
+  @override
+  String get riderChatEmpty =>
+      'আপোনাৰ ডেলিভাৰীৰ বিষয়ে ডেলিভাৰী পাৰ্টনাৰক এটা চমু মেছেজ পঠিয়াওক।';
+
+  @override
+  String riderChatEmptyNamed(String name) {
+    return 'আপোনাৰ ডেলিভাৰীৰ বিষয়ে $nameক এটা চমু মেছেজ পঠিয়াওক।';
+  }
+
+  @override
+  String get riderChatHint => 'মেছেজ লিখক';
+
+  @override
+  String get riderChatSending => 'পঠিওৱা হৈ আছে…';
+
+  @override
+  String get riderChatSent => 'পঠিওৱা হ\'ল';
+
+  @override
+  String get riderChatSeen => 'চোৱা হ\'ল';
+
+  @override
+  String get riderChatNotSent => 'পঠোৱা নহ\'ল। পুনৰ চেষ্টা কৰিবলৈ টিপক।';
+
+  @override
+  String get riderChatClosed =>
+      'এই চেট বন্ধ কৰা হৈছে। অৰ্ডাৰৰ বিষয়ে কিবা লাগিলে সহায়ৰ সৈতে যোগাযোগ কৰক।';
+
+  @override
+  String get riderChatVoiceHint =>
+      'আপোনাৰ মেছেজটো কওক। কথা কোৱা বন্ধ কৰিলেই এইটো পঠিওৱা হ\'ব।';
+
+  @override
+  String get riderChatMicDenied =>
+      'মেছেজ কৈ পঠিয়াবলৈ মাইক্ৰʼফোনৰ অনুমতি দিয়ক। আপুনি এতিয়াও টাইপ কৰিব পাৰে।';
+
+  @override
+  String get chatQrLeaveAtDoor => 'অনুগ্ৰহ কৰি দুৱাৰমুখত থৈ যাওক';
+
+  @override
+  String get chatQrCallOnArrival => 'আহি পালে অনুগ্ৰহ কৰি মোক কল কৰিব';
+
+  @override
+  String get chatQrComingDown => 'মই তললৈ আহি আছোঁ';
+
+  @override
+  String get chatQrWaitFewMinutes => 'অনুগ্ৰহ কৰি কেইমিনিটমান অপেক্ষা কৰক';
+
+  @override
+  String get chatQrOnMyWay => 'মই বাটত আছোঁ';
+
+  @override
+  String get chatQrAtRestaurant =>
+      'মই ৰেষ্টুৰেণ্টত আছোঁ, আপোনাৰ খাদ্যৰ বাবে অপেক্ষা কৰি আছোঁ';
+
+  @override
+  String get chatQrArrived => 'মই আহি পালোঁ';
+
+  @override
+  String get chatQrTraffic => 'ট্ৰেফিকত আবদ্ধ হৈ আছোঁ। আৰু কেইমিনিটমান লাগিব';
+
+  @override
+  String get chatQrCantFind =>
+      'আপোনাৰ ঠিকনা বিচাৰি পোৱা নাই। অনুগ্ৰহ কৰি মোক কল কৰক';
+
+  @override
+  String get chatQrComeToGate => 'অনুগ্ৰহ কৰি গেটলৈ আহক';
 }

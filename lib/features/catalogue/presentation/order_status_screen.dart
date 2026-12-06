@@ -17,6 +17,7 @@ import 'widgets/catalogue_widgets.dart';
 import 'widgets/rate_prompt.dart';
 import 'widgets/rider_map.dart';
 import 'widgets/tracking/order_progress.dart';
+import 'widgets/tracking/tip_card.dart';
 import '../../support/presentation/support_bubble.dart';
 import '../../../core/motion/nexmile_loader.dart';
 
@@ -300,6 +301,14 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
               tracking: tracking,
               order: order,
               onCall: (String phone) => _open(Uri.parse('tel:$phone')),
+            ),
+          ],
+          // Also after delivery, while the server still allows a tip.
+          if (controller.tip case final OrderTip tip when tip.isVisible) ...<Widget>[
+            const SizedBox(height: 16),
+            TipCard(
+              tip: tip,
+              riderName: tracking?.riderName ?? order.riderName,
             ),
           ],
           if (order.timeline.isNotEmpty) ...<Widget>[

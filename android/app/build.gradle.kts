@@ -18,6 +18,11 @@ plugins {
 val googleServicesFile = file("google-services.json")
 if (googleServicesFile.exists()) {
     apply(plugin = "com.google.gms.google-services")
+    // Crash reports. The plugin stamps each build with an id and, for a
+    // release, uploads the R8 mapping file so Android stack traces are
+    // readable in the Firebase console. It needs the Firebase app id, so it
+    // comes and goes with google-services.json.
+    apply(plugin = "com.google.firebase.crashlytics")
 } else {
     logger.lifecycle(
         "Nexmile: android/app/google-services.json is missing — building " +

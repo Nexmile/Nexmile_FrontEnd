@@ -2263,4 +2263,162 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get walletShareDetails => 'ਵੇਰਵੇ ਸਾਂਝੇ ਕਰੋ';
+
+  @override
+  String get tipTitle => 'ਆਪਣੇ ਡਿਲੀਵਰੀ ਪਾਰਟਨਰ ਦਾ ਧੰਨਵਾਦ ਕਰੋ';
+
+  @override
+  String tipTitleNamed(String name) {
+    return 'ਟਿਪ ਦੇ ਕੇ $name ਦਾ ਧੰਨਵਾਦ ਕਰੋ';
+  }
+
+  @override
+  String get tipBody =>
+      'ਤੁਹਾਡੀ ਟਿਪ ਦਾ ਹਰ ਰੁਪਈਆ ਡਿਲੀਵਰੀ ਤੋਂ ਬਾਅਦ ਤੁਹਾਡੇ ਡਿਲੀਵਰੀ ਪਾਰਟਨਰ ਨੂੰ ਮਿਲਦਾ ਹੈ।';
+
+  @override
+  String get tipOther => 'ਹੋਰ';
+
+  @override
+  String tipPay(String amount) {
+    return '$amount ਟਿਪ ਦਿਓ';
+  }
+
+  @override
+  String tipAddAndPay(String amount) {
+    return '$amount ਪਾਓ ਅਤੇ ਟਿਪ ਦਿਓ';
+  }
+
+  @override
+  String tipFromWallet(String balance) {
+    return 'ਤੁਹਾਡੇ ਵਾਲਿਟ ਤੋਂ ਭੁਗਤਾਨ · ਬੈਲੰਸ $balance';
+  }
+
+  @override
+  String tipWalletShort(String balance, String amount) {
+    return 'ਤੁਹਾਡੇ ਵਾਲਿਟ ਵਿੱਚ $balance ਹਨ। ਅਸੀਂ ਪਹਿਲਾਂ ਪੈਸੇ ਪਾਵਾਂਗੇ, ਫਿਰ $amount ਦੀ ਟਿਪ ਦੇਵਾਂਗੇ।';
+  }
+
+  @override
+  String tipThanksSnack(String amount) {
+    return 'ਧੰਨਵਾਦ! ਤੁਹਾਡੀ $amount ਦੀ ਟਿਪ ਤੁਹਾਡੇ ਡਿਲੀਵਰੀ ਪਾਰਟਨਰ ਨੂੰ ਜਾਵੇਗੀ।';
+  }
+
+  @override
+  String tipPaidTitle(String amount) {
+    return 'ਤੁਸੀਂ $amount ਦੀ ਟਿਪ ਦਿੱਤੀ';
+  }
+
+  @override
+  String get tipPaidBody =>
+      'ਧੰਨਵਾਦ! ਪੂਰੀ ਟਿਪ ਤੁਹਾਡੇ ਡਿਲੀਵਰੀ ਪਾਰਟਨਰ ਨੂੰ ਜਾਵੇਗੀ।';
+
+  @override
+  String tipPaidBodyNamed(String name) {
+    return 'ਧੰਨਵਾਦ! ਪੂਰੀ ਟਿਪ $name ਨੂੰ ਜਾਵੇਗੀ।';
+  }
+
+  @override
+  String tipRefundedTitle(String amount) {
+    return 'ਤੁਹਾਡੀ $amount ਦੀ ਟਿਪ ਵਾਲਿਟ ਵਿੱਚ ਵਾਪਸ ਆ ਗਈ';
+  }
+
+  @override
+  String get tipRefundedBody =>
+      'ਆਰਡਰ ਰੱਦ ਹੋ ਗਿਆ, ਇਸ ਲਈ ਅਸੀਂ ਤੁਹਾਡੀ ਟਿਪ ਵਾਪਸ ਕਰ ਦਿੱਤੀ।';
+
+  @override
+  String get tipOtherTitle => 'ਟਿਪ ਦੀ ਰਕਮ ਦਰਜ ਕਰੋ';
+
+  @override
+  String get tipOtherHint => 'ਰਕਮ';
+
+  @override
+  String tipOtherRange(String min, String max) {
+    return '$min ਤੋਂ $max ਤੱਕ';
+  }
+
+  @override
+  String get tipOtherDone => 'ਇਹ ਰਕਮ ਵਰਤੋ';
+
+  @override
+  String riderChatOrderFrom(String restaurant) {
+    return '$restaurant ਦਾ ਆਰਡਰ';
+  }
+
+  @override
+  String get riderChatRidingTitle =>
+      'ਤੁਹਾਡੇ ਡਿਲੀਵਰੀ ਪਾਰਟਨਰ ਸ਼ਾਇਦ ਗੱਡੀ ਚਲਾ ਰਹੇ ਹੋਣ';
+
+  @override
+  String get riderChatRidingBody => 'ਸੁਰੱਖਿਅਤ ਥਾਂ \'ਤੇ ਰੁਕਦੇ ਹੀ ਉਹ ਜਵਾਬ ਦੇਣਗੇ।';
+
+  @override
+  String get riderChatEmpty =>
+      'ਆਪਣੀ ਡਿਲੀਵਰੀ ਬਾਰੇ ਡਿਲੀਵਰੀ ਪਾਰਟਨਰ ਨੂੰ ਇੱਕ ਛੋਟਾ ਜਿਹਾ ਮੈਸੇਜ ਭੇਜੋ।';
+
+  @override
+  String riderChatEmptyNamed(String name) {
+    return 'ਆਪਣੀ ਡਿਲੀਵਰੀ ਬਾਰੇ $name ਨੂੰ ਇੱਕ ਛੋਟਾ ਜਿਹਾ ਮੈਸੇਜ ਭੇਜੋ।';
+  }
+
+  @override
+  String get riderChatHint => 'ਮੈਸੇਜ ਟਾਈਪ ਕਰੋ';
+
+  @override
+  String get riderChatSending => 'ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ…';
+
+  @override
+  String get riderChatSent => 'ਭੇਜਿਆ ਗਿਆ';
+
+  @override
+  String get riderChatSeen => 'ਦੇਖਿਆ ਗਿਆ';
+
+  @override
+  String get riderChatNotSent =>
+      'ਨਹੀਂ ਭੇਜਿਆ ਗਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ ਟੈਪ ਕਰੋ।';
+
+  @override
+  String get riderChatClosed =>
+      'ਇਹ ਚੈਟ ਬੰਦ ਹੋ ਗਈ ਹੈ। ਆਰਡਰ ਵਿੱਚ ਮਦਦ ਲਈ ਸਹਾਇਤਾ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।';
+
+  @override
+  String get riderChatVoiceHint =>
+      'ਆਪਣਾ ਮੈਸੇਜ ਬੋਲੋ। ਬੋਲਣਾ ਬੰਦ ਕਰਦੇ ਹੀ ਇਹ ਭੇਜ ਦਿੱਤਾ ਜਾਵੇਗਾ।';
+
+  @override
+  String get riderChatMicDenied =>
+      'ਮੈਸੇਜ ਬੋਲ ਕੇ ਭੇਜਣ ਲਈ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ। ਤੁਸੀਂ ਅਜੇ ਵੀ ਟਾਈਪ ਕਰ ਸਕਦੇ ਹੋ।';
+
+  @override
+  String get chatQrLeaveAtDoor => 'ਕਿਰਪਾ ਕਰਕੇ ਦਰਵਾਜ਼ੇ \'ਤੇ ਰੱਖ ਦਿਓ';
+
+  @override
+  String get chatQrCallOnArrival => 'ਪਹੁੰਚ ਕੇ ਕਿਰਪਾ ਕਰਕੇ ਮੈਨੂੰ ਕਾਲ ਕਰੋ';
+
+  @override
+  String get chatQrComingDown => 'ਹੇਠਾਂ ਆ ਰਹੇ ਹਾਂ';
+
+  @override
+  String get chatQrWaitFewMinutes => 'ਕਿਰਪਾ ਕਰਕੇ ਕੁਝ ਮਿੰਟ ਰੁਕੋ';
+
+  @override
+  String get chatQrOnMyWay => 'ਮੈਂ ਰਸਤੇ ਵਿੱਚ ਹਾਂ';
+
+  @override
+  String get chatQrAtRestaurant =>
+      'ਮੈਂ ਰੈਸਟੋਰੈਂਟ \'ਤੇ ਹਾਂ, ਤੁਹਾਡੇ ਖਾਣੇ ਦੀ ਉਡੀਕ ਹੈ';
+
+  @override
+  String get chatQrArrived => 'ਮੈਂ ਤੁਹਾਡੇ ਪਤੇ \'ਤੇ ਹਾਂ';
+
+  @override
+  String get chatQrTraffic => 'ਟ੍ਰੈਫ਼ਿਕ ਕਾਰਨ ਦੇਰ ਹੋ ਰਹੀ ਹੈ। ਬੱਸ ਕੁਝ ਮਿੰਟ ਹੋਰ';
+
+  @override
+  String get chatQrCantFind =>
+      'ਤੁਹਾਡਾ ਪਤਾ ਨਹੀਂ ਮਿਲ ਰਿਹਾ। ਕਿਰਪਾ ਕਰਕੇ ਮੈਨੂੰ ਕਾਲ ਕਰੋ';
+
+  @override
+  String get chatQrComeToGate => 'ਕਿਰਪਾ ਕਰਕੇ ਗੇਟ \'ਤੇ ਆ ਜਾਓ';
 }

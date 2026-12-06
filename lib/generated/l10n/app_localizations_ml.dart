@@ -2271,4 +2271,163 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get walletShareDetails => 'വിവരങ്ങൾ പങ്കിടുക';
+
+  @override
+  String get tipTitle => 'നിങ്ങളുടെ ഡെലിവറി പങ്കാളിക്ക് നന്ദി പറയൂ';
+
+  @override
+  String tipTitleNamed(String name) {
+    return 'ടിപ്പ് നൽകി $name ന് നന്ദി പറയൂ';
+  }
+
+  @override
+  String get tipBody =>
+      'നിങ്ങളുടെ ടിപ്പിലെ ഓരോ രൂപയും ഡെലിവറിക്ക് ശേഷം നിങ്ങളുടെ ഡെലിവറി പങ്കാളിക്ക് ലഭിക്കും.';
+
+  @override
+  String get tipOther => 'മറ്റ് തുക';
+
+  @override
+  String tipPay(String amount) {
+    return '$amount ടിപ്പ് നൽകുക';
+  }
+
+  @override
+  String tipAddAndPay(String amount) {
+    return '$amount ചേർത്ത് ടിപ്പ് നൽകുക';
+  }
+
+  @override
+  String tipFromWallet(String balance) {
+    return 'നിങ്ങളുടെ വാലറ്റിൽ നിന്ന് അടയ്ക്കും · ബാലൻസ് $balance';
+  }
+
+  @override
+  String tipWalletShort(String balance, String amount) {
+    return 'നിങ്ങളുടെ വാലറ്റിൽ $balance ഉണ്ട്. ആദ്യം പണം ചേർക്കും, തുടർന്ന് $amount ടിപ്പ് നൽകും.';
+  }
+
+  @override
+  String tipThanksSnack(String amount) {
+    return 'നന്ദി! നിങ്ങളുടെ $amount ടിപ്പ് നിങ്ങളുടെ ഡെലിവറി പങ്കാളിക്ക് ലഭിക്കും.';
+  }
+
+  @override
+  String tipPaidTitle(String amount) {
+    return 'നിങ്ങൾ $amount ടിപ്പ് നൽകി';
+  }
+
+  @override
+  String get tipPaidBody =>
+      'നന്ദി! മുഴുവൻ തുകയും നിങ്ങളുടെ ഡെലിവറി പങ്കാളിക്ക് ലഭിക്കും.';
+
+  @override
+  String tipPaidBodyNamed(String name) {
+    return 'നന്ദി! മുഴുവൻ തുകയും $name ന് ലഭിക്കും.';
+  }
+
+  @override
+  String tipRefundedTitle(String amount) {
+    return 'നിങ്ങളുടെ $amount ടിപ്പ് വാലറ്റിലേക്ക് തിരികെയെത്തി';
+  }
+
+  @override
+  String get tipRefundedBody =>
+      'ഓർഡർ റദ്ദാക്കിയതിനാൽ നിങ്ങളുടെ ടിപ്പ് തിരികെ നൽകി.';
+
+  @override
+  String get tipOtherTitle => 'ടിപ്പ് തുക നൽകുക';
+
+  @override
+  String get tipOtherHint => 'തുക';
+
+  @override
+  String tipOtherRange(String min, String max) {
+    return '$min നും $max നും ഇടയിൽ';
+  }
+
+  @override
+  String get tipOtherDone => 'ഈ തുക ഉപയോഗിക്കുക';
+
+  @override
+  String riderChatOrderFrom(String restaurant) {
+    return '$restaurant ഓർഡർ';
+  }
+
+  @override
+  String get riderChatRidingTitle =>
+      'നിങ്ങളുടെ ഡെലിവറി പങ്കാളി വണ്ടി ഓടിക്കുകയായിരിക്കാം';
+
+  @override
+  String get riderChatRidingBody =>
+      'സുരക്ഷിതമായി നിർത്തിയ ശേഷം അവർ മറുപടി നൽകും.';
+
+  @override
+  String get riderChatEmpty =>
+      'നിങ്ങളുടെ ഡെലിവറിയെക്കുറിച്ച് ഡെലിവറി പങ്കാളിക്ക് ഒരു ചെറിയ മെസേജ് അയയ്ക്കൂ.';
+
+  @override
+  String riderChatEmptyNamed(String name) {
+    return 'നിങ്ങളുടെ ഡെലിവറിയെക്കുറിച്ച് $name ന് ഒരു ചെറിയ മെസേജ് അയയ്ക്കൂ.';
+  }
+
+  @override
+  String get riderChatHint => 'മെസേജ് ടൈപ്പ് ചെയ്യുക';
+
+  @override
+  String get riderChatSending => 'അയയ്ക്കുന്നു…';
+
+  @override
+  String get riderChatSent => 'അയച്ചു';
+
+  @override
+  String get riderChatSeen => 'കണ്ടു';
+
+  @override
+  String get riderChatNotSent =>
+      'അയച്ചില്ല. വീണ്ടും ശ്രമിക്കാൻ ടാപ്പ് ചെയ്യുക.';
+
+  @override
+  String get riderChatClosed =>
+      'ഈ ചാറ്റ് അടച്ചു. ഓർഡറുമായി ബന്ധപ്പെട്ട സഹായത്തിന് സപ്പോർട്ടുമായി ബന്ധപ്പെടുക.';
+
+  @override
+  String get riderChatVoiceHint =>
+      'നിങ്ങളുടെ മെസേജ് പറയൂ. സംസാരിച്ചു നിർത്തുമ്പോൾ അത് അയയ്ക്കും.';
+
+  @override
+  String get riderChatMicDenied =>
+      'മെസേജ് പറഞ്ഞ് അയയ്ക്കാൻ മൈക്രോഫോൺ അനുവദിക്കുക. നിങ്ങൾക്ക് ഇപ്പോഴും ടൈപ്പ് ചെയ്യാം.';
+
+  @override
+  String get chatQrLeaveAtDoor => 'ദയവായി വാതിൽക്കൽ വയ്ക്കൂ';
+
+  @override
+  String get chatQrCallOnArrival => 'എത്തുമ്പോൾ ദയവായി എന്നെ വിളിക്കൂ';
+
+  @override
+  String get chatQrComingDown => 'ഞാൻ താഴേക്ക് വരുന്നു';
+
+  @override
+  String get chatQrWaitFewMinutes => 'ദയവായി കുറച്ച് മിനിറ്റ് കാത്തിരിക്കൂ';
+
+  @override
+  String get chatQrOnMyWay => 'ഞാൻ വഴിയിലാണ്';
+
+  @override
+  String get chatQrAtRestaurant =>
+      'ഞാൻ റെസ്റ്റോറന്റിലാണ്, നിങ്ങളുടെ ഭക്ഷണത്തിനായി കാത്തിരിക്കുന്നു';
+
+  @override
+  String get chatQrArrived => 'ഞാൻ എത്തി';
+
+  @override
+  String get chatQrTraffic => 'ട്രാഫിക്കിൽ കുടുങ്ങി. കുറച്ച് മിനിറ്റ് കൂടി';
+
+  @override
+  String get chatQrCantFind =>
+      'നിങ്ങളുടെ വിലാസം കണ്ടെത്താനാകുന്നില്ല. ദയവായി എന്നെ വിളിക്കൂ';
+
+  @override
+  String get chatQrComeToGate => 'ദയവായി ഗേറ്റിലേക്ക് വരൂ';
 }

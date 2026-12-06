@@ -23,6 +23,8 @@ plugins {
     // Declared here, applied in app/build.gradle.kts only when a
     // google-services.json is actually present. See the note there.
     id("com.google.gms.google-services") version "4.4.4" apply false
+    // Applied alongside google-services, for the same reason.
+    id("com.google.firebase.crashlytics") version "3.0.8" apply false
 }
 
 include(":app")

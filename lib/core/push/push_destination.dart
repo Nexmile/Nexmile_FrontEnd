@@ -37,6 +37,15 @@ class PushDestination {
       return const PushDestination(routeName: AppRoutes.support);
     }
 
+    // A message from the delivery partner opens the chat itself, which reads
+    // the thread, names and all, on arrival.
+    if (type == 'order.chat' && orderId != null) {
+      return PushDestination(
+        routeName: AppRoutes.riderChat,
+        arguments: RiderChatArgs(orderId: orderId),
+      );
+    }
+
     if (orderId != null) {
       return PushDestination(
         routeName: AppRoutes.orderStatus,

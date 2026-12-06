@@ -2268,4 +2268,162 @@ class AppLocalizationsKs extends AppLocalizations {
 
   @override
   String get walletShareDetails => 'تفصیل شیئر کرِو';
+
+  @override
+  String get tipTitle => 'پننِس ڈیلیوری پارٹنرَس شکریہ وَنِو';
+
+  @override
+  String tipTitleNamed(String name) {
+    return 'ٹِپ سٕتؠ $name کُن شکریہ وَنِو';
+  }
+
+  @override
+  String get tipBody =>
+      'توہنٛزِ ٹِپہِ ہُند ہر رۄپیہ چھُ ڈیلیوری پتہٕ توہنٛدِس ڈیلیوری پارٹنرَس تام واتان۔';
+
+  @override
+  String get tipOther => 'بیٚاکھ';
+
+  @override
+  String tipPay(String amount) {
+    return '$amount ٹِپ أدا کرِو';
+  }
+
+  @override
+  String tipAddAndPay(String amount) {
+    return '$amount شٲمِل کرِو تہٕ ٹِپ أدا کرِو';
+  }
+
+  @override
+  String tipFromWallet(String balance) {
+    return 'توہنٛدِس والیٹس پؠٹھٕ أدایگی · بیلنس $balance';
+  }
+
+  @override
+  String tipWalletShort(String balance, String amount) {
+    return 'توہنٛدِس والیٹس منٛز چھِ $balance۔ أسؠ کرَو گۄڈٕ پونسہٕ شٲمِل، تہٕ پتہٕ کرَو $amount ٹِپ أدا۔';
+  }
+
+  @override
+  String tipThanksSnack(String amount) {
+    return 'شکریہ! توہنٛز $amount ٹِپ واتِ توہنٛدِس ڈیلیوری پارٹنرَس تام۔';
+  }
+
+  @override
+  String tipPaidTitle(String amount) {
+    return 'توہہِ کٔر $amount ٹِپ أدا';
+  }
+
+  @override
+  String get tipPaidBody =>
+      'شکریہ! پورٕ ٹِپ واتِ توہنٛدِس ڈیلیوری پارٹنرَس تام۔';
+
+  @override
+  String tipPaidBodyNamed(String name) {
+    return 'شکریہ! پورٕ ٹِپ واتِ $name تام۔';
+  }
+
+  @override
+  String tipRefundedTitle(String amount) {
+    return 'توہنٛز $amount ٹِپ آیہ والیٹس منٛز واپس';
+  }
+
+  @override
+  String get tipRefundedBody =>
+      'آرڈر گو منسوخ، امہِ وجہ سٕتؠ کٔر أسؠ توہنٛز ٹِپ واپس۔';
+
+  @override
+  String get tipOtherTitle => 'ٹِپہِ ہٕنز رقم لیٚکھِو';
+
+  @override
+  String get tipOtherHint => 'رقم';
+
+  @override
+  String tipOtherRange(String min, String max) {
+    return '$min پؠٹھٕ $max تام';
+  }
+
+  @override
+  String get tipOtherDone => 'یہ رقم استعمال کرِو';
+
+  @override
+  String riderChatOrderFrom(String restaurant) {
+    return '$restaurant ہُند آرڈر';
+  }
+
+  @override
+  String get riderChatRidingTitle =>
+      'توہنٛد ڈیلیوری پارٹنر آسہِ شاید گاڑی چلاوان';
+
+  @override
+  String get riderChatRidingBody => 'محفوظ جایہِ رُکنہٕ پتہٕ دِن تِم جواب۔';
+
+  @override
+  String get riderChatEmpty =>
+      'پننِ ڈیلیوری متعلق سوزِو پننِس ڈیلیوری پارٹنرَس اکھ لۄکُٹ میسج۔';
+
+  @override
+  String riderChatEmptyNamed(String name) {
+    return 'پننِ ڈیلیوری متعلق سوزِو $name کُن اکھ لۄکُٹ میسج۔';
+  }
+
+  @override
+  String get riderChatHint => 'میسج لیٚکھِو';
+
+  @override
+  String get riderChatSending => 'سوزنہٕ یِوان…';
+
+  @override
+  String get riderChatSent => 'سوزنہٕ آو';
+
+  @override
+  String get riderChatSeen => 'وُچھنہٕ آو';
+
+  @override
+  String get riderChatNotSent =>
+      'سوزنہٕ آو نہ۔ دوبارٕ کوشش کرنہٕ خٲطرٕ دبٲوِو۔';
+
+  @override
+  String get riderChatClosed =>
+      'یہ چیٹ چھےٚ بند۔ آرڈرس متعلق مدد خٲطرٕ سپورٹ سٕتؠ رٲبطہٕ کرِو۔';
+
+  @override
+  String get riderChatVoiceHint =>
+      'پنُن میسج وَنِو۔ کتھ بند کرنہٕ پتہٕ یِیہِ یہ سوزنہٕ۔';
+
+  @override
+  String get riderChatMicDenied =>
+      'میسج وَنِتھ سوزنہٕ خٲطرٕ مائیکروفونُک اجازت دِیِو۔ توہہِ ہیٚکِو ٹایپ تہٕ کٔرِتھ۔';
+
+  @override
+  String get chatQrLeaveAtDoor => 'مہربٲنی کٔرِتھ دَروازس پؠٹھ ٹھٲوِو';
+
+  @override
+  String get chatQrCallOnArrival => 'مہربٲنی کٔرِتھ واتِتھ کٔرِو مےٚ کال';
+
+  @override
+  String get chatQrComingDown => 'بۄن یِوان چھِ';
+
+  @override
+  String get chatQrWaitFewMinutes => 'مہربٲنی کٔرِتھ کینٛہہ مِنٹ پرٛارِو';
+
+  @override
+  String get chatQrOnMyWay => 'وَتہِ پؠٹھٕ چھِ';
+
+  @override
+  String get chatQrAtRestaurant => 'ریستورانس پؠٹھ چھِ، توہنٛدِس کھَنس پرٛاران';
+
+  @override
+  String get chatQrArrived => 'توہنٛدِس ایڈریسس پؠٹھ چھِ';
+
+  @override
+  String get chatQrTraffic =>
+      'ٹریفکہٕ کِنۍ چھُ چیر گژھان۔ بس کینٛہہ مِنٹ بێیہِ';
+
+  @override
+  String get chatQrCantFind =>
+      'توہنٛد ایڈریس چھُ نہ میلان۔ مہربٲنی کٔرِتھ کٔرِو مےٚ کال';
+
+  @override
+  String get chatQrComeToGate => 'مہربٲنی کٔرِتھ یِیِو گیٹس پؠٹھ';
 }

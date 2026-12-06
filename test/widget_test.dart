@@ -83,6 +83,9 @@ import 'package:nexmile/generated/l10n/app_localizations.dart';
 import 'package:nexmile/features/profile/user_photo.dart';
 import 'package:nexmile/features/wallet/data/payment_gateway.dart';
 import 'package:nexmile/features/wallet/data/wallet_models.dart';
+import 'package:nexmile/features/rider_chat/data/rider_chat_models.dart';
+import 'package:nexmile/features/rider_chat/data/rider_chat_repository.dart';
+import 'package:nexmile/features/rider_chat/presentation/rider_chat_screen.dart';
 import 'package:nexmile/features/support/data/demo_support_repository.dart';
 import 'package:nexmile/features/support/data/support_models.dart';
 import 'package:nexmile/features/support/data/support_repository.dart';
@@ -631,6 +634,7 @@ Future<void> _pumpApp(
   PushService pushService = const NoopPushService(),
   SupportRepository? supportRepository,
   SupportVoice? supportVoice,
+  RiderChatRepository? riderChatRepository,
 }) async {
   final PreferencesService preferences = await _prefs(seed);
   _authRepo = repository ?? FakeAuthRepository();
@@ -662,8 +666,90 @@ Future<void> _pumpApp(
       supportRepository: supportRepository,
       supportIsDemo: supportRepository is DemoSupportRepository,
       supportVoice: supportVoice,
+      riderChatRepository: riderChatRepository ?? FakeRiderChatRepository(),
     ),
   );
+}
+
+/// The chat with the delivery partner, as the server keeps it: messages in
+/// id order, and what each read and send asked for.
+class FakeRiderChatRepository implements RiderChatRepository {
+  FakeRiderChatRepository({
+    List<Map<String, dynamic>>? messages,
+    this.canSend = true,
+    this.riderName = 'Nazrul Islam',
+    this.seenUpTo,
+  }) : thread = messages ?? <Map<String, dynamic>>[];
+
+  final List<Map<String, dynamic>> thread;
+  bool canSend;
+  String? riderName;
+  int? seenUpTo;
+
+  /// The next send fails with this, once.
+  ApiException? failNextSend;
+  final List<Map<String, Object?>> sends = <Map<String, Object?>>[];
+  final List<int?> reads = <int?>[];
+
+  int get _nextId => thread.isEmpty ? 1 : (thread.last['id'] as int) + 1;
+
+  /// A message the partner sends, as the server would store it.
+  void riderSays(String body, {String? quickReply}) => thread.add(
+        <String, dynamic>{
+          'id': _nextId,
+          'client_id': 'rider-$_nextId',
+          'sender': 'rider',
+          'body': body,
+          'quick_reply': quickReply,
+          'created_at': '2026-12-06T08:08:00Z',
+        },
+      );
+
+  @override
+  Future<ChatPage> messages(int orderId, {int? afterId}) async {
+    reads.add(afterId);
+    return ChatPage.fromResponse(<String, dynamic>{
+      'data': <Map<String, dynamic>>[
+        for (final Map<String, dynamic> m in thread)
+          if (afterId == null || (m['id'] as int) > afterId) m,
+      ],
+      'meta': <String, dynamic>{
+        'can_send': canSend,
+        'read_up_to_id': seenUpTo,
+        'rider': <String, dynamic>{'name': riderName, 'phone': '9876543210'},
+        'restaurant_name': 'Nowsin Biriyani',
+      },
+    });
+  }
+
+  @override
+  Future<ChatMessage> send(
+    int orderId, {
+    required String body,
+    required String clientId,
+    String? quickReply,
+  }) async {
+    sends.add(<String, Object?>{
+      'body': body,
+      'client_id': clientId,
+      'quick_reply': quickReply,
+    });
+    final ApiException? error = failNextSend;
+    if (error != null) {
+      failNextSend = null;
+      throw error;
+    }
+    final Map<String, dynamic> saved = <String, dynamic>{
+      'id': _nextId,
+      'client_id': clientId,
+      'sender': 'customer',
+      'body': body,
+      'quick_reply': quickReply,
+      'created_at': '2026-12-06T08:09:00Z',
+    };
+    thread.add(saved);
+    return ChatMessage.fromJson(saved)!;
+  }
 }
 
 /// A microphone that hears what the test says, and a speaker that writes
@@ -3496,9 +3582,11 @@ void main() {
       WidgetTester tester,
       Map<String, dynamic> track, {
       Map<String, dynamic> order = const <String, dynamic>{},
+      FakeStorefrontRepository? repository,
+      FakeWalletRepository? wallet,
     }) async {
       _useTallScreen(tester);
-      final FakeStorefrontRepository repo = FakeStorefrontRepository()
+      final FakeStorefrontRepository repo = (repository ?? FakeStorefrontRepository())
         ..orderStatus = 'picked_up'
         ..trackExtra = track
         ..orderExtra = <String, dynamic>{
@@ -3515,6 +3603,7 @@ void main() {
         seed: _languageChosen,
         session: _testSession(),
         storefrontRepository: repo,
+        walletRepository: wallet,
       );
       await _settleSplash(tester);
 
@@ -3820,6 +3909,346 @@ void main() {
       addTearDown(orders.stopPolling);
 
       expect(find.text('Assigning a delivery partner…'), findsOneWidget);
+    });
+
+    // --- Tips ---------------------------------------------------------------
+    Map<String, dynamic> openTip() => <String, dynamic>{
+          'amount': 0,
+          'status': 'none',
+          'can_tip': true,
+          'presets': <int>[15, 20, 30],
+          'min': 10,
+          'max': 200,
+        };
+    const ValueKey<String> tipCard = ValueKey<String>('tip-card');
+    const ValueKey<String> tipPay = ValueKey<String>('tip-pay');
+
+    Future<void> tapKey(WidgetTester tester, Key key) async {
+      await tester.ensureVisible(find.byKey(key));
+      await tester.tap(find.byKey(key));
+      await _pumpFrames(tester);
+    }
+
+    test('a tip reads the server and falls back sensibly', () {
+      expect(OrderTip.fromJson(null), isNull);
+      final OrderTip tip = OrderTip.fromJson(<String, dynamic>{
+        'amount': '20.00',
+        'status': 'paid',
+        'can_tip': false,
+        'presets': <Object>[10, '25', 0, 40, 50],
+        'min': 5,
+        'max': 300,
+      })!;
+      expect(tip.isPaid, isTrue);
+      expect(tip.amount, 20);
+      // Three at most, and nothing that is not a positive amount.
+      expect(tip.presets, <int>[10, 25, 40]);
+      expect(tip.allows(5), isTrue);
+      expect(tip.allows(301), isFalse);
+
+      final OrderTip bare = OrderTip.fromJson(<String, dynamic>{})!;
+      expect(bare.presets, OrderTip.defaultPresets);
+      expect(bare.isVisible, isFalse);
+    });
+
+    testWidgets('no tip from the server shows no tip card',
+        (WidgetTester tester) async {
+      final OrdersController orders =
+          await openTracking(tester, <String, dynamic>{});
+      addTearDown(orders.stopPolling);
+
+      expect(find.byKey(tipCard), findsNothing);
+    });
+
+    testWidgets('a tip is picked, paid from the wallet, and thanked',
+        (WidgetTester tester) async {
+      final FakeStorefrontRepository repo = FakeStorefrontRepository();
+      final OrdersController orders = await openTracking(
+        tester,
+        <String, dynamic>{
+          'tip': openTip(),
+          'rider': <String, dynamic>{'name': 'Suresh K'},
+        },
+        repository: repo,
+        wallet: FakeWalletRepository(balance: 120),
+      );
+      addTearDown(orders.stopPolling);
+
+      expect(find.text('Thank Suresh with a tip'), findsOneWidget);
+      expect(find.byKey(tipPay), findsNothing);
+
+      await tapKey(tester, const ValueKey<String>('tip-chip-20'));
+      expect(find.text('Pay ₹20 tip'), findsOneWidget);
+      expect(find.text('Paid from your wallet · Balance ₹120'), findsOneWidget);
+
+      await tapKey(tester, tipPay);
+      expect(repo.tipRupees, <int>[20]);
+      expect(find.byKey(tipCard), findsNothing);
+      expect(find.byKey(const ValueKey<String>('tip-paid')), findsOneWidget);
+      expect(find.text('You tipped ₹20'), findsOneWidget);
+      expect(find.text('Thank you! All of it goes to Suresh.'), findsOneWidget);
+    });
+
+    testWidgets('a short wallet is topped up first, then the tip is paid',
+        (WidgetTester tester) async {
+      final FakeStorefrontRepository repo = FakeStorefrontRepository();
+      final FakeWalletRepository wallet = FakeWalletRepository(balance: 5);
+      final OrdersController orders = await openTracking(
+        tester,
+        <String, dynamic>{'tip': openTip()},
+        repository: repo,
+        wallet: wallet,
+      );
+      addTearDown(orders.stopPolling);
+
+      expect(find.text('Thank your delivery partner'), findsOneWidget);
+      await tapKey(tester, const ValueKey<String>('tip-chip-30'));
+      expect(find.text('Add ₹25 and pay tip'), findsOneWidget);
+      expect(
+        find.text("Your wallet has ₹5. We'll add money first, then pay the ₹30 tip."),
+        findsOneWidget,
+      );
+
+      await tapKey(tester, tipPay);
+      expect(wallet.topUpsStarted, 1);
+      expect(repo.tipRupees, <int>[30]);
+      expect(find.text('You tipped ₹30'), findsOneWidget);
+    });
+
+    testWidgets('"Other" takes an amount inside the limits',
+        (WidgetTester tester) async {
+      final FakeStorefrontRepository repo = FakeStorefrontRepository();
+      final OrdersController orders = await openTracking(
+        tester,
+        <String, dynamic>{'tip': openTip()},
+        repository: repo,
+        wallet: FakeWalletRepository(balance: 500),
+      );
+      addTearDown(orders.stopPolling);
+
+      await tapKey(tester, const ValueKey<String>('tip-chip-other'));
+      const ValueKey<String> field = ValueKey<String>('tip-other-field');
+      const ValueKey<String> done = ValueKey<String>('tip-other-done');
+
+      await tester.enterText(find.byKey(field), '5');
+      await _pumpFrames(tester);
+      expect(
+        tester.widget<FilledButton>(find.byKey(done)).onPressed,
+        isNull,
+      );
+      expect(find.text('Between ₹10 and ₹200'), findsOneWidget);
+
+      await tester.enterText(find.byKey(field), '45');
+      await _pumpFrames(tester);
+      await tester.tap(find.byKey(done));
+      await _pumpFrames(tester);
+
+      // The chip now carries the amount typed.
+      expect(find.text('₹45'), findsOneWidget);
+      await tapKey(tester, tipPay);
+      expect(repo.tipRupees, <int>[45]);
+    });
+
+    testWidgets('a refusal is shown in the server\'s words, and can be retried',
+        (WidgetTester tester) async {
+      final FakeStorefrontRepository repo = FakeStorefrontRepository()
+        ..failNextWith = const ApiException(
+          kind: ApiErrorKind.validation,
+          statusCode: 422,
+          message: 'Tips close 24 hours after delivery.',
+        );
+      final OrdersController orders = await openTracking(
+        tester,
+        <String, dynamic>{'tip': openTip()},
+        repository: repo,
+        wallet: FakeWalletRepository(balance: 120),
+      );
+      addTearDown(orders.stopPolling);
+
+      await tapKey(tester, const ValueKey<String>('tip-chip-15'));
+      await tapKey(tester, tipPay);
+      expect(find.text('Tips close 24 hours after delivery.'), findsOneWidget);
+      expect(find.byKey(tipCard), findsOneWidget);
+
+      // The same tap's id travels again, so the server pays it once.
+      await tapKey(tester, tipPay);
+      expect(repo.tipRupees, <int>[15, 15]);
+      expect(repo.tipClientIds.toSet(), hasLength(1));
+      expect(find.text('You tipped ₹15'), findsOneWidget);
+    });
+
+    testWidgets('a cancelled order says the tip went back to the wallet',
+        (WidgetTester tester) async {
+      final OrdersController orders = await openTracking(
+        tester,
+        <String, dynamic>{
+          'tip': <String, dynamic>{
+            'amount': 20,
+            'status': 'refunded',
+            'can_tip': false,
+          },
+        },
+      );
+      addTearDown(orders.stopPolling);
+
+      expect(find.byKey(const ValueKey<String>('tip-refunded')), findsOneWidget);
+      expect(find.text('Your ₹20 tip is back in your wallet'), findsOneWidget);
+    });
+
+    testWidgets('Message opens the in-app chat, with what is unread',
+        (WidgetTester tester) async {
+      final OrdersController orders = await openTracking(
+        tester,
+        <String, dynamic>{
+          'rider': <String, dynamic>{
+            'name': 'Nazrul Islam',
+            'phone': '9876543210',
+          },
+          'chat': <String, dynamic>{
+            'enabled': true,
+            'can_send': true,
+            'unread': 2,
+          },
+        },
+      );
+      addTearDown(orders.stopPolling);
+
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('tracking-chat-unread')),
+          matching: find.text('2'),
+        ),
+        findsOneWidget,
+      );
+      const ValueKey<String> message = ValueKey<String>('tracking-message-rider');
+      await tester.ensureVisible(find.byKey(message));
+      await tester.tap(find.byKey(message));
+      await _pumpFrames(tester);
+      expect(find.byType(RiderChatScreen), findsOneWidget);
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  group('rider chat', () {
+    Future<FakeRiderChatRepository> openChat(
+      WidgetTester tester, {
+      FakeRiderChatRepository? chat,
+    }) async {
+      _useTallScreen(tester);
+      final FakeRiderChatRepository repo = chat ?? FakeRiderChatRepository();
+      await _pumpApp(
+        tester,
+        seed: _languageChosen,
+        session: _testSession(),
+        riderChatRepository: repo,
+      );
+      await _settleSplash(tester);
+      _nav(tester).pushNamed(
+        AppRoutes.riderChat,
+        arguments: const RiderChatArgs(orderId: 1),
+      );
+      await _pumpFrames(tester);
+      return repo;
+    }
+
+    Finder key(String value) => find.byKey(ValueKey<String>(value));
+
+    testWidgets('says the partner may be riding, and invites a first note',
+        (WidgetTester tester) async {
+      await openChat(tester);
+
+      // Named from the thread itself: a chat opened from a notification has
+      // nothing else to go on.
+      expect(find.text('Nazrul Islam'), findsOneWidget);
+      expect(find.text('Delivery partner · Nowsin Biriyani order'),
+          findsOneWidget);
+      expect(find.text('Your delivery partner may be riding'), findsOneWidget);
+      expect(find.text('Send Nazrul a quick note about your delivery.'),
+          findsOneWidget);
+      expect(key('rider-chat-call'), findsOneWidget);
+    });
+
+    testWidgets('a quick reply goes with its code and shows as sent',
+        (WidgetTester tester) async {
+      final FakeRiderChatRepository repo = await openChat(tester);
+
+      await tester.tap(key('rider-chat-qr-leave_at_door'));
+      await _pumpFrames(tester);
+
+      expect(repo.sends.single['quick_reply'], 'leave_at_door');
+      expect(repo.sends.single['body'], 'Please leave it at the door');
+      // The chip, and the message.
+      expect(find.text('Please leave it at the door'), findsNWidgets(2));
+      expect(find.textContaining('Sent'), findsOneWidget);
+    });
+
+    testWidgets("the partner's quick reply reads in the customer's language",
+        (WidgetTester tester) async {
+      final FakeRiderChatRepository repo = FakeRiderChatRepository()
+        ..riderSays('मैं पहुँच गया', quickReply: 'arrived');
+      await openChat(tester, chat: repo);
+
+      expect(find.text("I've arrived"), findsOneWidget);
+      expect(find.text('मैं पहुँच गया'), findsNothing);
+
+      // A new message turns up on the next poll, which asks only for what
+      // is newer than the last one held.
+      repo.riderSays('Which floor?');
+      await tester.pump(const Duration(seconds: 5));
+      await _pumpFrames(tester);
+      expect(find.text('Which floor?'), findsOneWidget);
+      expect(repo.reads.last, 1);
+    });
+
+    testWidgets('a message that fails is sent again with the same id',
+        (WidgetTester tester) async {
+      final FakeRiderChatRepository repo = FakeRiderChatRepository()
+        ..failNextSend = const ApiException(kind: ApiErrorKind.network);
+      await openChat(tester, chat: repo);
+
+      await tester.enterText(key('rider-chat-field'), 'Gate 2, please');
+      await tester.pump();
+      await tester.tap(key('rider-chat-send'));
+      await _pumpFrames(tester);
+      expect(find.text('Not sent. Tap to try again.'), findsOneWidget);
+
+      final String id = repo.sends.single['client_id']! as String;
+      await tester.tap(key('rider-chat-retry-$id'));
+      await _pumpFrames(tester);
+      expect(repo.sends, hasLength(2));
+      expect(repo.sends.last['client_id'], id);
+      expect(find.text('Not sent. Tap to try again.'), findsNothing);
+      expect(find.textContaining('Sent'), findsOneWidget);
+    });
+
+    testWidgets('a message the partner has read says Seen',
+        (WidgetTester tester) async {
+      await openChat(
+        tester,
+        chat: FakeRiderChatRepository(
+          seenUpTo: 1,
+          messages: <Map<String, dynamic>>[
+            <String, dynamic>{
+              'id': 1,
+              'client_id': 'c1',
+              'sender': 'customer',
+              'body': 'Third floor, flat 3B',
+              'created_at': '2026-12-06T08:00:00Z',
+            },
+          ],
+        ),
+      );
+      expect(find.text('Third floor, flat 3B'), findsOneWidget);
+      expect(find.textContaining('Seen'), findsOneWidget);
+    });
+
+    testWidgets('a closed chat says so instead of offering a text box',
+        (WidgetTester tester) async {
+      await openChat(tester, chat: FakeRiderChatRepository(canSend: false));
+
+      expect(key('rider-chat-closed'), findsOneWidget);
+      expect(key('rider-chat-field'), findsNothing);
+      expect(key('rider-chat-qr-leave_at_door'), findsNothing);
     });
   });
 
@@ -9828,6 +10257,29 @@ class FakeStorefrontRepository implements StorefrontRepository {
   Future<Order> cancel(int orderId, {required String reason}) async {
     _maybeThrow();
     return Order.fromJson(_orderJson('cancelled'));
+  }
+
+  /// Every tip paid, in rupees, and the client id each one carried.
+  final List<int> tipRupees = <int>[];
+  final List<String> tipClientIds = <String>[];
+
+  @override
+  Future<TipReceipt> tip(
+    int orderId, {
+    required int rupees,
+    required String clientId,
+  }) async {
+    tipRupees.add(rupees);
+    tipClientIds.add(clientId);
+    _maybeThrow();
+    final Map<String, dynamic> paid = <String, dynamic>{
+      'amount': rupees,
+      'status': 'paid',
+      'can_tip': false,
+    };
+    // The server reports it on the next poll too.
+    trackExtra = <String, dynamic>{...trackExtra, 'tip': paid};
+    return TipReceipt(tip: OrderTip.fromJson(paid)!);
   }
 
   @override

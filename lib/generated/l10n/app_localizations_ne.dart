@@ -2264,4 +2264,161 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get walletShareDetails => 'विवरण सेयर गर्नुहोस्';
+
+  @override
+  String get tipTitle => 'आफ्नो डेलिभरी पार्टनरलाई धन्यवाद दिनुहोस्';
+
+  @override
+  String tipTitleNamed(String name) {
+    return 'टिप दिएर $name लाई धन्यवाद दिनुहोस्';
+  }
+
+  @override
+  String get tipBody =>
+      'तपाईंको टिपको हरेक रुपैयाँ डेलिभरीपछि तपाईंको डेलिभरी पार्टनरलाई दिइन्छ।';
+
+  @override
+  String get tipOther => 'अन्य';
+
+  @override
+  String tipPay(String amount) {
+    return '$amount टिप दिनुहोस्';
+  }
+
+  @override
+  String tipAddAndPay(String amount) {
+    return '$amount थपेर टिप दिनुहोस्';
+  }
+
+  @override
+  String tipFromWallet(String balance) {
+    return 'तपाईंको वालेटबाट भुक्तानी · ब्यालेन्स $balance';
+  }
+
+  @override
+  String tipWalletShort(String balance, String amount) {
+    return 'तपाईंको वालेटमा $balance छ। हामी पहिले पैसा थप्नेछौं, अनि $amount टिप दिनेछौं।';
+  }
+
+  @override
+  String tipThanksSnack(String amount) {
+    return 'धन्यवाद! तपाईंको $amount टिप तपाईंको डेलिभरी पार्टनरलाई जान्छ।';
+  }
+
+  @override
+  String tipPaidTitle(String amount) {
+    return 'तपाईंले $amount टिप दिनुभयो';
+  }
+
+  @override
+  String get tipPaidBody =>
+      'धन्यवाद! पूरै टिप तपाईंको डेलिभरी पार्टनरलाई जान्छ।';
+
+  @override
+  String tipPaidBodyNamed(String name) {
+    return 'धन्यवाद! पूरै टिप $name लाई जान्छ।';
+  }
+
+  @override
+  String tipRefundedTitle(String amount) {
+    return 'तपाईंको $amount टिप वालेटमा फिर्ता आयो';
+  }
+
+  @override
+  String get tipRefundedBody =>
+      'अर्डर रद्द भयो, त्यसैले तपाईंको टिप फिर्ता गरियो।';
+
+  @override
+  String get tipOtherTitle => 'टिपको रकम लेख्नुहोस्';
+
+  @override
+  String get tipOtherHint => 'रकम';
+
+  @override
+  String tipOtherRange(String min, String max) {
+    return '$min देखि $max सम्म';
+  }
+
+  @override
+  String get tipOtherDone => 'यो रकम प्रयोग गर्नुहोस्';
+
+  @override
+  String riderChatOrderFrom(String restaurant) {
+    return '$restaurant को अर्डर';
+  }
+
+  @override
+  String get riderChatRidingTitle =>
+      'तपाईंको डेलिभरी पार्टनर सायद गाडी चलाउँदै हुनुहुन्छ';
+
+  @override
+  String get riderChatRidingBody =>
+      'सुरक्षित ठाउँमा रोकिएपछि उहाँले जवाफ दिनुहुनेछ।';
+
+  @override
+  String get riderChatEmpty =>
+      'आफ्नो डेलिभरीबारे डेलिभरी पार्टनरलाई छोटो म्यासेज पठाउनुहोस्।';
+
+  @override
+  String riderChatEmptyNamed(String name) {
+    return 'आफ्नो डेलिभरीबारे $name लाई छोटो म्यासेज पठाउनुहोस्।';
+  }
+
+  @override
+  String get riderChatHint => 'म्यासेज लेख्नुहोस्';
+
+  @override
+  String get riderChatSending => 'पठाउँदै…';
+
+  @override
+  String get riderChatSent => 'पठाइयो';
+
+  @override
+  String get riderChatSeen => 'हेरियो';
+
+  @override
+  String get riderChatNotSent => 'पठाइएन। पुनः प्रयास गर्न थिच्नुहोस्।';
+
+  @override
+  String get riderChatClosed =>
+      'यो च्याट बन्द भएको छ। अर्डरबारे मद्दत चाहिए सहयोग टोलीलाई सम्पर्क गर्नुहोस्।';
+
+  @override
+  String get riderChatVoiceHint =>
+      'आफ्नो म्यासेज बोल्नुहोस्। तपाईंले बोल्न रोकेपछि यो पठाइन्छ।';
+
+  @override
+  String get riderChatMicDenied =>
+      'म्यासेज बोलेर पठाउन माइक्रोफोनको अनुमति दिनुहोस्। तपाईं अझै पनि टाइप गर्न सक्नुहुन्छ।';
+
+  @override
+  String get chatQrLeaveAtDoor => 'कृपया ढोकामा छोडिदिनुहोस्';
+
+  @override
+  String get chatQrCallOnArrival => 'आइपुगेपछि कृपया मलाई कल गर्नुहोस्';
+
+  @override
+  String get chatQrComingDown => 'म तल आउँदैछु';
+
+  @override
+  String get chatQrWaitFewMinutes => 'कृपया केही मिनेट पर्खनुहोस्';
+
+  @override
+  String get chatQrOnMyWay => 'म बाटोमा छु';
+
+  @override
+  String get chatQrAtRestaurant =>
+      'म रेस्टुरेन्टमा छु, तपाईंको खाना पर्खँदै छु';
+
+  @override
+  String get chatQrArrived => 'म आइपुगेँ';
+
+  @override
+  String get chatQrTraffic => 'ट्राफिकले ढिलो भइरहेको छ। अझै केही मिनेट लाग्छ';
+
+  @override
+  String get chatQrCantFind => 'तपाईंको ठेगाना भेटिएन। कृपया मलाई कल गर्नुहोस्';
+
+  @override
+  String get chatQrComeToGate => 'कृपया गेटमा आउनुहोस्';
 }

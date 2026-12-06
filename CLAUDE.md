@@ -1,0 +1,141 @@
+# Nexmile customer app
+
+Flutter app (Android and iOS) for Nexmile, a food delivery service in India. Package `com.nexmile.app`.
+
+The rider app is a separate repo at `../Rider-App` and follows the same structure. A separate backend developer owns the Laravel API at `https://api.nexmile.in/api`. They send briefs that usually touch both apps, and replies to them are a regular deliverable.
+
+`docs/API.md` lists every call the app makes, with the screen that makes it. Update it whenever a call or a field changes. Parts of `README.md` are out of date: its "Current state" table predates the live storefront. Trust the code.
+
+## Working rules
+
+- **Commit straight to `main`.** Both repos keep only `main`, with no feature branches. Commit or push only when the user asks.
+- **Builds:** finish a change with `flutter analyze` and `flutter test`. Build an APK or an iOS app only when the user asks for one.
+- **Never commit these** (all gitignored):
+  - `android/key.properties`;
+  - the keystores in `~/keystores/`;
+  - `android/maps.properties` and `ios/Flutter/Secrets.xcconfig` (the Maps keys);
+  - `google-services.json` and `GoogleService-Info.plist`.
+
+  Never print an API key.
+- **Don't run `dart format` on existing files.** It reflows the hand-kept style and buries the real change. It's fine on brand-new files.
+- Don't rewrite git history; the backend developer asked for this.
+
+## Commands
+
+```bash
+flutter pub get
+flutter analyze            # two old RadioGroup deprecation warnings in filter_sheet.dart are known
+flutter test               # about 400 tests
+
+# Release APK. Needs this JDK. Never build this app and the rider app at the same time (Gradle conflicts).
+JAVA_HOME=/Users/josephvijay/development/jdk/jdk-17.0.20.1+1/Contents/Home flutter build apk --release
+
+# iOS compile check, no signing. CocoaPods lives in ~/.gem, off the PATH.
+export PATH="$HOME/.gem/ruby/2.6.0/bin:$PATH" LANG=en_US.UTF-8
+flutter build ios --simulator --debug
+```
+
+Dart defines:
+- `NEXMILE_API_BASE_URL` points the app at another server, e.g. `http://10.0.2.2:8000/api`.
+- `NEXMILE_SUPPORT=demo` runs the support chat against `DemoSupportRepository` instead of the server.
+
+## Architecture
+
+- **State:** Provider plus `ChangeNotifier` controllers.
+- **Folders:** each feature has `features/<name>/{data,state,presentation}`. `data` holds the models and repositories, `state` the controllers.
+- **Dependency injection:** `lib/app.dart` (`NexmileApp`) takes every repository and service through its constructor, including the push, support, support voice and payment gateway services. `main.dart` passes the real ones and tests pass fakes. A new service follows the same pattern: a constructor parameter, a `Provider`, and a fake in the tests.
+- **`core/`:**
+  - `network` holds `ApiClient`, the error type and a disk image cache;
+  - `push` holds FCM and the notification-tap routing (`push_destination.dart`);
+  - `theme` and `motion` hold the look and the animations;
+  - `localization` holds the language support.
+- **Theme:**
+  - `AppColors` and `AppTypography`;
+  - `ThemeController` (light, dark, or follow the phone);
+  - font Plus Jakarta Sans.
+
+## Languages and text
+
+- **Languages:** English plus all 22 Eighth Schedule languages, in `lib/l10n/app_<code>.arb`. Generated code goes to `lib/generated/l10n`.
+- **Translations:** a test requires every key to be translated in all 22 ARBs. Add the English key, then the 22 translations; a subagent works well for those. Edit ARB files by inserting lines as text. Rewriting them with `json.dumps` reformats every line.
+- **Indic text:**
+  - never use negative `letterSpacing`, which collides conjuncts (digit-only money amounts are the only exception);
+  - keep line heights generous, at 1.28 or more;
+  - the rules are documented at the top of `app_typography.dart`.
+- **Unchecked translations:** the voice strings in brx, ks, kok, mni, sat and doi were translated without a native speaker and still want one to check them.
+
+## Features and where they live
+
+- **Auth** (`features/auth`): OTP sign-in. Tokens are kept in `flutter_secure_storage`, never `SharedPreferences`.
+- **Address** (`features/address`): GPS and a draggable map pin, a 1 km delivery radius, and Google Places search. The address picker still uses `flutter_map`.
+- **Catalogue and orders** (`features/catalogue`): home, search (including voice search), restaurant menu with filters, cart, checkout, order status, ratings and reorder.
+- **Live tracking** (`live_tracking_screen.dart`, `widgets/rider_map.dart`, `widgets/tracking/route_geometry.dart`):
+  - polls `GET /v1/orders/{id}/track` every 8 seconds while the order is moving, the app's biggest load on the server;
+  - the server's `route` is an encoded polyline or null;
+  - `route_starts_at` (`restaurant` | `rider`) says where that polyline begins;
+  - `next_stop` (`restaurant` | `customer`) says where the rider is heading;
+  - `restaurant` and `destination` give the two pins;
+  - before a rider is assigned, the map shows both pins and the food route, with a "finding a delivery partner" state;
+  - the rider card appears only once there is a rider;
+  - the order details block is at the bottom.
+- **Support chat** (`features/support`), against the `/v1/support/...` calls in `docs/API.md`:
+  - **Replies:** a reply is expected only while `pending_reply` is true. The chat polls every 2 seconds for at most 30 seconds.
+  - **Hand-over:** once the thread is `handed_over`, a person owns it. The chat shows no typing dots and no timeout, and offers "Start a new chat".
+  - **Language:** the thread's language comes from `data.language` or `meta.language`.
+  - **Order cards:** `SupportOrderCard` shows an order inside the chat. `restaurant` is a string.
+  - **Chips:** a chosen chip turns green with a tick and the others grey out.
+  - **Voice:** `support_voice.dart` uses on-device speech-to-text and `flutter_tts`, with no audio uploaded. Replies are read from the `spoken` field when present.
+  - **iPhone audio:** reading aloud uses the playback audio mode, so the silent switch doesn't mute it.
+- **Wallet** (`features/wallet`): Razorpay sits behind the `PaymentGateway` interface.
+- **Chat with the delivery partner** (`features/rider_chat`):
+  - text and quick replies, with a mic that turns speech into text;
+  - opened from the tracking screen's Message button when tracking sends `chat.enabled` (otherwise that button opens SMS), and from an `order.chat` push;
+  - polls every 4 s only while the chat is open;
+  - a quick reply sends a code with its text, and `quickReplyText` shows the code in the reader's language;
+  - a failed message is retried with the same `client_id`;
+  - the contract is in `docs/API.md`;
+  - photos and live location are not built yet.
+- **Tips for the delivery partner** (`widgets/tracking/tip_card.dart`, `data/tip_models.dart`):
+  - the card sits on the tracking sheet and on the order screen, and shows only when the server sends `tip` on the order or tracking (the server's switch);
+  - the customer picks a preset or types an amount under "Other";
+  - it's paid from the wallet with `POST /v1/orders/{id}/tip`. A `client_id` per tap, reused on a retry, means the tip is paid once;
+  - a short wallet is topped up first through the normal Razorpay top-up;
+  - states: open, paid (thank-you), refunded (order cancelled);
+  - `docs/API.md` has the contract.
+- **Account and profile** (`features/account`, `features/profile`): coupons, favourites, help, the profile and its edit sheet, and signed-in devices.
+- **Push** (`core/push`): FCM through `firebase_messaging` and `flutter_local_notifications`. `docs/PUSH-SETUP.md` explains the setup.
+- **Crash reporting** (`core/services/crash_reporting.dart`):
+  - Firebase Crashlytics, started in `main.dart` right after push starts Firebase;
+  - release builds only, with no personal data attached;
+  - the Gradle plugin is applied only when `google-services.json` is present, like google-services itself;
+  - upgrade the `firebase_*` plugins together, never one alone. Each pins one exact Firebase iOS SDK, so mixing releases breaks the iOS build. `flutter pub upgrade firebase_core firebase_messaging firebase_crashlytics` keeps them in step;
+  - iOS native crashes need a dSYM upload build phase in Xcode, which isn't added yet (Dart errors are reported without it).
+- **Delete account:** `DELETE /v1/profile`, a soft delete with a two-step confirmation. Google Play requires it.
+
+## Maps
+
+Google Maps (`google_maps_flutter`) since November 2026. The Maps keys are dedicated keys and are not the Firebase auto-created ones:
+- Android: `android/maps.properties`, passed to the manifest as `mapsApiKey`.
+- iOS: `ios/Flutter/Secrets.xcconfig`, read into `Info.plist` as `GMSApiKey` and then by `AppDelegate`.
+
+A fresh clone needs both files recreated by hand. The road route for tracking is built by the backend on the Routes API.
+
+## Tests
+
+- **Main file:** `test/widget_test.dart`. Its `_pumpApp` injects fakes such as `_FakeVoice` and `_RecordingSupport`.
+- **Pumping:** use `_pumpFrames` / `_pumpLive`, never `pumpAndSettle`. The app has animations that never end.
+- **Taps:** call `pump()` before tapping `support-send`, because the mic button turns into the send button only after text is entered.
+- **Map markers:** `ui.Image` encoding never finishes under fake async, so markers need a fallback icon. `runAsync` breaks the GoogleMap platform view.
+- **Checking the map:** read the polylines from `tester.widget<GoogleMap>(...).polylines`.
+- **Golden screenshots:** temporary screenshot tests go between `// >>> TEMP SHOTS` markers and are always removed afterwards.
+
+## iOS notes
+
+- **Plugins:** most come through Swift Package Manager. `flutter_tts`, `flutter_secure_storage` and `google_maps_flutter_ios` need CocoaPods, and `Podfile.lock` is committed.
+- **Permission text:** the microphone and speech permission texts in `Info.plist` cover both search and the support assistant. Keep them in step with how the app uses the microphone.
+
+## Open items (as of 2026-12-04)
+
+- **User:** rotate the old Maps key. If it is an app key, put the new key in both apps and rebuild before deleting the old one, or maps go blank on installed phones.
+- **On a device:** on an iPhone, check that replies are read aloud with the silent switch on.
+- **Translations:** have a native speaker review the guessed voice strings.

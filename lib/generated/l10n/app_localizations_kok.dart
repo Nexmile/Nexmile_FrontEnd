@@ -2263,4 +2263,161 @@ class AppLocalizationsKok extends AppLocalizations {
 
   @override
   String get walletShareDetails => 'तपशील शेअर करात';
+
+  @override
+  String get tipTitle => 'तुमच्या डिलिव्हरी पार्टनराक देव बरें करूं म्हणात';
+
+  @override
+  String tipTitleNamed(String name) {
+    return 'टिप दिवन $name हांकां देव बरें करूं म्हणात';
+  }
+
+  @override
+  String get tipBody =>
+      'तुमच्या टिपेचो दर एक रुपयो डिलिव्हरी उपरांत तुमच्या डिलिव्हरी पार्टनराक मेळटा.';
+
+  @override
+  String get tipOther => 'हेर';
+
+  @override
+  String tipPay(String amount) {
+    return '$amount टिप दियात';
+  }
+
+  @override
+  String tipAddAndPay(String amount) {
+    return '$amount जोडात आनी टिप दियात';
+  }
+
+  @override
+  String tipFromWallet(String balance) {
+    return 'तुमच्या वॉलेटांतल्यान पेमेंट · शिल्लक $balance';
+  }
+
+  @override
+  String tipWalletShort(String balance, String amount) {
+    return 'तुमच्या वॉलेटांत $balance आसात. पयलीं आमी पैशे जोडतले, उपरांत $amount टिप दितले.';
+  }
+
+  @override
+  String tipThanksSnack(String amount) {
+    return 'देव बरें करूं! तुमची $amount टिप तुमच्या डिलिव्हरी पार्टनराक वतली.';
+  }
+
+  @override
+  String tipPaidTitle(String amount) {
+    return 'तुमी $amount टिप दिली';
+  }
+
+  @override
+  String get tipPaidBody =>
+      'देव बरें करूं! पुराय टिप तुमच्या डिलिव्हरी पार्टनराक वतली.';
+
+  @override
+  String tipPaidBodyNamed(String name) {
+    return 'देव बरें करूं! पुराय टिप $name हांकां वतली.';
+  }
+
+  @override
+  String tipRefundedTitle(String amount) {
+    return 'तुमची $amount टिप वॉलेटांत परत आयल्या';
+  }
+
+  @override
+  String get tipRefundedBody =>
+      'ऑर्डर रद्द जाली, देखून आमी तुमची टिप परत केल्या.';
+
+  @override
+  String get tipOtherTitle => 'टिपेची रक्कम घालात';
+
+  @override
+  String get tipOtherHint => 'रक्कम';
+
+  @override
+  String tipOtherRange(String min, String max) {
+    return '$min आनी $max मदीं';
+  }
+
+  @override
+  String get tipOtherDone => 'ही रक्कम वापरात';
+
+  @override
+  String riderChatOrderFrom(String restaurant) {
+    return '$restaurant ची ऑर्डर';
+  }
+
+  @override
+  String get riderChatRidingTitle =>
+      'तुमचे डिलिव्हरी पार्टनर कदाचित गाडी चलयत आसतले';
+
+  @override
+  String get riderChatRidingBody =>
+      'सुरक्षीत जाग्यार थांबल्या उपरांत ते जाप दितले.';
+
+  @override
+  String get riderChatEmpty =>
+      'तुमच्या डिलिव्हरी विशीं डिलिव्हरी पार्टनराक एक ल्हान मेसेज धाडात.';
+
+  @override
+  String riderChatEmptyNamed(String name) {
+    return 'तुमच्या डिलिव्हरी विशीं $name हांकां एक ल्हान मेसेज धाडात.';
+  }
+
+  @override
+  String get riderChatHint => 'मेसेज बरयात';
+
+  @override
+  String get riderChatSending => 'धाडटा…';
+
+  @override
+  String get riderChatSent => 'धाडलो';
+
+  @override
+  String get riderChatSeen => 'पळेलो';
+
+  @override
+  String get riderChatNotSent => 'धाडूंक ना. परत यत्न करपाक टॅप करात.';
+
+  @override
+  String get riderChatClosed =>
+      'ही चॅट बंद जाल्या. तुमच्या ऑर्डरा विशीं मदत जाय जाल्यार आदाराक संपर्क करात.';
+
+  @override
+  String get riderChatVoiceHint =>
+      'तुमचो मेसेज उलयात. तुमी उलोवप थांबयतकच तो धाडलो वतलो.';
+
+  @override
+  String get riderChatMicDenied =>
+      'मेसेज उलोवन धाडपाक मायक्रोफोनाची परवानगी दियात. तुमी टायप लेगीत करूंक शकतात.';
+
+  @override
+  String get chatQrLeaveAtDoor => 'उपकार करून दाराकडेन दवरात';
+
+  @override
+  String get chatQrCallOnArrival => 'पावल्या उपरांत उपकार करून म्हाका कॉल करात';
+
+  @override
+  String get chatQrComingDown => 'हांव सकयल येतां';
+
+  @override
+  String get chatQrWaitFewMinutes => 'उपकार करून कांय मिनटां रावात';
+
+  @override
+  String get chatQrOnMyWay => 'हांव वाटेर आसां';
+
+  @override
+  String get chatQrAtRestaurant =>
+      'हांव रेस्टॉरंटांत आसां, तुमच्या जेवणाची वाट पळयतां';
+
+  @override
+  String get chatQrArrived => 'हांव तुमच्या नाम्यार आसां';
+
+  @override
+  String get chatQrTraffic => 'ट्रॅफिकाक लागून उशीर जाता. आनीक कांय मिनटां';
+
+  @override
+  String get chatQrCantFind => 'तुमचो नामो मेळना. उपकार करून म्हाका कॉल करात';
+
+  @override
+  String get chatQrComeToGate => 'उपकार करून गेटाकडेन येयात';
 }

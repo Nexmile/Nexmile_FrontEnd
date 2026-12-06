@@ -2258,4 +2258,162 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get walletShareDetails => 'ବିବରଣୀ ସେୟାର କରନ୍ତୁ';
+
+  @override
+  String get tipTitle => 'ଆପଣଙ୍କ ଡେଲିଭରି ପାର୍ଟନରଙ୍କୁ ଧନ୍ୟବାଦ ଦିଅନ୍ତୁ';
+
+  @override
+  String tipTitleNamed(String name) {
+    return 'ଟିପ୍ସ ଦେଇ $nameଙ୍କୁ ଧନ୍ୟବାଦ ଦିଅନ୍ତୁ';
+  }
+
+  @override
+  String get tipBody =>
+      'ଆପଣଙ୍କ ଟିପ୍ସର ପ୍ରତିଟି ଟଙ୍କା ଡେଲିଭରି ପରେ ଆପଣଙ୍କ ଡେଲିଭରି ପାର୍ଟନର ପାଆନ୍ତି।';
+
+  @override
+  String get tipOther => 'ଅନ୍ୟ ରାଶି';
+
+  @override
+  String tipPay(String amount) {
+    return '$amount ଟିପ୍ସ ଦିଅନ୍ତୁ';
+  }
+
+  @override
+  String tipAddAndPay(String amount) {
+    return '$amount ଯୋଡ଼ି ଟିପ୍ସ ଦିଅନ୍ତୁ';
+  }
+
+  @override
+  String tipFromWallet(String balance) {
+    return 'ଆପଣଙ୍କ ୱାଲେଟରୁ ଦେୟ · ବାଲାନ୍ସ $balance';
+  }
+
+  @override
+  String tipWalletShort(String balance, String amount) {
+    return 'ଆପଣଙ୍କ ୱାଲେଟରେ $balance ଅଛି। ଆମେ ପ୍ରଥମେ ଟଙ୍କା ଯୋଡ଼ିବୁ, ତାପରେ $amount ଟିପ୍ସ ଦେବୁ।';
+  }
+
+  @override
+  String tipThanksSnack(String amount) {
+    return 'ଧନ୍ୟବାଦ! ଆପଣଙ୍କ $amount ଟିପ୍ସ ଆପଣଙ୍କ ଡେଲିଭରି ପାର୍ଟନରଙ୍କ ପାଖକୁ ଯିବ।';
+  }
+
+  @override
+  String tipPaidTitle(String amount) {
+    return 'ଆପଣ $amount ଟିପ୍ସ ଦେଲେ';
+  }
+
+  @override
+  String get tipPaidBody =>
+      'ଧନ୍ୟବାଦ! ପୂରା ଟିପ୍ସ ଆପଣଙ୍କ ଡେଲିଭରି ପାର୍ଟନରଙ୍କ ପାଖକୁ ଯିବ।';
+
+  @override
+  String tipPaidBodyNamed(String name) {
+    return 'ଧନ୍ୟବାଦ! ପୂରା ଟିପ୍ସ $nameଙ୍କ ପାଖକୁ ଯିବ।';
+  }
+
+  @override
+  String tipRefundedTitle(String amount) {
+    return 'ଆପଣଙ୍କ $amount ଟିପ୍ସ ୱାଲେଟକୁ ଫେରିଆସିଲା';
+  }
+
+  @override
+  String get tipRefundedBody =>
+      'ଅର୍ଡର ବାତିଲ ହେଲା, ତେଣୁ ଆମେ ଆପଣଙ୍କ ଟିପ୍ସ ଫେରାଇ ଦେଲୁ।';
+
+  @override
+  String get tipOtherTitle => 'ଟିପ୍ସ ରାଶି ଦିଅନ୍ତୁ';
+
+  @override
+  String get tipOtherHint => 'ରାଶି';
+
+  @override
+  String tipOtherRange(String min, String max) {
+    return '$min ରୁ $max ମଧ୍ୟରେ';
+  }
+
+  @override
+  String get tipOtherDone => 'ଏହି ରାଶି ବାଛନ୍ତୁ';
+
+  @override
+  String riderChatOrderFrom(String restaurant) {
+    return '$restaurantର ଅର୍ଡର';
+  }
+
+  @override
+  String get riderChatRidingTitle =>
+      'ଆପଣଙ୍କ ଡେଲିଭରି ପାର୍ଟନର ବୋଧହୁଏ ଗାଡ଼ି ଚଲାଉଛନ୍ତି';
+
+  @override
+  String get riderChatRidingBody => 'ସୁରକ୍ଷିତ ସ୍ଥାନରେ ରହିଲେ ସେ ଉତ୍ତର ଦେବେ।';
+
+  @override
+  String get riderChatEmpty =>
+      'ଆପଣଙ୍କ ଡେଲିଭରି ବିଷୟରେ ଡେଲିଭରି ପାର୍ଟନରଙ୍କୁ ଏକ ଛୋଟ ମେସେଜ ପଠାନ୍ତୁ।';
+
+  @override
+  String riderChatEmptyNamed(String name) {
+    return 'ଆପଣଙ୍କ ଡେଲିଭରି ବିଷୟରେ $nameଙ୍କୁ ଏକ ଛୋଟ ମେସେଜ ପଠାନ୍ତୁ।';
+  }
+
+  @override
+  String get riderChatHint => 'ମେସେଜ ଟାଇପ କରନ୍ତୁ';
+
+  @override
+  String get riderChatSending => 'ପଠାଯାଉଛି…';
+
+  @override
+  String get riderChatSent => 'ପଠାଗଲା';
+
+  @override
+  String get riderChatSeen => 'ଦେଖାଗଲା';
+
+  @override
+  String get riderChatNotSent =>
+      'ପଠାଯାଇନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରିବାକୁ ଟ୍ୟାପ କରନ୍ତୁ।';
+
+  @override
+  String get riderChatClosed =>
+      'ଏହି ଚାଟ ବନ୍ଦ ହୋଇଯାଇଛି। ଅର୍ଡର ବିଷୟରେ ସାହାଯ୍ୟ ପାଇଁ ସହାୟତା ସହ ଯୋଗାଯୋଗ କରନ୍ତୁ।';
+
+  @override
+  String get riderChatVoiceHint =>
+      'ଆପଣଙ୍କ ମେସେଜ କୁହନ୍ତୁ। କହିବା ବନ୍ଦ କଲେ ଏହା ପଠାଯିବ।';
+
+  @override
+  String get riderChatMicDenied =>
+      'ମେସେଜ କହି ପଠାଇବା ପାଇଁ ମାଇକ୍ରୋଫୋନ ଅନୁମତି ଦିଅନ୍ତୁ। ଆପଣ ତଥାପି ଟାଇପ କରିପାରିବେ।';
+
+  @override
+  String get chatQrLeaveAtDoor => 'ଦୟାକରି ଦୁଆରେ ରଖିଦିଅନ୍ତୁ';
+
+  @override
+  String get chatQrCallOnArrival => 'ପହଞ୍ଚିଲେ ଦୟାକରି ମୋତେ କଲ୍ କରନ୍ତୁ';
+
+  @override
+  String get chatQrComingDown => 'ମୁଁ ତଳକୁ ଆସୁଛି';
+
+  @override
+  String get chatQrWaitFewMinutes => 'ଦୟାକରି କିଛି ମିନିଟ ଅପେକ୍ଷା କରନ୍ତୁ';
+
+  @override
+  String get chatQrOnMyWay => 'ମୁଁ ରାସ୍ତାରେ ଅଛି';
+
+  @override
+  String get chatQrAtRestaurant =>
+      'ମୁଁ ରେଷ୍ଟୁରାଣ୍ଟରେ ଅଛି, ଆପଣଙ୍କ ଖାଦ୍ୟ ପାଇଁ ଅପେକ୍ଷା କରୁଛି';
+
+  @override
+  String get chatQrArrived => 'ମୁଁ ପହଞ୍ଚିଗଲି';
+
+  @override
+  String get chatQrTraffic => 'ଟ୍ରାଫିକରେ ଅଟକି ଯାଇଛି। ଆଉ କିଛି ମିନିଟ';
+
+  @override
+  String get chatQrCantFind =>
+      'ଆପଣଙ୍କ ଠିକଣା ଖୋଜି ପାଉନାହିଁ। ଦୟାକରି ମୋତେ କଲ୍ କରନ୍ତୁ';
+
+  @override
+  String get chatQrComeToGate => 'ଦୟାକରି ଗେଟକୁ ଆସନ୍ତୁ';
 }

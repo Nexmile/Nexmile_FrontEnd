@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/motion/nexmile_loader.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../generated/l10n/app_localizations.dart';
 import '../data/order_models.dart';
@@ -12,6 +13,7 @@ import 'order_status_screen.dart' show dispatchMessage;
 import 'widgets/rider_map.dart';
 import 'widgets/tracking/order_progress.dart';
 import 'widgets/tracking/route_geometry.dart';
+import 'widgets/tracking/tip_card.dart';
 import '../../support/presentation/support_bubble.dart';
 
 /// The rider, full screen, for as long as the customer wants to watch.
@@ -204,11 +206,28 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 scroll: scroll,
                 tracking: tracking,
                 order: order,
+                tip: controller.tip,
                 distanceToGo: _distanceToGo(rider, nextStop, route),
                 onCall: (String phone) =>
                     _launch(Uri(scheme: 'tel', path: phone)),
-                onMessage: (String phone) =>
-                    _launch(Uri(scheme: 'sms', path: phone)),
+                onMessage: (String phone) {
+                  // The in-app chat when the server has one for this order;
+                  // the phone's own messages otherwise.
+                  if (tracking?.chat?.enabled ?? false) {
+                    Navigator.of(context).pushNamed(
+                      AppRoutes.riderChat,
+                      arguments: RiderChatArgs(
+                        orderId: widget.orderId,
+                        riderName: tracking?.riderName,
+                        riderPhone: tracking?.riderPhone,
+                        restaurantName:
+                            tracking?.restaurantName ?? order?.restaurantName,
+                      ),
+                    );
+                  } else if (phone.isNotEmpty) {
+                    _launch(Uri(scheme: 'sms', path: phone));
+                  }
+                },
               ),
             ),
           ],
@@ -346,6 +365,7 @@ class _TrackingSheet extends StatelessWidget {
     required this.scroll,
     required this.tracking,
     required this.order,
+    required this.tip,
     required this.distanceToGo,
     required this.onCall,
     required this.onMessage,
@@ -354,6 +374,9 @@ class _TrackingSheet extends StatelessWidget {
   final ScrollController scroll;
   final OrderTracking? tracking;
   final Order? order;
+
+  /// Null when the server has tipping off.
+  final OrderTip? tip;
   final double? distanceToGo;
   final ValueChanged<String> onCall;
   final ValueChanged<String> onMessage;
@@ -421,6 +444,12 @@ class _TrackingSheet extends StatelessWidget {
               onCall: onCall,
               onMessage: onMessage,
             ),
+          ],
+          // A thank-you for the partner, from before they are assigned until
+          // the server's window closes.
+          if (tip case final OrderTip tip when tip.isVisible) ...<Widget>[
+            const SizedBox(height: 18),
+            TipCard(tip: tip, riderName: t?.riderName),
           ],
           if (o != null) ...<Widget>[
             const SizedBox(height: 18),
@@ -694,6 +723,8 @@ class _RiderCard extends StatelessWidget {
     final String? plate = tracking.riderVehicleNumber;
     final String first = name.split(' ').first;
     final bool hasPhone = phone != null && phone.isNotEmpty;
+    final bool hasChat = tracking.chat?.enabled ?? false;
+    final int unread = tracking.chat?.unread ?? 0;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 16, 16),
@@ -757,23 +788,27 @@ class _RiderCard extends StatelessWidget {
               ),
             ],
           ),
-          if (hasPhone) ...<Widget>[
+          // The in-app chat needs no phone number; the phone's own messages,
+          // the fallback for a server without the chat, does.
+          if (hasPhone || hasChat) ...<Widget>[
             const SizedBox(height: 16),
             Row(
               children: <Widget>[
-                Material(
-                  shape: CircleBorder(
-                    side: BorderSide(color: theme.colorScheme.outlineVariant),
+                if (hasPhone) ...<Widget>[
+                  Material(
+                    shape: CircleBorder(
+                      side: BorderSide(color: theme.colorScheme.outlineVariant),
+                    ),
+                    color: theme.colorScheme.surface,
+                    child: IconButton(
+                      tooltip: l10n.callRider,
+                      onPressed: () => onCall(phone),
+                      padding: const EdgeInsets.all(14),
+                      icon: const Icon(Icons.call_rounded),
+                    ),
                   ),
-                  color: theme.colorScheme.surface,
-                  child: IconButton(
-                    tooltip: l10n.callRider,
-                    onPressed: () => onCall(phone),
-                    padding: const EdgeInsets.all(14),
-                    icon: const Icon(Icons.call_rounded),
-                  ),
-                ),
-                const SizedBox(width: 12),
+                  const SizedBox(width: 12),
+                ],
                 Expanded(
                   child: Material(
                     color: theme.colorScheme.surface,
@@ -781,8 +816,9 @@ class _RiderCard extends StatelessWidget {
                       side: BorderSide(color: theme.colorScheme.outlineVariant),
                     ),
                     child: InkWell(
+                      key: const ValueKey<String>('tracking-message-rider'),
                       customBorder: const StadiumBorder(),
-                      onTap: () => onMessage(phone),
+                      onTap: () => onMessage(phone ?? ''),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 18,
@@ -790,10 +826,16 @@ class _RiderCard extends StatelessWidget {
                         ),
                         child: Row(
                           children: <Widget>[
-                            Icon(
-                              Icons.chat_rounded,
-                              size: 22,
-                              color: theme.colorScheme.onSurfaceVariant,
+                            Badge(
+                              key: const ValueKey<String>('tracking-chat-unread'),
+                              isLabelVisible: unread > 0,
+                              label: Text('$unread'),
+                              backgroundColor: AppColors.orangeDeep,
+                              child: Icon(
+                                Icons.chat_rounded,
+                                size: 22,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(

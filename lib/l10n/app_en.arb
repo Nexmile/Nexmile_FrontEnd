@@ -2178,5 +2178,128 @@
   "@walletIdCopied": {"description": "Confirmation after copying the transaction ID."},
 
   "walletShareDetails": "Share details",
-  "@walletShareDetails": {"description": "Shares the transaction's details as text, like a receipt."}
+  "@walletShareDetails": {"description": "Shares the transaction's details as text, like a receipt."},
+
+  "tipTitle": "Thank your delivery partner",
+  "@tipTitle": {"description": "Heading of the tip card on the order tracking screen, before a delivery partner is assigned."},
+
+  "tipTitleNamed": "Thank {name} with a tip",
+  "@tipTitleNamed": {"description": "Heading of the tip card once the delivery partner is known. {name} is their first name.", "placeholders": {"name": {"type": "String", "example": "Ravi"}}},
+
+  "tipBody": "Every rupee of your tip goes to your delivery partner, paid out after delivery.",
+  "@tipBody": {"description": "Line under the tip card heading."},
+
+  "tipOther": "Other",
+  "@tipOther": {"description": "Chip that opens a box to type a tip amount of your own."},
+
+  "tipPay": "Pay {amount} tip",
+  "@tipPay": {"description": "Button that pays the chosen tip from the wallet.", "placeholders": {"amount": {"type": "String", "example": "₹20"}}},
+
+  "tipAddAndPay": "Add {amount} and pay tip",
+  "@tipAddAndPay": {"description": "Button when the wallet is short: it adds money to the wallet first, then pays the tip.", "placeholders": {"amount": {"type": "String", "example": "₹10"}}},
+
+  "tipFromWallet": "Paid from your wallet · Balance {balance}",
+  "@tipFromWallet": {"description": "Small line under the tip button.", "placeholders": {"balance": {"type": "String", "example": "₹120"}}},
+
+  "tipWalletShort": "Your wallet has {balance}. We'll add money first, then pay the {amount} tip.",
+  "@tipWalletShort": {"description": "Small line under the tip button when the wallet does not have enough.", "placeholders": {"balance": {"type": "String", "example": "₹5"}, "amount": {"type": "String", "example": "₹20"}}},
+
+  "tipThanksSnack": "Thank you! Your {amount} tip goes to your delivery partner.",
+  "@tipThanksSnack": {"description": "Message after a tip is paid.", "placeholders": {"amount": {"type": "String", "example": "₹20"}}},
+
+  "tipPaidTitle": "You tipped {amount}",
+  "@tipPaidTitle": {"description": "Heading of the tip card after paying a tip.", "placeholders": {"amount": {"type": "String", "example": "₹20"}}},
+
+  "tipPaidBody": "Thank you! All of it goes to your delivery partner.",
+  "@tipPaidBody": {"description": "Line under 'You tipped', before a delivery partner is assigned."},
+
+  "tipPaidBodyNamed": "Thank you! All of it goes to {name}.",
+  "@tipPaidBodyNamed": {"description": "Line under 'You tipped'. {name} is the delivery partner's first name.", "placeholders": {"name": {"type": "String", "example": "Ravi"}}},
+
+  "tipRefundedTitle": "Your {amount} tip is back in your wallet",
+  "@tipRefundedTitle": {"description": "Heading of the tip card when the order was cancelled and the tip returned.", "placeholders": {"amount": {"type": "String", "example": "₹20"}}},
+
+  "tipRefundedBody": "The order was cancelled, so we returned your tip.",
+  "@tipRefundedBody": {"description": "Line under the refunded tip heading."},
+
+  "tipOtherTitle": "Enter a tip amount",
+  "@tipOtherTitle": {"description": "Title of the sheet for typing a tip amount."},
+
+  "tipOtherHint": "Amount",
+  "@tipOtherHint": {"description": "Placeholder in the tip amount box."},
+
+  "tipOtherRange": "Between {min} and {max}",
+  "@tipOtherRange": {"description": "Allowed range for a typed tip amount.", "placeholders": {"min": {"type": "String", "example": "₹10"}, "max": {"type": "String", "example": "₹500"}}},
+
+  "tipOtherDone": "Use this amount",
+  "@tipOtherDone": {"description": "Button that confirms a typed tip amount."},
+
+  "riderChatOrderFrom": "{restaurant} order",
+  "@riderChatOrderFrom": {"description": "Under the delivery partner's name in the chat: which order it is about.", "placeholders": {"restaurant": {"type": "String", "example": "Nowsin Biriyani"}}},
+
+  "riderChatRidingTitle": "Your delivery partner may be riding",
+  "@riderChatRidingTitle": {"description": "Note at the top of the chat with the delivery partner."},
+
+  "riderChatRidingBody": "They'll reply when it's safe to stop.",
+  "@riderChatRidingBody": {"description": "Line under 'Your delivery partner may be riding'."},
+
+  "riderChatEmpty": "Send your delivery partner a quick note about your delivery.",
+  "@riderChatEmpty": {"description": "Empty chat, before the partner's name is known."},
+
+  "riderChatEmptyNamed": "Send {name} a quick note about your delivery.",
+  "@riderChatEmptyNamed": {"description": "Empty chat. {name} is the delivery partner's first name.", "placeholders": {"name": {"type": "String", "example": "Nazrul"}}},
+
+  "riderChatHint": "Type a message",
+  "@riderChatHint": {"description": "Placeholder in the chat's text box."},
+
+  "riderChatSending": "Sending…",
+  "@riderChatSending": {"description": "Under a chat message that is being sent."},
+
+  "riderChatSent": "Sent",
+  "@riderChatSent": {"description": "Under a chat message the server has received."},
+
+  "riderChatSeen": "Seen",
+  "@riderChatSeen": {"description": "Under a chat message the delivery partner has read."},
+
+  "riderChatNotSent": "Not sent. Tap to try again.",
+  "@riderChatNotSent": {"description": "Under a chat message that failed to send."},
+
+  "riderChatClosed": "This chat has closed. For help with your order, contact support.",
+  "@riderChatClosed": {"description": "Replaces the text box once the chat with the delivery partner has closed."},
+
+  "riderChatVoiceHint": "Say your message. It's sent when you stop talking.",
+  "@riderChatVoiceHint": {"description": "Hint while listening for a spoken chat message."},
+
+  "riderChatMicDenied": "Allow the microphone to speak your message. You can still type.",
+  "@riderChatMicDenied": {"description": "When microphone access is refused in the chat."},
+
+  "chatQrLeaveAtDoor": "Please leave it at the door",
+  "@chatQrLeaveAtDoor": {"description": "Quick reply the customer can send to the delivery partner."},
+
+  "chatQrCallOnArrival": "Please call me when you arrive",
+  "@chatQrCallOnArrival": {"description": "Quick reply the customer can send to the delivery partner."},
+
+  "chatQrComingDown": "I'm coming down",
+  "@chatQrComingDown": {"description": "Quick reply the customer can send to the delivery partner."},
+
+  "chatQrWaitFewMinutes": "Please wait a few minutes",
+  "@chatQrWaitFewMinutes": {"description": "Quick reply the customer can send to the delivery partner."},
+
+  "chatQrOnMyWay": "I'm on my way",
+  "@chatQrOnMyWay": {"description": "Quick reply from the delivery partner, shown to the customer."},
+
+  "chatQrAtRestaurant": "I'm at the restaurant, waiting for your food",
+  "@chatQrAtRestaurant": {"description": "Quick reply from the delivery partner, shown to the customer."},
+
+  "chatQrArrived": "I've arrived",
+  "@chatQrArrived": {"description": "Quick reply from the delivery partner, shown to the customer."},
+
+  "chatQrTraffic": "Stuck in traffic. A few more minutes",
+  "@chatQrTraffic": {"description": "Quick reply from the delivery partner, shown to the customer."},
+
+  "chatQrCantFind": "I can't find your address. Please call me",
+  "@chatQrCantFind": {"description": "Quick reply from the delivery partner, shown to the customer."},
+
+  "chatQrComeToGate": "Please come to the gate",
+  "@chatQrComeToGate": {"description": "Quick reply from the delivery partner, shown to the customer."}
 }

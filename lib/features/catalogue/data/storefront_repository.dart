@@ -146,6 +146,17 @@ abstract class StorefrontRepository {
   /// `POST /v1/orders/{id}/cancel`
   Future<Order> cancel(int orderId, {required String reason});
 
+  /// `POST /v1/orders/{id}/tip`
+  ///
+  /// Pays [rupees] from the wallet as a tip for the delivery partner. One tip
+  /// per order. [clientId] is made once per tap and sent again unchanged on a
+  /// retry, so a retried request never pays twice.
+  Future<TipReceipt> tip(
+    int orderId, {
+    required int rupees,
+    required String clientId,
+  });
+
   /// The tax invoice is a printable HTML page rather than JSON, so it is opened
   /// in a browser or webview rather than parsed.
   Uri invoiceUrl(int orderId);
@@ -516,6 +527,32 @@ class ApiStorefrontRepository implements StorefrontRepository {
       body: <String, dynamic>{'reason': reason},
     );
     return Order.fromJson(_data(response));
+  }
+
+  @override
+  Future<TipReceipt> tip(
+    int orderId, {
+    required int rupees,
+    required String clientId,
+  }) async {
+    final Map<String, dynamic> response = await _client.post(
+      '/v1/orders/$orderId/tip',
+      body: <String, dynamic>{
+        'amount': rupees,
+        'payment_method': 'wallet',
+        'client_id': clientId,
+      },
+    );
+    final Map<String, dynamic> data = _data(response);
+    final Object? wallet = data['wallet'];
+    return TipReceipt(
+      // A server that answers without the tip still took it.
+      tip: OrderTip.fromJson(data['tip']) ??
+          OrderTip(amount: rupees.toDouble(), status: TipStatus.paid),
+      walletBalance: wallet is Map<String, dynamic> && wallet['balance'] != null
+          ? asDouble(wallet['balance'])
+          : null,
+    );
   }
 
   @override

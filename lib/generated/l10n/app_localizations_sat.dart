@@ -2272,4 +2272,160 @@ class AppLocalizationsSat extends AppLocalizations {
 
   @override
   String get walletShareDetails => 'ᱠᱷᱚᱵᱚᱨ ᱥᱮᱭᱟᱨ ᱢᱮ';
+
+  @override
+  String get tipTitle => 'ᱟᱢᱟᱜ ᱰᱮᱞᱤᱵᱷᱟᱨᱤ ᱥᱟᱣᱛᱟ ᱥᱟᱨᱦᱟᱣ ᱢᱮ';
+
+  @override
+  String tipTitleNamed(String name) {
+    return 'ᱴᱤᱯ ᱮᱢ ᱠᱟᱛᱮ $name ᱥᱟᱨᱦᱟᱣ ᱢᱮ';
+  }
+
+  @override
+  String get tipBody =>
+      'ᱟᱢᱟᱜ ᱴᱤᱯ ᱨᱮᱭᱟᱜ ᱡᱚᱛᱚ ᱴᱟᱠᱟ ᱰᱮᱞᱤᱵᱷᱟᱨᱤ ᱛᱟᱭᱚᱢ ᱟᱢᱟᱜ ᱰᱮᱞᱤᱵᱷᱟᱨᱤ ᱥᱟᱣᱛᱟ ᱴᱷᱮᱱ ᱮᱢᱚᱜᱼᱟ᱾';
+
+  @override
+  String get tipOther => 'ᱮᱴᱟᱜ';
+
+  @override
+  String tipPay(String amount) {
+    return '$amount ᱴᱤᱯ ᱮᱢ ᱢᱮ';
+  }
+
+  @override
+  String tipAddAndPay(String amount) {
+    return '$amount ᱥᱮᱞᱮᱫ ᱠᱟᱛᱮ ᱴᱤᱯ ᱮᱢ ᱢᱮ';
+  }
+
+  @override
+  String tipFromWallet(String balance) {
+    return 'ᱟᱢᱟᱜ ᱣᱟᱞᱮᱴ ᱠᱷᱚᱱ ᱮᱢᱚᱜᱼᱟ · ᱵᱮᱞᱮᱱᱥ $balance';
+  }
+
+  @override
+  String tipWalletShort(String balance, String amount) {
+    return 'ᱟᱢᱟᱜ ᱣᱟᱞᱮᱴ ᱨᱮ $balance ᱢᱮᱱᱟᱜᱼᱟ᱾ ᱟᱞᱮ ᱯᱩᱭᱞᱩ ᱴᱟᱠᱟ ᱥᱮᱞᱮᱫ ᱟᱞᱮᱭᱟ, ᱛᱟᱭᱚᱢ ᱛᱮ $amount ᱴᱤᱯ ᱮᱢ ᱟᱞᱮᱭᱟ᱾';
+  }
+
+  @override
+  String tipThanksSnack(String amount) {
+    return 'ᱥᱟᱨᱦᱟᱣ! ᱟᱢᱟᱜ $amount ᱴᱤᱯ ᱟᱢᱟᱜ ᱰᱮᱞᱤᱵᱷᱟᱨᱤ ᱥᱟᱣᱛᱟ ᱴᱷᱮᱱ ᱥᱮᱴᱮᱨᱚᱜᱼᱟ᱾';
+  }
+
+  @override
+  String tipPaidTitle(String amount) {
+    return 'ᱟᱢ $amount ᱴᱤᱯ ᱮᱢ ᱠᱮᱫᱟᱢ';
+  }
+
+  @override
+  String get tipPaidBody =>
+      'ᱥᱟᱨᱦᱟᱣ! ᱯᱩᱨᱟᱹ ᱴᱤᱯ ᱟᱢᱟᱜ ᱰᱮᱞᱤᱵᱷᱟᱨᱤ ᱥᱟᱣᱛᱟ ᱴᱷᱮᱱ ᱥᱮᱴᱮᱨᱚᱜᱼᱟ᱾';
+
+  @override
+  String tipPaidBodyNamed(String name) {
+    return 'ᱥᱟᱨᱦᱟᱣ! ᱯᱩᱨᱟᱹ ᱴᱤᱯ $name ᱴᱷᱮᱱ ᱥᱮᱴᱮᱨᱚᱜᱼᱟ᱾';
+  }
+
+  @override
+  String tipRefundedTitle(String amount) {
+    return 'ᱟᱢᱟᱜ $amount ᱴᱤᱯ ᱣᱟᱞᱮᱴ ᱨᱮ ᱨᱩᱣᱟᱲ ᱮᱱᱟ';
+  }
+
+  @override
+  String get tipRefundedBody => 'ᱚᱰᱟᱨ ᱵᱟᱹᱰᱨᱟᱹ ᱮᱱᱟ, ᱚᱱᱟᱛᱮ ᱟᱢᱟᱜ ᱴᱤᱯ ᱨᱩᱣᱟᱲ ᱮᱱᱟ᱾';
+
+  @override
+  String get tipOtherTitle => 'ᱴᱤᱯ ᱨᱮᱭᱟᱜ ᱴᱟᱠᱟ ᱚᱞ ᱢᱮ';
+
+  @override
+  String get tipOtherHint => 'ᱴᱟᱠᱟ';
+
+  @override
+  String tipOtherRange(String min, String max) {
+    return '$min ᱠᱷᱚᱱ $max ᱫᱷᱟᱹᱵᱤᱡ';
+  }
+
+  @override
+  String get tipOtherDone => 'ᱱᱚᱶᱟ ᱴᱟᱠᱟ ᱵᱮᱵᱷᱟᱨ ᱢᱮ';
+
+  @override
+  String riderChatOrderFrom(String restaurant) {
+    return '$restaurant ᱨᱮᱭᱟᱜ ᱚᱰᱟᱨ';
+  }
+
+  @override
+  String get riderChatRidingTitle =>
+      'ᱟᱢᱟᱜ ᱰᱮᱞᱤᱵᱷᱟᱨᱤ ᱥᱟᱣᱛᱟ ᱦᱩᱭ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ ᱜᱟᱹᱰᱤ ᱪᱟᱞᱟᱣ ᱠᱟᱱᱟᱭ';
+
+  @override
+  String get riderChatRidingBody => 'ᱨᱩᱠᱷᱤᱭᱟᱹ ᱛᱮ ᱛᱷᱤᱨ ᱠᱟᱛᱮ ᱛᱮᱞᱟ ᱮᱢᱟᱭ᱾';
+
+  @override
+  String get riderChatEmpty =>
+      'ᱟᱢᱟᱜ ᱰᱮᱞᱤᱵᱷᱟᱨᱤ ᱵᱟᱵᱚᱛ ᱰᱮᱞᱤᱵᱷᱟᱨᱤ ᱥᱟᱣᱛᱟ ᱴᱷᱮᱱ ᱢᱤᱫ ᱦᱩᱰᱤᱧ ᱢᱮᱥᱮᱡ ᱠᱩᱞ ᱢᱮ᱾';
+
+  @override
+  String riderChatEmptyNamed(String name) {
+    return 'ᱟᱢᱟᱜ ᱰᱮᱞᱤᱵᱷᱟᱨᱤ ᱵᱟᱵᱚᱛ $name ᱴᱷᱮᱱ ᱢᱤᱫ ᱦᱩᱰᱤᱧ ᱢᱮᱥᱮᱡ ᱠᱩᱞ ᱢᱮ᱾';
+  }
+
+  @override
+  String get riderChatHint => 'ᱢᱮᱥᱮᱡ ᱴᱟᱭᱤᱯ ᱢᱮ';
+
+  @override
+  String get riderChatSending => 'ᱠᱩᱞᱚᱜ ᱠᱟᱱᱟ…';
+
+  @override
+  String get riderChatSent => 'ᱠᱩᱞ ᱮᱱᱟ';
+
+  @override
+  String get riderChatSeen => 'ᱧᱮᱞ ᱮᱱᱟ';
+
+  @override
+  String get riderChatNotSent => 'ᱵᱟᱝ ᱠᱩᱞ ᱞᱮᱱᱟ᱾ ᱫᱩᱦᱲᱟᱹ ᱠᱩᱨᱩᱢᱩᱴᱩ ᱞᱟᱹᱜᱤᱫ ᱴᱤᱯ ᱢᱮ᱾';
+
+  @override
+  String get riderChatClosed =>
+      'ᱱᱚᱶᱟ ᱪᱮᱴ ᱵᱚᱸᱫᱚ ᱮᱱᱟ᱾ ᱚᱰᱟᱨ ᱵᱟᱵᱚᱛ ᱜᱚᱲᱚ ᱞᱟᱹᱠᱛᱤ ᱠᱷᱟᱱ ᱜᱚᱲᱚ ᱥᱟᱶ ᱡᱚᱲᱟᱣ ᱢᱮ᱾';
+
+  @override
+  String get riderChatVoiceHint =>
+      'ᱟᱢᱟᱜ ᱢᱮᱥᱮᱡ ᱢᱮᱱ ᱢᱮ᱾ ᱨᱚᱲ ᱵᱚᱸᱫᱚ ᱛᱟᱭᱚᱢ ᱱᱚᱶᱟ ᱠᱩᱞᱚᱜ-ᱟ᱾';
+
+  @override
+  String get riderChatMicDenied =>
+      'ᱢᱮᱥᱮᱡ ᱨᱚᱲ ᱠᱟᱛᱮ ᱠᱩᱞ ᱞᱟᱹᱜᱤᱫ ᱢᱟᱭᱠᱨᱚᱯᱷᱚᱱ ᱨᱮᱭᱟᱜ ᱦᱩᱠᱩᱢ ᱮᱢ ᱢᱮ᱾ ᱟᱢ ᱱᱤᱛ ᱦᱚᱸ ᱴᱟᱭᱤᱯ ᱫᱟᱲᱮᱭᱟᱜ ᱠᱟᱱᱟ᱾';
+
+  @override
+  String get chatQrLeaveAtDoor => 'ᱫᱟᱭᱟ ᱠᱟᱛᱮ ᱫᱩᱣᱟᱹᱨ ᱨᱮ ᱫᱚᱦᱚ ᱢᱮ';
+
+  @override
+  String get chatQrCallOnArrival => 'ᱥᱮᱴᱮᱨ ᱠᱟᱛᱮ ᱫᱟᱭᱟ ᱠᱟᱛᱮ ᱠᱚᱞ ᱤᱧ ᱢᱮ';
+
+  @override
+  String get chatQrComingDown => 'ᱞᱟᱛᱟᱨ ᱦᱤᱡᱩᱜ ᱠᱟᱱᱟᱹᱧ';
+
+  @override
+  String get chatQrWaitFewMinutes => 'ᱫᱟᱭᱟ ᱠᱟᱛᱮ ᱛᱤᱱᱟᱹᱜ ᱜᱟᱱ ᱢᱤᱱᱤᱴ ᱛᱟᱹᱝᱜᱤ ᱢᱮ';
+
+  @override
+  String get chatQrOnMyWay => 'ᱦᱚᱨ ᱨᱮ ᱢᱮᱱᱟᱹᱧ';
+
+  @override
+  String get chatQrAtRestaurant =>
+      'ᱨᱮᱥᱴᱚᱨᱮᱱᱴ ᱨᱮ ᱢᱮᱱᱟᱹᱧ, ᱟᱢᱟᱜ ᱡᱚᱢᱟᱜ ᱞᱟᱹᱜᱤᱫ ᱛᱟᱹᱝᱜᱤ ᱠᱟᱱᱟᱹᱧ';
+
+  @override
+  String get chatQrArrived => 'ᱥᱮᱴᱮᱨ ᱮᱱᱟᱹᱧ';
+
+  @override
+  String get chatQrTraffic => 'ᱴᱨᱟᱯᱷᱤᱠ ᱨᱮ ᱟᱴᱠᱟᱣ ᱮᱱᱟᱹᱧ᱾ ᱟᱨ ᱛᱤᱱᱟᱹᱜ ᱜᱟᱱ ᱢᱤᱱᱤᱴ';
+
+  @override
+  String get chatQrCantFind =>
+      'ᱟᱢᱟᱜ ᱴᱷᱤᱠᱟᱬᱟ ᱵᱟᱝ ᱧᱟᱢ ᱫᱟᱲᱮᱭᱟᱜ ᱠᱟᱱᱟᱹᱧ᱾ ᱫᱟᱭᱟ ᱠᱟᱛᱮ ᱠᱚᱞ ᱤᱧ ᱢᱮ';
+
+  @override
+  String get chatQrComeToGate => 'ᱫᱟᱭᱟ ᱠᱟᱛᱮ ᱜᱮᱴ ᱫᱷᱟᱹᱵᱤᱡ ᱦᱤᱡᱩᱜ ᱢᱮ';
 }

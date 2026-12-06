@@ -34,6 +34,17 @@ void main() {
       }
     });
 
+    test("a message from the delivery partner opens that order's chat", () {
+      final PushDestination? destination = PushDestination.fromData(
+        <String, Object?>{'type': 'order.chat', 'order_id': '77'},
+      );
+      expect(destination?.routeName, AppRoutes.riderChat);
+      expect(
+        destination?.arguments,
+        isA<RiderChatArgs>().having((RiderChatArgs a) => a.orderId, 'orderId', 77),
+      );
+    });
+
     test('order_id is read as a string, which is all FCM ever sends', () {
       // Android flattens every data value; a local test harness may not.
       expect(

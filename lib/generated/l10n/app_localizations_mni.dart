@@ -2255,4 +2255,160 @@ class AppLocalizationsMni extends AppLocalizations {
 
   @override
   String get walletShareDetails => 'অকুপ্পা শেয়র তৌ';
+
+  @override
+  String get tipTitle => 'নহাক্কী দেলিভরি পার্তনরদা থাগৎচরি হায়বিয়ু';
+
+  @override
+  String tipTitleNamed(String name) {
+    return 'তিপ অমা পীদুনা $name-দা থাগৎচরি হায়বিয়ু';
+  }
+
+  @override
+  String get tipBody =>
+      'নহাক্কী তিপকী সেন্ফম খুদিংমক দেলিভরি তৌরবা মতুংদা নহাক্কী দেলিভরি পার্তনরদা পীগনি।';
+
+  @override
+  String get tipOther => 'অতোপ্পা';
+
+  @override
+  String tipPay(String amount) {
+    return '$amount তিপ পীবিয়ু';
+  }
+
+  @override
+  String tipAddAndPay(String amount) {
+    return '$amount হাপচিন্দুনা তিপ পীবিয়ু';
+  }
+
+  @override
+  String tipFromWallet(String balance) {
+    return 'নহাক্কী ৱালেৎতগী পীগনি · বেলেন্স $balance';
+  }
+
+  @override
+  String tipWalletShort(String balance, String amount) {
+    return 'নহাক্কী ৱালেৎতা $balance লৈ। ঐখোয়না অহানবদা সেন্ফম হাপচিনগনি, মতুংদা $amount তিপ পীগনি।';
+  }
+
+  @override
+  String tipThanksSnack(String amount) {
+    return 'থাগৎচরি! নহাক্কী $amount তিপ অসি নহাক্কী দেলিভরি পার্তনরদা পীগনি।';
+  }
+
+  @override
+  String tipPaidTitle(String amount) {
+    return 'নহাক্না $amount তিপ পীখি';
+  }
+
+  @override
+  String get tipPaidBody =>
+      'থাগৎচরি! মপুং ফানা নহাক্কী দেলিভরি পার্তনরদা পীগনি।';
+
+  @override
+  String tipPaidBodyNamed(String name) {
+    return 'থাগৎচরি! মপুং ফানা $name-দা পীগনি।';
+  }
+
+  @override
+  String tipRefundedTitle(String amount) {
+    return 'নহাক্কী $amount তিপ ৱালেৎতা হল্লকখ্রে';
+  }
+
+  @override
+  String get tipRefundedBody => 'ওর্দর কক্থৎলে, মরমদুনা নহাক্কী তিপ হল্লকপিরে।';
+
+  @override
+  String get tipOtherTitle => 'তিপকী মশিং হাপচিল্লু';
+
+  @override
+  String get tipOtherHint => 'সেন্ফমগী মশিং';
+
+  @override
+  String tipOtherRange(String min, String max) {
+    return '$min-দগী $max ফাওবা';
+  }
+
+  @override
+  String get tipOtherDone => 'মশিং অসি শিজিন্নৌ';
+
+  @override
+  String riderChatOrderFrom(String restaurant) {
+    return '$restaurant-গী ওর্দর';
+  }
+
+  @override
+  String get riderChatRidingTitle =>
+      'নহাক্কী দেলিভরি পার্তনরনা গাড়ী চলাইরিবা য়াই';
+
+  @override
+  String get riderChatRidingBody =>
+      'অশোয়বা লৈতনা লেপ্লবা মতুংদা মহাক্না পাউখুম পীগনি।';
+
+  @override
+  String get riderChatEmpty =>
+      'নহাক্কী দেলিভরিগী মরমদা দেলিভরি পার্তনরদা মেসেজ অপিকপা অমা থাবিয়ু।';
+
+  @override
+  String riderChatEmptyNamed(String name) {
+    return 'নহাক্কী দেলিভরিগী মরমদা $name-দা মেসেজ অপিকপা অমা থাবিয়ু।';
+  }
+
+  @override
+  String get riderChatHint => 'মেসেজ ইবিয়ু';
+
+  @override
+  String get riderChatSending => 'থারি…';
+
+  @override
+  String get riderChatSent => 'থাখ্রে';
+
+  @override
+  String get riderChatSeen => 'য়েংখ্রে';
+
+  @override
+  String get riderChatNotSent => 'থাবা ঙম্মদে। অমুক হন্না হোৎনবা নম্বিয়ু।';
+
+  @override
+  String get riderChatClosed =>
+      'চেৎ অসি লোনখ্রে। নহাক্কী ওর্দরগী মতেং পাংনবা সপোর্ততা পাউ পীবিয়ু।';
+
+  @override
+  String get riderChatVoiceHint =>
+      'নহাক্কী মেসেজ হায়বিয়ু। ৱা ঙাংবা লেপ্লবা মতুংদা মসি থাগনি।';
+
+  @override
+  String get riderChatMicDenied =>
+      'মেসেজ ৱাহৈনা থাবগীদমক মাইক্রোফোনগী অয়াবা পীয়ু। নহাক্না হৌজিকসু মেসেজ ইবা য়াই।';
+
+  @override
+  String get chatQrLeaveAtDoor => 'থোংদা থম্বিয়ু';
+
+  @override
+  String get chatQrCallOnArrival => 'য়ৌরকপা মতমদা ঐবু কোল তৌবিয়ু';
+
+  @override
+  String get chatQrComingDown => 'ঐ মখাদা লাক্লি';
+
+  @override
+  String get chatQrWaitFewMinutes => 'মিনিট খরা ঙাইবিয়ু';
+
+  @override
+  String get chatQrOnMyWay => 'ঐ লম্বীদা লাক্লি';
+
+  @override
+  String get chatQrAtRestaurant =>
+      'ঐ রেস্তোরান্ততা লৈরি, নহাক্কী চিঞ্জাক ঙাইরি';
+
+  @override
+  String get chatQrArrived => 'ঐ য়ৌরক্লে';
+
+  @override
+  String get chatQrTraffic => 'ত্রাফিকতা লেপখ্রে। মিনিট খরা হেন্না চংগনি';
+
+  @override
+  String get chatQrCantFind => 'নহাক্কী এদ্রেস থিদুনা ফংদ্রে। ঐবু কোল তৌবিয়ু';
+
+  @override
+  String get chatQrComeToGate => 'গেৎতা লাকপিয়ু';
 }

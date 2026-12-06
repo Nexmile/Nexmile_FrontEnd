@@ -28,6 +28,10 @@ class OrdersController extends ChangeNotifier {
   OrderTracking? _tracking;
   Timer? _poll;
 
+  /// A tip just paid, shown until the server's own copy catches up.
+  OrderTip? _paidTip;
+  bool _isTipping = false;
+
   List<Order> get orders => List<Order>.unmodifiable(_orders);
 
   bool get isLoading => _isLoading;
@@ -37,6 +41,19 @@ class OrdersController extends ChangeNotifier {
   Order? get current => _current;
 
   OrderTracking? get tracking => _tracking;
+
+  /// The tip on the order on screen: tracking's copy while it polls, the
+  /// order's once it stops, and one just paid until the server's copy says
+  /// so too. Null when the server has tipping off.
+  OrderTip? get tip {
+    final OrderTip? server = _tracking?.tip ?? _current?.tip;
+    final OrderTip? paid = _paidTip;
+    final bool serverKnows =
+        (server?.isPaid ?? false) || (server?.isRefunded ?? false);
+    return paid != null && !serverKnows ? paid : server;
+  }
+
+  bool get isTipping => _isTipping;
 
   /// Orders still in flight, for the "track your order" banner.
   List<Order> get active =>
@@ -63,6 +80,7 @@ class OrdersController extends ChangeNotifier {
     _isLoading = true;
     _current = null;
     _tracking = null;
+    _paidTip = null;
     notifyListeners();
     try {
       _current = await _repository.order(orderId);
@@ -126,6 +144,41 @@ class OrdersController extends ChangeNotifier {
     }
   }
 
+  /// Pays [rupees] from the wallet as a tip on the order on screen.
+  ///
+  /// [clientId] belongs to the tap, not the attempt: a retry after a dropped
+  /// connection sends the same one, so the server pays the tip once.
+  Future<TipAttempt> addTip(int rupees, {required String clientId}) async {
+    final Order? order = _current;
+    if (order == null || _isTipping) {
+      return const TipAttempt.failed(AuthFailure.unknown);
+    }
+    _isTipping = true;
+    notifyListeners();
+    try {
+      final TipReceipt receipt = await _repository.tip(
+        order.id,
+        rupees: rupees,
+        clientId: clientId,
+      );
+      _paidTip = receipt.tip;
+      return TipAttempt.paid(receipt);
+    } on ApiException catch (error) {
+      // A refusal (already tipped, too late, not enough in the wallet) is
+      // shown in the server's own words.
+      final String? message = error.isValidation || error.statusCode == 409
+          ? error.message
+          : null;
+      return TipAttempt.failed(
+        authFailureFrom(error, validationFailure: AuthFailure.unknown),
+        message,
+      );
+    } finally {
+      _isTipping = false;
+      notifyListeners();
+    }
+  }
+
   Uri invoiceUrl(int orderId) => _repository.invoiceUrl(orderId);
 
   /// Called when the tracking screen closes.
@@ -139,6 +192,7 @@ class OrdersController extends ChangeNotifier {
     _orders = <Order>[];
     _current = null;
     _tracking = null;
+    _paidTip = null;
     _hasLoaded = false;
     notifyListeners();
   }
@@ -148,6 +202,25 @@ class OrdersController extends ChangeNotifier {
     _poll?.cancel();
     super.dispose();
   }
+}
+
+/// How paying a tip went.
+@immutable
+class TipAttempt {
+  const TipAttempt.paid(TipReceipt this.receipt)
+      : failure = null,
+        message = null;
+
+  const TipAttempt.failed(AuthFailure this.failure, [this.message])
+      : receipt = null;
+
+  final TipReceipt? receipt;
+  final AuthFailure? failure;
+
+  /// The server's own words for a refusal, shown as they are.
+  final String? message;
+
+  bool get isPaid => receipt != null;
 }
 
 /// Orders with the most recent at the top, whatever order the server sent.

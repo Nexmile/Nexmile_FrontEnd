@@ -2260,4 +2260,161 @@ class AppLocalizationsBrx extends AppLocalizations {
 
   @override
   String get walletShareDetails => 'बिबुंथि सेयार खालाम';
+
+  @override
+  String get tipTitle => 'नोंथांनि डेलिभारि पार्टनारनो साबायखर बुं';
+
+  @override
+  String tipTitleNamed(String name) {
+    return 'टिप होनानै $name नो साबायखर बुं';
+  }
+
+  @override
+  String get tipBody =>
+      'नोंथांनि टिपनि गासै रांखौ डेलिभारिनि उनाव नोंथांनि डेलिभारि पार्टनारआ मोनगोन।';
+
+  @override
+  String get tipOther => 'गुबुन';
+
+  @override
+  String tipPay(String amount) {
+    return '$amount टिप हो';
+  }
+
+  @override
+  String tipAddAndPay(String amount) {
+    return '$amount दाजाबदेरनानै टिप हो';
+  }
+
+  @override
+  String tipFromWallet(String balance) {
+    return 'नोंथांनि वालेटनिफ्राय होनाय · बेलेन्स $balance';
+  }
+
+  @override
+  String tipWalletShort(String balance, String amount) {
+    return 'नोंथांनि वालेटआव $balance दङ। जों गिबियावनो रां दाजाबदेरगोन, उनाव $amount टिप होगोन।';
+  }
+
+  @override
+  String tipThanksSnack(String amount) {
+    return 'साबायखर! नोंथांनि $amount टिपखौ नोंथांनि डेलिभारि पार्टनारआ मोनगोन।';
+  }
+
+  @override
+  String tipPaidTitle(String amount) {
+    return 'नोंथाङ $amount टिप होबाय';
+  }
+
+  @override
+  String get tipPaidBody =>
+      'साबायखर! आबुं टिपखौ नोंथांनि डेलिभारि पार्टनारआ मोनगोन।';
+
+  @override
+  String tipPaidBodyNamed(String name) {
+    return 'साबायखर! आबुं टिपखौ $name आ मोनगोन।';
+  }
+
+  @override
+  String tipRefundedTitle(String amount) {
+    return 'नोंथांनि $amount टिपआ वालेटआव फिनफैबाय';
+  }
+
+  @override
+  String get tipRefundedBody =>
+      'अर्डार बातिल जाबाय, बेनि थाखाय जों नोंथांनि टिपखौ फिनहोबाय।';
+
+  @override
+  String get tipOtherTitle => 'टिपनि रांनि बिबां दा';
+
+  @override
+  String get tipOtherHint => 'रांनि बिबां';
+
+  @override
+  String tipOtherRange(String min, String max) {
+    return '$min निफ्राय $max सिम';
+  }
+
+  @override
+  String get tipOtherDone => 'बे बिबांखौ बाहाय';
+
+  @override
+  String riderChatOrderFrom(String restaurant) {
+    return '$restaurant नि अर्डार';
+  }
+
+  @override
+  String get riderChatRidingTitle =>
+      'नोंथांनि डेलिभारि पार्टनारआ गाड़ि चालायनो दङ जानो हागौ';
+
+  @override
+  String get riderChatRidingBody =>
+      'रैखाथि जायगायाव थादोनायनि उनाव बियो फिननाय होगोन।';
+
+  @override
+  String get riderChatEmpty =>
+      'नोंथांनि डेलिभारिनि सोमोन्दै डेलिभारि पार्टनारनो मोनसे फिसा मेसेज दैथाय हो।';
+
+  @override
+  String riderChatEmptyNamed(String name) {
+    return 'नोंथांनि डेलिभारिनि सोमोन्दै $name नो मोनसे फिसा मेसेज दैथाय हो।';
+  }
+
+  @override
+  String get riderChatHint => 'मेसेज लिर';
+
+  @override
+  String get riderChatSending => 'दैथाय होनो दङ…';
+
+  @override
+  String get riderChatSent => 'दैथाय होनाय जाबाय';
+
+  @override
+  String get riderChatSeen => 'नुनाय जाबाय';
+
+  @override
+  String get riderChatNotSent => 'दैथाय होनाय जायाखै। फिन नाजानो टेप खालाम।';
+
+  @override
+  String get riderChatClosed =>
+      'बे चेटआ बन्द जाबाय। नोंथांनि अर्डारनि थाखाय मदद नांब्ला सापर्टजों सोंख्रीमा खालाम।';
+
+  @override
+  String get riderChatVoiceHint =>
+      'नोंथांनि मेसेजखौ बुं। नोंथाङ बाथ्रा बुंनाय बन्द खालामब्ला बेयो दैथाय होनाय जागोन।';
+
+  @override
+  String get riderChatMicDenied =>
+      'मेसेजखौ बुंनानै दैथाय होनो माइक्रफननि गनायथि हो। नोंथाङ टाइप खालामनोबो हागोन।';
+
+  @override
+  String get chatQrLeaveAtDoor => 'अन्नानै दरजायाव दोन';
+
+  @override
+  String get chatQrCallOnArrival => 'सोसननानै अन्नानै आंनो कल खालाम';
+
+  @override
+  String get chatQrComingDown => 'आं सिंआव फैगासिनो दङ';
+
+  @override
+  String get chatQrWaitFewMinutes => 'अन्नानै खायसे मिनिट नेथ';
+
+  @override
+  String get chatQrOnMyWay => 'आं लामायाव दङ';
+
+  @override
+  String get chatQrAtRestaurant =>
+      'आं रेस्टुरेन्टआव दङ, नोंथांनि आहारनि थाखाय नेथ\'गासिनो दङ';
+
+  @override
+  String get chatQrArrived => 'आं सोसनबाय';
+
+  @override
+  String get chatQrTraffic => 'ट्राफिकआव हमथा जाबाय। आरो खायसे मिनिट नांगोन';
+
+  @override
+  String get chatQrCantFind => 'नोंथांनि ठिकनाखौ मोनाखै। अन्नानै आंनो कल खालाम';
+
+  @override
+  String get chatQrComeToGate => 'अन्नानै गेटआव फै';
 }

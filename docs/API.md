@@ -283,6 +283,56 @@ Filters (all / money added / money spent), search and the date range run on the 
 `GET /v1/wallet/transactions?page=`), and a downloadable PDF receipt (the app shares a text receipt
 built from the transaction instead).
 
+## Tips for the delivery partner (app ready, waiting on the server)
+
+Card: [tip_card.dart](../lib/features/catalogue/presentation/widgets/tracking/tip_card.dart), on the
+tracking sheet and on the order screen; state:
+[orders_controller.dart](../lib/features/catalogue/state/orders_controller.dart). The card appears
+only when the server sends `tip`, so tipping goes live from the server without an app release.
+
+`tip` on `GET /v1/orders/{id}` and on every `GET /v1/orders/{id}/track`:
+
+```json
+"tip": {
+  "amount": 0,              // rupees tipped; 0 with no tip
+  "status": "none",         // none | paid | refunded (order cancelled, tip back in the wallet)
+  "can_tip": true,          // may the customer add one now? false once paid, on a cancelled
+                            // or pickup order, and after the window closes
+  "presets": [15, 20, 30],  // up to three one-tap amounts
+  "min": 10,                // limits for a typed amount
+  "max": 500
+}
+```
+
+| Method | Path | Used for |
+|---|---|---|
+| `POST` | `/v1/orders/{id}/tip` | `{"amount": 20, "payment_method": "wallet", "client_id": "<uuid>"}`. Whole rupees, paid from the wallet, one tip per order. `client_id` is made per tap and sent again unchanged on a retry, so the server must pay it once. Answers `{"data": {"tip": {…as above…}, "wallet": {"balance": 100.0}}}`. A refusal (already tipped, window closed, not enough in the wallet, out of limits) is a 422 or 409 with a `message` the app shows as it is. |
+
+When the wallet is short, the app first adds the difference (at least ₹10) through the usual
+`/v1/wallet/topups` flow, then calls `/tip`. There is no separate Razorpay order for a tip.
+
+## Chat with the delivery partner (app ready, waiting on the server)
+
+Screen: [rider_chat_screen.dart](../lib/features/rider_chat/presentation/rider_chat_screen.dart);
+state: [rider_chat_controller.dart](../lib/features/rider_chat/state/rider_chat_controller.dart).
+Text and quick replies. The rider app has the same chat under `/v1/rider/orders/{id}/chat/…`.
+
+`chat` on every `GET /v1/orders/{id}/track`: `{"enabled": true, "can_send": true, "unread": 2}`.
+Without it the tracking screen's Message button opens the phone's own SMS app, as before.
+
+| Method | Path | Used for |
+|---|---|---|
+| `GET` | `/v1/orders/{id}/chat/messages?after_id=` | The thread, oldest first; with `after_id`, only what is newer. Polled every 4 s while the chat is open, never otherwise. Reading marks the partner's messages read. `meta`: `can_send`, `read_up_to_id` (the newest of the customer's messages the partner has read, for "Seen"), `rider` (`name`, `phone`) and `restaurant_name`, so a chat opened from a notification can name everyone. |
+| `POST` | `/v1/orders/{id}/chat/messages` | `{"body": "…", "client_id": "<uuid>", "quick_reply": "leave_at_door"}` (`quick_reply` only for a quick reply). Up to 500 characters. `client_id` is sent again unchanged on a retry, so it must be stored once. Answers with the saved message. `409` means the chat has closed; a `422` is shown in the server's words. |
+
+A message: `id`, `client_id`, `sender` (`customer` / `rider` / `system`), `body`, `quick_reply`
+(or null), `created_at`. A quick reply carries its code as well as the sender's words, and each app
+shows a code it knows in its own language. Customer codes: `leave_at_door`, `call_on_arrival`,
+`coming_down`, `wait_few_minutes`. Rider codes: `on_my_way`, `at_restaurant`, `arrived`, `traffic`,
+`cant_find`, `come_to_gate`.
+
+Push: `{"type": "order.chat", "order_id": "…"}` with a visible notification; a tap opens the chat.
+
 ## 7. Support chat (live)
 
 The backend's contract is "Nexmile Support Bubble — Flutter Work Item" (and `docs/SUPPORT.md` in the

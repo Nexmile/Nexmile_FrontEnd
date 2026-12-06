@@ -27,6 +27,7 @@ import 'features/catalogue/state/rated_orders.dart';
 import 'features/catalogue/state/storefront_controller.dart';
 import 'features/support/data/support_repository.dart';
 import 'features/support/presentation/support_voice.dart';
+import 'features/rider_chat/data/rider_chat_repository.dart';
 import 'features/support/state/support_controller.dart';
 import 'features/wallet/data/payment_gateway.dart';
 import 'features/wallet/data/wallet_repository.dart';
@@ -48,6 +49,7 @@ class NexmileApp extends StatefulWidget {
     this.supportRepository,
     this.supportIsDemo = false,
     this.supportVoice,
+    this.riderChatRepository = const NoRiderChat(),
   });
 
   final PreferencesService preferences;
@@ -88,6 +90,10 @@ class NexmileApp extends StatefulWidget {
   /// Speaking to the support assistant and hearing it. The phone's own
   /// engines unless a test hands in a stand-in.
   final SupportVoice? supportVoice;
+
+  /// The chat with the delivery partner. Only ever opened when the server
+  /// says the order has one, so the default answers nothing.
+  final RiderChatRepository riderChatRepository;
 
   @override
   State<NexmileApp> createState() => _NexmileAppState();
@@ -186,6 +192,7 @@ class _NexmileAppState extends State<NexmileApp> with WidgetsBindingObserver {
         ),
         Provider<PushService>.value(value: widget.pushService),
         Provider<SupportVoice>.value(value: _supportVoice),
+        Provider<RiderChatRepository>.value(value: widget.riderChatRepository),
         Provider<LocationService>.value(value: locationService),
         Provider<StorefrontRepository>.value(value: storefrontRepository),
         // Storefront state. The cart and the order history both live on the
