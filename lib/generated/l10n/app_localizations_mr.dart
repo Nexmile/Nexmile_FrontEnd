@@ -2415,4 +2415,32 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get chatQrComeToGate => 'कृपया गेटवर या';
+
+  @override
+  String get loginPhoneHint => '10 अंकी मोबाइल क्रमांक';
+
+  @override
+  String get invalidPhone => 'वैध 10 अंकी मोबाइल क्रमांक टाका';
+
+  @override
+  String get useEmailInstead => 'त्याऐवजी ईमेल वापरा';
+
+  @override
+  String get useMobileInstead => 'त्याऐवजी मोबाइल क्रमांक वापरा';
+
+  @override
+  String otpSentBySms(String target) {
+    return '$target वर SMS द्वारे पाठवलेला 6 अंकी कोड टाका';
+  }
+
+  @override
+  String get otpWrongCode =>
+      'हा कोड चुकीचा आहे. सर्वात नवीन मेसेज तपासा आणि पुन्हा प्रयत्न करा.';
+
+  @override
+  String get otpCodeExpired => 'या कोडची मुदत संपली आहे. नवीन कोड मागवा.';
+
+  @override
+  String get otpNewCodeSent =>
+      'नवीन कोड पाठवला आहे. सर्वात नवीन मेसेजमधील कोड वापरा; आधीचे कोड आता चालणार नाहीत.';
 }

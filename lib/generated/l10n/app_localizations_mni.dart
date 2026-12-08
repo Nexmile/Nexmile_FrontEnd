@@ -2411,4 +2411,32 @@ class AppLocalizationsMni extends AppLocalizations {
 
   @override
   String get chatQrComeToGate => 'গেৎতা লাকপিয়ু';
+
+  @override
+  String get loginPhoneHint => 'মশিং ১০ গী মোবাইল নম্বর';
+
+  @override
+  String get invalidPhone => 'অচুম্বা মশিং ১০ গী মোবাইল নম্বর হাপচিল্লু';
+
+  @override
+  String get useEmailInstead => 'মোবাইল নম্বরগী মহুত্তা ইমেল শিজিন্নৌ';
+
+  @override
+  String get useMobileInstead => 'ইমেলগী মহুত্তা মোবাইল নম্বর শিজিন্নৌ';
+
+  @override
+  String otpSentBySms(String target) {
+    return '$target-দা SMS-না থাখিবা মশিং ৬ গী কোদ হাপচিল্লু';
+  }
+
+  @override
+  String get otpWrongCode =>
+      'কোদ অসি চুমদে। খ্বাইদগী অনৌবা মেসেজ য়েংলগা অমুক হন্না হোৎনবিয়ু।';
+
+  @override
+  String get otpCodeExpired => 'কোদ অসিগী মতম লোইরে। অনৌবা কোদ নিজবিয়ু।';
+
+  @override
+  String get otpNewCodeSent =>
+      'অনৌবা কোদ থারে। খ্বাইদগী অনৌবা মেসেজগী কোদ শিজিন্নৌ; মমাংগী কোদশিং হৌজিক থবক তৌরোই।';
 }

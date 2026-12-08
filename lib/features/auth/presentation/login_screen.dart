@@ -18,9 +18,10 @@ import 'widgets/login_hero.dart';
 /// permission pages.
 ///
 /// An illustrated header, one line about the app, then a single field and
-/// Continue. The field asks for an email address, which is what customers
-/// sign in with today; a ten-digit mobile number typed into it is still
-/// accepted, as before. The API has no password, no registration and no
+/// Continue. The field asks for a mobile number, and the code arrives by SMS;
+/// "Use email instead" swaps it for an email address. The two are separate
+/// accounts on the server, so a customer who has always signed in by email
+/// keeps doing so to keep their orders. The API has no password, no registration and no
 /// recovery: `POST /v1/auth/otp/request` creates the account on first
 /// successful verification, so new and returning customers see the same
 /// screen.
@@ -40,6 +41,19 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _input = TextEditingController();
 
   AuthFailure? _failure;
+
+  /// Email rather than the mobile number the field starts with.
+  bool _byEmail = false;
+
+  void _switchChannel() {
+    FocusScope.of(context).unfocus();
+    _formKey.currentState?.reset();
+    _input.clear();
+    setState(() {
+      _byEmail = !_byEmail;
+      _failure = null;
+    });
+  }
 
   @override
   void dispose() {
@@ -133,7 +147,6 @@ class _LoginScreenState extends State<LoginScreen> {
                             textAlign: TextAlign.center,
                             style: theme.textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.w800,
-                              letterSpacing: -0.4,
                               height: 1.2,
                             ),
                           ),
@@ -144,20 +157,54 @@ class _LoginScreenState extends State<LoginScreen> {
                             key: _formKey,
                             child: AutofillGroup(
                               child: AuthTextField(
-                                label: l10n.emailLabel,
+                                // A fresh field per channel, so the keyboard
+                                // and autofill change with it.
+                                key: ValueKey<String>(
+                                  _byEmail ? 'login-email' : 'login-phone',
+                                ),
+                                label: _byEmail
+                                    ? l10n.emailLabel
+                                    : l10n.mobileLabel,
                                 controller: _input,
-                                hint: l10n.loginEmailHint,
-                                prefixIcon: Icons.mail_outline_rounded,
-                                keyboardType: TextInputType.emailAddress,
+                                hint: _byEmail
+                                    ? l10n.loginEmailHint
+                                    : l10n.loginPhoneHint,
+                                prefixIcon: _byEmail
+                                    ? Icons.mail_outline_rounded
+                                    : Icons.phone_iphone_rounded,
+                                keyboardType: _byEmail
+                                    ? TextInputType.emailAddress
+                                    : TextInputType.phone,
+                                // A pasted "+91 98765-43210" is fine: the
+                                // identifier keeps only the ten digits.
+                                inputFormatters: _byEmail
+                                    ? null
+                                    : <TextInputFormatter>[
+                                        FilteringTextInputFormatter.allow(
+                                          RegExp(r'[0-9+\s\-]'),
+                                        ),
+                                        LengthLimitingTextInputFormatter(16),
+                                      ],
                                 textInputAction: TextInputAction.done,
-                                autofillHints: const <String>[
-                                  AutofillHints.email,
+                                autofillHints: <String>[
+                                  if (_byEmail)
+                                    AutofillHints.email
+                                  else
+                                    AutofillHints.telephoneNumber,
                                 ],
                                 enabled: !isBusy,
-                                validator: (String? value) =>
-                                    LoginIdentifier.tryParse(value) == null
-                                        ? l10n.invalidEmail
-                                        : null,
+                                validator: (String? value) {
+                                  final LoginIdentifier? id =
+                                      LoginIdentifier.tryParse(value);
+                                  if (_byEmail) {
+                                    return id != null && id.isEmail
+                                        ? null
+                                        : l10n.invalidEmail;
+                                  }
+                                  return id != null && id.isPhone
+                                      ? null
+                                      : l10n.invalidPhone;
+                                },
                                 onSubmitted: (_) => isBusy ? null : _submit(),
                                 onChanged: (_) {
                                   if (_failure != null) {
@@ -171,7 +218,18 @@ class _LoginScreenState extends State<LoginScreen> {
                             const SizedBox(height: 14),
                             AuthErrorBanner(message: _failure!.message(l10n)),
                           ],
-                          const SizedBox(height: 8),
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: TextButton(
+                              key: const ValueKey<String>('login-switch'),
+                              onPressed: isBusy ? null : _switchChannel,
+                              child: Text(
+                                _byEmail
+                                    ? l10n.useMobileInstead
+                                    : l10n.useEmailInstead,
+                              ),
+                            ),
+                          ),
                           _LanguageRow(
                             language: language,
                             action: l10n.changeLanguage,

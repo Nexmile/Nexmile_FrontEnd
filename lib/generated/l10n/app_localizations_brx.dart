@@ -2417,4 +2417,31 @@ class AppLocalizationsBrx extends AppLocalizations {
 
   @override
   String get chatQrComeToGate => 'अन्नानै गेटआव फै';
+
+  @override
+  String get loginPhoneHint => '10 अंकनि मबाइल नामबार';
+
+  @override
+  String get invalidPhone => 'थार 10 अंकनि मबाइल नामबार दा';
+
+  @override
+  String get useEmailInstead => 'बेनि सोलायाव इमेइल बाहाय';
+
+  @override
+  String get useMobileInstead => 'बेनि सोलायाव मबाइल नामबार बाहाय';
+
+  @override
+  String otpSentBySms(String target) {
+    return '$target आव SMS जों दैथाय होनाय 6 अंकनि कड दा';
+  }
+
+  @override
+  String get otpWrongCode => 'बे कडआ गोरोन्थि। गोदान मेसेजखौ नाय आरो फिन नाजा।';
+
+  @override
+  String get otpCodeExpired => 'बे कडनि समआ जोबबाय। गोदान कड बे।';
+
+  @override
+  String get otpNewCodeSent =>
+      'गोदान कड दैथाय होबाय। गोदान मेसेजनि कडखौ बाहाय; सिगांनि कडफोरा दानो खामानि मावा।';
 }

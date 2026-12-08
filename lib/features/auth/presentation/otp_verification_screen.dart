@@ -10,6 +10,7 @@ import '../../../generated/l10n/app_localizations.dart';
 import '../../address/state/address_controller.dart';
 import '../data/auth_failure.dart';
 import '../data/auth_session.dart';
+import '../data/login_identifier.dart';
 import '../state/auth_controller.dart';
 import 'widgets/auth_scaffold.dart';
 import 'widgets/otp_input.dart';
@@ -33,10 +34,23 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
   final TextEditingController _code = TextEditingController();
 
+  /// The server lets a code be guessed wrong five times, then throws it away,
+  /// so the right code stops working too.
+  static const int _maxWrongTries = 5;
+
   Timer? _ticker;
   int _secondsLeft = 0;
   AuthFailure? _failure;
   bool _incomplete = false;
+
+  /// When the code being typed was sent, and how often it has been wrong.
+  DateTime _sentAt = DateTime.now();
+  int _wrongTries = 0;
+
+  /// The code on screen can no longer work: five wrong tries, or older than
+  /// the server's `expires_in`. Saying "wrong code" then would send the
+  /// customer round in circles, so the screen says to ask for a new one.
+  bool _codeDead = false;
 
   @override
   void initState() {
@@ -97,10 +111,17 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
     if (!mounted) return;
     if (failure != null) {
+      final int lifetime =
+          context.read<AuthController>().challenge?.expiresIn ?? 300;
       setState(() {
         _failure = failure;
-        // A rejected code is spent after five attempts; clearing the boxes
-        // makes that obvious rather than leaving stale digits on screen.
+        if (failure == AuthFailure.incorrectCode) {
+          _wrongTries++;
+          _codeDead = _wrongTries >= _maxWrongTries ||
+              DateTime.now().difference(_sentAt).inSeconds >= lifetime;
+        }
+        // Clearing the boxes makes a rejected code obvious rather than
+        // leaving stale digits on screen.
         _code.clear();
       });
       return;
@@ -145,11 +166,15 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     setState(() {
       _failure = null;
       _incomplete = false;
+      // A new code replaces the old one on the server, which stops working.
+      _sentAt = DateTime.now();
+      _wrongTries = 0;
+      _codeDead = false;
     });
     _startCooldown(auth.challenge?.resendAfter ?? 60);
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.codeResent)));
+      ..showSnackBar(SnackBar(content: Text(l10n.otpNewCodeSent)));
   }
 
   @override
@@ -161,9 +186,19 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     final bool canResend = _secondsLeft == 0 && !isBusy;
     final OtpChallenge? challenge = auth.challenge;
 
+    final LoginIdentifier identifier = widget.args.identifier;
+    final AuthFailure? failure = _failure;
+    final String? failureText = failure == null
+        ? null
+        : failure == AuthFailure.incorrectCode
+            ? (_codeDead ? l10n.otpCodeExpired : l10n.otpWrongCode)
+            : failure.message(l10n);
+
     return AuthScaffold(
       title: l10n.otpTitle,
-      subtitle: l10n.otpSubtitle(widget.args.identifier.display),
+      subtitle: identifier.isPhone
+          ? l10n.otpSentBySms(identifier.display)
+          : l10n.otpSubtitle(identifier.display),
       children: <Widget>[
         OtpInput(
           controller: _code,
@@ -181,9 +216,9 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
             ),
           ),
         ],
-        if (_failure != null) ...<Widget>[
+        if (failureText != null) ...<Widget>[
           const SizedBox(height: 18),
-          AuthErrorBanner(message: _failure!.message(l10n)),
+          AuthErrorBanner(message: failureText),
         ],
         const SizedBox(height: 26),
         AuthSubmitButton(

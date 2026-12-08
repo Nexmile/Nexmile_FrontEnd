@@ -4291,6 +4291,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please come to the gate'**
   String get chatQrComeToGate;
+
+  /// Placeholder in the sign-in field when it asks for a mobile number.
+  ///
+  /// In en, this message translates to:
+  /// **'10-digit mobile number'**
+  String get loginPhoneHint;
+
+  /// Sign-in field error for a mobile number that isn't 10 digits starting 6 to 9.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid 10-digit mobile number'**
+  String get invalidPhone;
+
+  /// Switches the sign-in field from mobile number to email.
+  ///
+  /// In en, this message translates to:
+  /// **'Use email instead'**
+  String get useEmailInstead;
+
+  /// Switches the sign-in field from email back to mobile number.
+  ///
+  /// In en, this message translates to:
+  /// **'Use mobile number instead'**
+  String get useMobileInstead;
+
+  /// Under the code boxes when the code went by text message. {target} is the mobile number.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code we sent by SMS to {target}'**
+  String otpSentBySms(String target);
+
+  /// A wrong sign-in code, while it can still be retried.
+  ///
+  /// In en, this message translates to:
+  /// **'That code isn\'t right. Check the latest message and try again.'**
+  String get otpWrongCode;
+
+  /// After five wrong tries or five minutes the code stops working, even the right one.
+  ///
+  /// In en, this message translates to:
+  /// **'That code has expired. Request a new one.'**
+  String get otpCodeExpired;
+
+  /// After asking for a new sign-in code.
+  ///
+  /// In en, this message translates to:
+  /// **'New code sent. Use the one in the latest message; earlier codes no longer work.'**
+  String get otpNewCodeSent;
 }
 
 class _AppLocalizationsDelegate

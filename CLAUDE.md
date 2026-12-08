@@ -66,7 +66,12 @@ Dart defines:
 
 ## Features and where they live
 
-- **Auth** (`features/auth`): OTP sign-in. Tokens are kept in `flutter_secure_storage`, never `SharedPreferences`.
+- **Auth** (`features/auth`):
+  - OTP sign-in, mobile number first (code by SMS), with "Use email instead";
+  - email and phone are separate accounts on the server;
+  - the OTP screen says "expired, request a new one" after 5 wrong tries or `expires_in`, and says to use the newest message after a resend;
+  - `docs/API.md` has the SMS rules;
+  - tokens are kept in `flutter_secure_storage`, never `SharedPreferences`.
 - **Address** (`features/address`): GPS and a draggable map pin, a 1 km delivery radius, and Google Places search. The address picker still uses `flutter_map`.
 - **Catalogue and orders** (`features/catalogue`): home, search (including voice search), restaurant menu with filters, cart, checkout, order status, ratings and reorder.
 - **Live tracking** (`live_tracking_screen.dart`, `widgets/rider_map.dart`, `widgets/tracking/route_geometry.dart`):

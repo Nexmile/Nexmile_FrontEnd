@@ -2428,4 +2428,33 @@ class AppLocalizationsSat extends AppLocalizations {
 
   @override
   String get chatQrComeToGate => 'ᱫᱟᱭᱟ ᱠᱟᱛᱮ ᱜᱮᱴ ᱫᱷᱟᱹᱵᱤᱡ ᱦᱤᱡᱩᱜ ᱢᱮ';
+
+  @override
+  String get loginPhoneHint => '10 ᱮᱞ ᱢᱚᱵᱟᱭᱤᱞ ᱱᱟᱢᱵᱟᱨ';
+
+  @override
+  String get invalidPhone => 'ᱴᱷᱤᱠ 10 ᱮᱞ ᱢᱚᱵᱟᱭᱤᱞ ᱱᱟᱢᱵᱟᱨ ᱚᱞ ᱢᱮ';
+
+  @override
+  String get useEmailInstead => 'ᱢᱚᱵᱟᱭᱤᱞ ᱱᱟᱢᱵᱟᱨ ᱵᱚᱫᱚᱞ ᱛᱮ ᱤᱢᱮᱞ ᱵᱮᱵᱷᱟᱨ ᱢᱮ';
+
+  @override
+  String get useMobileInstead => 'ᱤᱢᱮᱞ ᱵᱚᱫᱚᱞ ᱛᱮ ᱢᱚᱵᱟᱭᱤᱞ ᱱᱟᱢᱵᱟᱨ ᱵᱮᱵᱷᱟᱨ ᱢᱮ';
+
+  @override
+  String otpSentBySms(String target) {
+    return '$target ᱛᱮ SMS ᱦᱚᱛᱮᱛᱮ ᱠᱩᱞ ᱟᱠᱟᱱ 6 ᱮᱞ ᱠᱳᱰ ᱚᱞ ᱢᱮ';
+  }
+
+  @override
+  String get otpWrongCode =>
+      'ᱱᱚᱶᱟ ᱠᱳᱰ ᱵᱟᱝ ᱴᱷᱤᱠᱟ᱾ ᱢᱩᱪᱟᱹᱫ ᱢᱮᱥᱮᱡ ᱧᱮᱞ ᱠᱟᱛᱮ ᱫᱩᱦᱲᱟᱹ ᱠᱩᱨᱩᱢᱩᱴᱩ ᱢᱮ᱾';
+
+  @override
+  String get otpCodeExpired =>
+      'ᱱᱚᱶᱟ ᱠᱳᱰ ᱨᱮᱭᱟᱜ ᱚᱠᱛᱚ ᱪᱟᱵᱟ ᱮᱱᱟ᱾ ᱱᱟᱶᱟ ᱠᱳᱰ ᱢᱟᱹᱜ ᱢᱮ᱾';
+
+  @override
+  String get otpNewCodeSent =>
+      'ᱱᱟᱶᱟ ᱠᱳᱰ ᱠᱩᱞ ᱮᱱᱟ᱾ ᱢᱩᱪᱟᱹᱫ ᱢᱮᱥᱮᱡ ᱨᱮᱭᱟᱜ ᱠᱳᱰ ᱵᱮᱵᱷᱟᱨ ᱢᱮ᱾ ᱢᱟᱲᱟᱝ ᱠᱳᱰ ᱫᱚ ᱱᱤᱛᱚᱜ ᱵᱟᱝ ᱠᱟᱹᱢᱤᱭᱟ᱾';
 }

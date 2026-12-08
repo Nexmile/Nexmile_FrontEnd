@@ -2430,4 +2430,32 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get chatQrComeToGate => 'ദയവായി ഗേറ്റിലേക്ക് വരൂ';
+
+  @override
+  String get loginPhoneHint => '10 അക്ക മൊബൈൽ നമ്പർ';
+
+  @override
+  String get invalidPhone => 'സാധുവായ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക';
+
+  @override
+  String get useEmailInstead => 'പകരം ഇമെയിൽ ഉപയോഗിക്കുക';
+
+  @override
+  String get useMobileInstead => 'പകരം മൊബൈൽ നമ്പർ ഉപയോഗിക്കുക';
+
+  @override
+  String otpSentBySms(String target) {
+    return '$target ലേക്ക് SMS വഴി അയച്ച 6 അക്ക കോഡ് നൽകുക';
+  }
+
+  @override
+  String get otpWrongCode =>
+      'ഈ കോഡ് തെറ്റാണ്. ഏറ്റവും പുതിയ മെസേജ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.';
+
+  @override
+  String get otpCodeExpired => 'ഈ കോഡ് കാലഹരണപ്പെട്ടു. പുതിയത് ആവശ്യപ്പെടുക.';
+
+  @override
+  String get otpNewCodeSent =>
+      'പുതിയ കോഡ് അയച്ചിട്ടുണ്ട്. ഏറ്റവും പുതിയ മെസേജിലെ കോഡ് ഉപയോഗിക്കുക; മുൻ കോഡുകൾ ഇനി പ്രവർത്തിക്കില്ല.';
 }

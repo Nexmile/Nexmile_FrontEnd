@@ -2418,4 +2418,32 @@ class AppLocalizationsSd extends AppLocalizations {
 
   @override
   String get chatQrComeToGate => 'مهرباني ڪري گيٽ تي اچو';
+
+  @override
+  String get loginPhoneHint => '10 عددن جو موبائل نمبر';
+
+  @override
+  String get invalidPhone => 'صحيح 10 عددن جو موبائل نمبر داخل ڪريو';
+
+  @override
+  String get useEmailInstead => 'ان جي بدران اي ميل استعمال ڪريو';
+
+  @override
+  String get useMobileInstead => 'ان جي بدران موبائل نمبر استعمال ڪريو';
+
+  @override
+  String otpSentBySms(String target) {
+    return '$target تي SMS ذريعي موڪليل 6 عددن جو ڪوڊ داخل ڪريو';
+  }
+
+  @override
+  String get otpWrongCode =>
+      'هي ڪوڊ صحيح ناهي. تازو ميسيج چيڪ ڪري ٻيهر ڪوشش ڪريو.';
+
+  @override
+  String get otpCodeExpired => 'هن ڪوڊ جي مدت ختم ٿي وئي آهي. نئون ڪوڊ گهرو.';
+
+  @override
+  String get otpNewCodeSent =>
+      'نئون ڪوڊ موڪليو ويو آهي. تازي ميسيج وارو ڪوڊ استعمال ڪريو؛ پراڻا ڪوڊ هاڻي ڪم نه ڪندا.';
 }

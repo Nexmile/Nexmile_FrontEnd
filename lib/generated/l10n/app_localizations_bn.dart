@@ -2415,4 +2415,32 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get chatQrComeToGate => 'দয়া করে গেটে আসুন';
+
+  @override
+  String get loginPhoneHint => '১০ সংখ্যার মোবাইল নম্বর';
+
+  @override
+  String get invalidPhone => 'সঠিক ১০ সংখ্যার মোবাইল নম্বর লিখুন';
+
+  @override
+  String get useEmailInstead => 'এর বদলে ইমেল ব্যবহার করুন';
+
+  @override
+  String get useMobileInstead => 'এর বদলে মোবাইল নম্বর ব্যবহার করুন';
+
+  @override
+  String otpSentBySms(String target) {
+    return '$target-এ SMS করে পাঠানো ৬ সংখ্যার কোড লিখুন';
+  }
+
+  @override
+  String get otpWrongCode =>
+      'এই কোডটি ভুল। সর্বশেষ মেসেজটি দেখে আবার চেষ্টা করুন।';
+
+  @override
+  String get otpCodeExpired => 'এই কোডের মেয়াদ শেষ হয়ে গেছে। নতুন কোড চান।';
+
+  @override
+  String get otpNewCodeSent =>
+      'নতুন কোড পাঠানো হয়েছে। সর্বশেষ মেসেজের কোডটি ব্যবহার করুন; আগের কোডগুলো আর কাজ করবে না।';
 }

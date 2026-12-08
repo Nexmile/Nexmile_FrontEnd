@@ -2419,4 +2419,33 @@ class AppLocalizationsDoi extends AppLocalizations {
 
   @override
   String get chatQrComeToGate => 'किरपा करियै गेट पर आई जाओ';
+
+  @override
+  String get loginPhoneHint => '10 अंकें दा मोबाइल नंबर';
+
+  @override
+  String get invalidPhone => 'सही 10 अंकें दा मोबाइल नंबर पाओ';
+
+  @override
+  String get useEmailInstead => 'इसदी जगह ईमेल बरतो';
+
+  @override
+  String get useMobileInstead => 'इसदी जगह मोबाइल नंबर बरतो';
+
+  @override
+  String otpSentBySms(String target) {
+    return '$target पर SMS राहें भेजे दा 6 अंकें दा कोड पाओ';
+  }
+
+  @override
+  String get otpWrongCode =>
+      'एह् कोड सही नेईं ऐ। ताज़ा मैसेज जांचो ते फ्ही कोशिश करो।';
+
+  @override
+  String get otpCodeExpired =>
+      'इस कोड दी मियाद खत्म होई गेई ऐ। नमां कोड मंगाओ।';
+
+  @override
+  String get otpNewCodeSent =>
+      'नमां कोड भेजी दित्ता गेदा ऐ। ताज़ा मैसेज आह्ला कोड बरतो; पुराने कोड हुन कम्म नेईं करदे।';
 }

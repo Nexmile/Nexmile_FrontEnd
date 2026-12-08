@@ -2406,4 +2406,32 @@ class AppLocalizationsMai extends AppLocalizations {
 
   @override
   String get chatQrComeToGate => 'कृपया गेट पर आउ';
+
+  @override
+  String get loginPhoneHint => '10 अंकक मोबाइल नंबर';
+
+  @override
+  String get invalidPhone => 'सही 10 अंकक मोबाइल नंबर लिखू';
+
+  @override
+  String get useEmailInstead => 'एकर बदला ईमेल प्रयोग करू';
+
+  @override
+  String get useMobileInstead => 'एकर बदला मोबाइल नंबर प्रयोग करू';
+
+  @override
+  String otpSentBySms(String target) {
+    return '$target पर SMS सँ पठाओल 6 अंकक कोड लिखू';
+  }
+
+  @override
+  String get otpWrongCode =>
+      'ई कोड सही नहि अछि। नवीनतम मैसेज देखू आ फेर कोशिश करू।';
+
+  @override
+  String get otpCodeExpired => 'एहि कोडक समय बीति गेल। नव कोड मंगाबू।';
+
+  @override
+  String get otpNewCodeSent =>
+      'नव कोड पठाओल गेल अछि। नवीनतम मैसेजक कोड प्रयोग करू; पुरान कोड आब काज नहि करत।';
 }

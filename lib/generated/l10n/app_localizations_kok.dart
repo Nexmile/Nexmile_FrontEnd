@@ -2420,4 +2420,32 @@ class AppLocalizationsKok extends AppLocalizations {
 
   @override
   String get chatQrComeToGate => 'उपकार करून गेटाकडेन येयात';
+
+  @override
+  String get loginPhoneHint => '10 आंकड्यांचो मोबायल क्रमांक';
+
+  @override
+  String get invalidPhone => 'योग्य 10 आंकड्यांचो मोबायल क्रमांक घालात';
+
+  @override
+  String get useEmailInstead => 'ताच्या बदला ईमेल वापरात';
+
+  @override
+  String get useMobileInstead => 'ताच्या बदला मोबायल क्रमांक वापरात';
+
+  @override
+  String otpSentBySms(String target) {
+    return '$target हाका SMS वरवीं धाडिल्लो 6 आंकड्यांचो कोड घालात';
+  }
+
+  @override
+  String get otpWrongCode =>
+      'हो कोड चुकीचो आसा. हालींचो मेसेज तपासात आनी परत यत्न करात.';
+
+  @override
+  String get otpCodeExpired => 'ह्या कोडाची मुजत सोंपली. नवो कोड मागात.';
+
+  @override
+  String get otpNewCodeSent =>
+      'नवो कोड धाडला. हालींच्या मेसेजांतलो कोड वापरात; आदले कोड आतां चलचे नात.';
 }

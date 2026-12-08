@@ -42,6 +42,23 @@ the account is created by the server on the first successful code verification.
 Codes are capped at 5 per hour per identifier, 60 seconds apart, and five wrong attempts burn a
 code. A `429` surfaces as "Too many attempts"; a `403` means the account is suspended.
 
+### Sign-in by SMS (live on the server, December 2026)
+The sign-in field asks for a mobile number first; "Use email instead" switches it. The code goes
+by SMS through MSG91 on the server. The MSG91 key is a server credential and never belongs in the
+app.
+- **Phone format:** `phone` must match `^[6-9]\d{9}$`. `LoginIdentifier` strips `+91`, a 12-digit
+  `91…`, spaces, dashes and a leading `0`, so the screen can accept a pasted number. The response's
+  `channel` is `sms`.
+- **Limits:** 6-digit code; 5-minute lifetime (`expires_in`); 5 wrong attempts; `resend_after`
+  (60 s) drives the countdown; 5 codes per number per hour; 20 requests per IP per hour.
+- **A new code kills the old one,** so after a resend the app says to use the newest message.
+- **Dead codes:** the 5th wrong attempt consumes the code, so the correct one stops working too.
+  The OTP screen counts wrong tries and the code's age, and then says "That code has expired.
+  Request a new one." rather than "wrong code".
+- **Separate accounts:** email and phone accounts are separate on the server. A customer who has
+  only used email gets a new, empty account by signing in with their phone. The backend can merge
+  named accounts on request.
+
 ---
 
 ## 2. Address book

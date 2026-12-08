@@ -2417,4 +2417,32 @@ class AppLocalizationsAs extends AppLocalizations {
 
   @override
   String get chatQrComeToGate => 'অনুগ্ৰহ কৰি গেটলৈ আহক';
+
+  @override
+  String get loginPhoneHint => '10 সংখ্যাৰ মোবাইল নম্বৰ';
+
+  @override
+  String get invalidPhone => 'শুদ্ধ 10 সংখ্যাৰ মোবাইল নম্বৰ দিয়ক';
+
+  @override
+  String get useEmailInstead => 'ইয়াৰ সলনি ইমেইল ব্যৱহাৰ কৰক';
+
+  @override
+  String get useMobileInstead => 'ইয়াৰ সলনি মোবাইল নম্বৰ ব্যৱহাৰ কৰক';
+
+  @override
+  String otpSentBySms(String target) {
+    return '$target লৈ SMS যোগে পঠোৱা 6 সংখ্যাৰ ক\'ড দিয়ক';
+  }
+
+  @override
+  String get otpWrongCode =>
+      'এই ক\'ডটো ভুল। শেহতীয়া মেছেজটো চাই পুনৰ চেষ্টা কৰক।';
+
+  @override
+  String get otpCodeExpired => 'এই ক\'ডটোৰ ম্যাদ উকলিছে। নতুন ক\'ড বিচাৰক।';
+
+  @override
+  String get otpNewCodeSent =>
+      'নতুন ক\'ড পঠোৱা হৈছে। শেহতীয়া মেছেজৰ ক\'ডটো ব্যৱহাৰ কৰক; আগৰ ক\'ডবোৰ এতিয়া আৰু নচলে।';
 }

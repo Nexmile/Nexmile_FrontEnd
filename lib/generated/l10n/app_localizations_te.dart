@@ -2420,4 +2420,32 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get chatQrComeToGate => 'దయచేసి గేట్ దగ్గరికి రండి';
+
+  @override
+  String get loginPhoneHint => '10 అంకెల మొబైల్ నంబర్';
+
+  @override
+  String get invalidPhone => 'సరైన 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి';
+
+  @override
+  String get useEmailInstead => 'బదులుగా ఇమెయిల్ వాడండి';
+
+  @override
+  String get useMobileInstead => 'బదులుగా మొబైల్ నంబర్ వాడండి';
+
+  @override
+  String otpSentBySms(String target) {
+    return '$target కు SMS ద్వారా పంపిన 6 అంకెల కోడ్‌ను నమోదు చేయండి';
+  }
+
+  @override
+  String get otpWrongCode =>
+      'ఈ కోడ్ తప్పు. తాజా మెసేజ్‌ను తనిఖీ చేసి మళ్ళీ ప్రయత్నించండి.';
+
+  @override
+  String get otpCodeExpired => 'ఈ కోడ్ గడువు ముగిసింది. కొత్తది కోరండి.';
+
+  @override
+  String get otpNewCodeSent =>
+      'కొత్త కోడ్ పంపబడింది. తాజా మెసేజ్‌లోని కోడ్‌ను వాడండి; పాత కోడ్‌లు ఇక పనిచేయవు.';
 }

@@ -2417,4 +2417,32 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chatQrComeToGate => 'कृपया गेट पर आ जाएँ';
+
+  @override
+  String get loginPhoneHint => '10 अंकों का मोबाइल नंबर';
+
+  @override
+  String get invalidPhone => 'सही 10 अंकों का मोबाइल नंबर दर्ज करें';
+
+  @override
+  String get useEmailInstead => 'इसके बजाय ईमेल इस्तेमाल करें';
+
+  @override
+  String get useMobileInstead => 'इसके बजाय मोबाइल नंबर इस्तेमाल करें';
+
+  @override
+  String otpSentBySms(String target) {
+    return '$target पर SMS से भेजा गया 6 अंकों का कोड दर्ज करें';
+  }
+
+  @override
+  String get otpWrongCode =>
+      'यह कोड सही नहीं है। सबसे नया मैसेज देखें और फिर कोशिश करें।';
+
+  @override
+  String get otpCodeExpired => 'यह कोड समाप्त हो चुका है। नया कोड मँगाएँ।';
+
+  @override
+  String get otpNewCodeSent =>
+      'नया कोड भेज दिया गया है। सबसे नए मैसेज वाला कोड इस्तेमाल करें; पुराने कोड अब काम नहीं करेंगे।';
 }

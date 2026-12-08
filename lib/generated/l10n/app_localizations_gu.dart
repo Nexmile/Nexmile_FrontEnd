@@ -2409,4 +2409,32 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get chatQrComeToGate => 'કૃપા કરી ગેટ પર આવો';
+
+  @override
+  String get loginPhoneHint => '10 અંકનો મોબાઇલ નંબર';
+
+  @override
+  String get invalidPhone => 'માન્ય 10 અંકનો મોબાઇલ નંબર દાખલ કરો';
+
+  @override
+  String get useEmailInstead => 'તેના બદલે ઇમેઇલ વાપરો';
+
+  @override
+  String get useMobileInstead => 'તેના બદલે મોબાઇલ નંબર વાપરો';
+
+  @override
+  String otpSentBySms(String target) {
+    return '$target પર SMS દ્વારા મોકલેલ 6 અંકનો કોડ દાખલ કરો';
+  }
+
+  @override
+  String get otpWrongCode =>
+      'આ કોડ ખોટો છે. તાજેતરનો મેસેજ તપાસો અને ફરી પ્રયાસ કરો.';
+
+  @override
+  String get otpCodeExpired => 'આ કોડ સમાપ્ત થઈ ગયો છે. નવો કોડ મંગાવો.';
+
+  @override
+  String get otpNewCodeSent =>
+      'નવો કોડ મોકલી દીધો છે. તાજેતરના મેસેજમાંનો કોડ વાપરો; જૂના કોડ હવે કામ નહીં કરે.';
 }

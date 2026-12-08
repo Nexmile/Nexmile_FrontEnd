@@ -2426,4 +2426,32 @@ class AppLocalizationsKs extends AppLocalizations {
 
   @override
   String get chatQrComeToGate => 'مہربٲنی کٔرِتھ یِیِو گیٹس پؠٹھ';
+
+  @override
+  String get loginPhoneHint => '10 ہندسن ہُند موبائل نمبر';
+
+  @override
+  String get invalidPhone => 'صحیح 10 ہندسن ہُند موبائل نمبر لیٚکھِو';
+
+  @override
+  String get useEmailInstead => 'موبائل نمبر بجاے ای میل استعمال کرِو';
+
+  @override
+  String get useMobileInstead => 'ای میل بجاے موبائل نمبر استعمال کرِو';
+
+  @override
+  String otpSentBySms(String target) {
+    return '$target پؠٹھٕ SMS سٕتؠ سوزنہٕ آمُت 6 ہندسن ہُند کوڈ لیٚکھِو';
+  }
+
+  @override
+  String get otpWrongCode =>
+      'یہ کوڈ چھُ غلط۔ تازٕ میسج چیک کٔرِتھ دوبارٕ کوشش کرِو۔';
+
+  @override
+  String get otpCodeExpired => 'یہ کوڈ چھُ ختم گۆمُت۔ نوٚو کوڈ ژھۆنڈِو۔';
+
+  @override
+  String get otpNewCodeSent =>
+      'نوٚو کوڈ آو سوزنہٕ۔ تازٕ میسجُک کوڈ استعمال کرِو؛ پرانہ کوڈ چھِنہٕ وُنی کٲم کران۔';
 }

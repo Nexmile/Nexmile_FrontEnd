@@ -26,9 +26,12 @@ class LoginIdentifier {
         if (isEmail) 'email': value else 'phone': value,
       };
 
-  /// How the identifier is shown back to the customer on the OTP screen.
-  /// Always left-to-right — both forms read that way in every language.
-  String get display => value;
+  /// How the identifier is shown back on the OTP screen: a mobile number as
+  /// `+91 98765 43210`, the way it is written on an SMS. Always left to
+  /// right; both forms read that way in every language.
+  String get display => isPhone
+      ? '+91 ${value.substring(0, 5)} ${value.substring(5)}'
+      : value;
 
   static final RegExp _email = RegExp(r'^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$');
   static final RegExp _phone = RegExp(r'^[6-9]\d{9}$');

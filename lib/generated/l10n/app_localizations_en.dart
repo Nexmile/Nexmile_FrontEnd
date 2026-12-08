@@ -2414,4 +2414,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatQrComeToGate => 'Please come to the gate';
+
+  @override
+  String get loginPhoneHint => '10-digit mobile number';
+
+  @override
+  String get invalidPhone => 'Enter a valid 10-digit mobile number';
+
+  @override
+  String get useEmailInstead => 'Use email instead';
+
+  @override
+  String get useMobileInstead => 'Use mobile number instead';
+
+  @override
+  String otpSentBySms(String target) {
+    return 'Enter the 6-digit code we sent by SMS to $target';
+  }
+
+  @override
+  String get otpWrongCode =>
+      'That code isn\'t right. Check the latest message and try again.';
+
+  @override
+  String get otpCodeExpired => 'That code has expired. Request a new one.';
+
+  @override
+  String get otpNewCodeSent =>
+      'New code sent. Use the one in the latest message; earlier codes no longer work.';
 }

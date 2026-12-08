@@ -2421,4 +2421,32 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get chatQrComeToGate => 'कृपया गेटमा आउनुहोस्';
+
+  @override
+  String get loginPhoneHint => '10 अंकको मोबाइल नम्बर';
+
+  @override
+  String get invalidPhone => 'सही 10 अंकको मोबाइल नम्बर लेख्नुहोस्';
+
+  @override
+  String get useEmailInstead => 'यसको सट्टा इमेल प्रयोग गर्नुहोस्';
+
+  @override
+  String get useMobileInstead => 'यसको सट्टा मोबाइल नम्बर प्रयोग गर्नुहोस्';
+
+  @override
+  String otpSentBySms(String target) {
+    return '$target मा SMS मार्फत पठाइएको 6 अंकको कोड लेख्नुहोस्';
+  }
+
+  @override
+  String get otpWrongCode =>
+      'यो कोड गलत छ। पछिल्लो म्यासेज जाँच गरेर पुनः प्रयास गर्नुहोस्।';
+
+  @override
+  String get otpCodeExpired => 'यो कोडको म्याद सकियो। नयाँ कोड मगाउनुहोस्।';
+
+  @override
+  String get otpNewCodeSent =>
+      'नयाँ कोड पठाइएको छ। पछिल्लो म्यासेजको कोड प्रयोग गर्नुहोस्; पहिलेका कोडहरू अब चल्दैनन्।';
 }

@@ -2418,4 +2418,32 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get chatQrComeToGate => 'कृपया मुख्यद्वारम् आगच्छतु';
+
+  @override
+  String get loginPhoneHint => 'दशाङ्कीया चलभाषसङ्ख्या';
+
+  @override
+  String get invalidPhone => 'सम्यक् दशाङ्कीयां चलभाषसङ्ख्यां लिखतु';
+
+  @override
+  String get useEmailInstead => 'तस्य स्थाने विद्युत्पत्रं प्रयुङ्क्ताम्';
+
+  @override
+  String get useMobileInstead => 'तस्य स्थाने चलभाषसङ्ख्यां प्रयुङ्क्ताम्';
+
+  @override
+  String otpSentBySms(String target) {
+    return '$target प्रति SMS-द्वारा प्रेषितं षडङ्कीयं सङ्केतं लिखतु';
+  }
+
+  @override
+  String get otpWrongCode =>
+      'अयं सङ्केतः अशुद्धः। नवीनतमं सन्देशं परीक्ष्य पुनः प्रयत्नं करोतु।';
+
+  @override
+  String get otpCodeExpired => 'अयं सङ्केतः कालातीतः। नवीनं सङ्केतं याचतु।';
+
+  @override
+  String get otpNewCodeSent =>
+      'नवीनः सङ्केतः प्रेषितः। नवीनतमस्य सन्देशस्य सङ्केतं प्रयुङ्क्ताम्; पूर्वतनाः सङ्केताः इतः परं न प्रवर्तन्ते।';
 }

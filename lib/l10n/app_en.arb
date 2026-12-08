@@ -2301,5 +2301,29 @@
   "@chatQrCantFind": {"description": "Quick reply from the delivery partner, shown to the customer."},
 
   "chatQrComeToGate": "Please come to the gate",
-  "@chatQrComeToGate": {"description": "Quick reply from the delivery partner, shown to the customer."}
+  "@chatQrComeToGate": {"description": "Quick reply from the delivery partner, shown to the customer."},
+
+  "loginPhoneHint": "10-digit mobile number",
+  "@loginPhoneHint": {"description": "Placeholder in the sign-in field when it asks for a mobile number."},
+
+  "invalidPhone": "Enter a valid 10-digit mobile number",
+  "@invalidPhone": {"description": "Sign-in field error for a mobile number that isn't 10 digits starting 6 to 9."},
+
+  "useEmailInstead": "Use email instead",
+  "@useEmailInstead": {"description": "Switches the sign-in field from mobile number to email."},
+
+  "useMobileInstead": "Use mobile number instead",
+  "@useMobileInstead": {"description": "Switches the sign-in field from email back to mobile number."},
+
+  "otpSentBySms": "Enter the 6-digit code we sent by SMS to {target}",
+  "@otpSentBySms": {"description": "Under the code boxes when the code went by text message. {target} is the mobile number.", "placeholders": {"target": {"type": "String", "example": "+91 98765 43210"}}},
+
+  "otpWrongCode": "That code isn't right. Check the latest message and try again.",
+  "@otpWrongCode": {"description": "A wrong sign-in code, while it can still be retried."},
+
+  "otpCodeExpired": "That code has expired. Request a new one.",
+  "@otpCodeExpired": {"description": "After five wrong tries or five minutes the code stops working, even the right one."},
+
+  "otpNewCodeSent": "New code sent. Use the one in the latest message; earlier codes no longer work.",
+  "@otpNewCodeSent": {"description": "After asking for a new sign-in code."}
 }

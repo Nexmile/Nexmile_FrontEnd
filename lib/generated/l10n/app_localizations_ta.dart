@@ -2440,4 +2440,33 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get chatQrComeToGate => 'தயவுசெய்து கேட்டுக்கு வாருங்கள்';
+
+  @override
+  String get loginPhoneHint => '10 இலக்க கைபேசி எண்';
+
+  @override
+  String get invalidPhone => 'சரியான 10 இலக்க கைபேசி எண்ணை உள்ளிடவும்';
+
+  @override
+  String get useEmailInstead => 'அதற்குப் பதிலாக மின்னஞ்சலைப் பயன்படுத்து';
+
+  @override
+  String get useMobileInstead => 'அதற்குப் பதிலாக கைபேசி எண்ணைப் பயன்படுத்து';
+
+  @override
+  String otpSentBySms(String target) {
+    return '$target க்கு SMS மூலம் அனுப்பிய 6 இலக்கக் குறியீட்டை உள்ளிடவும்';
+  }
+
+  @override
+  String get otpWrongCode =>
+      'இந்தக் குறியீடு தவறானது. சமீபத்திய மெசேஜைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get otpCodeExpired =>
+      'இந்தக் குறியீடு காலாவதியாகிவிட்டது. புதியதைக் கோரவும்.';
+
+  @override
+  String get otpNewCodeSent =>
+      'புதிய குறியீடு அனுப்பப்பட்டது. சமீபத்திய மெசேஜில் உள்ள குறியீட்டைப் பயன்படுத்தவும்; முந்தைய குறியீடுகள் இனி வேலை செய்யாது.';
 }

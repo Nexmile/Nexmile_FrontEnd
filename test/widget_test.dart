@@ -1657,7 +1657,15 @@ void main() {
       await _pumpApp(tester, seed: _languageChosen, repository: repo);
       await _settleSplash(tester);
 
+      // The field asks for a mobile number first; email is one tap away.
+      expect(find.text('Mobile number'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey<String>('login-switch')));
+      await tester.pumpAndSettle();
+      expect(find.text('Email'), findsOneWidget);
+      expect(find.text('Use mobile number instead'), findsOneWidget);
+
       await tester.enterText(find.byType(TextFormField), 'priya@example.com');
+      await tester.ensureVisible(find.text('Continue'));
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
@@ -1674,6 +1682,7 @@ void main() {
       await _settleSplash(tester);
 
       await tester.enterText(find.byType(TextFormField), '+91 98765 43210');
+      await tester.ensureVisible(find.text('Continue'));
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
@@ -1689,11 +1698,13 @@ void main() {
       await _pumpApp(tester, seed: _languageChosen, repository: repo);
       await _settleSplash(tester);
 
-      await tester.enterText(find.byType(TextFormField), 'not-valid');
+      // Too short to be a mobile number.
+      await tester.enterText(find.byType(TextFormField), '98765');
+      await tester.ensureVisible(find.text('Continue'));
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Enter a valid email address'), findsWidgets);
+      expect(find.text('Enter a valid 10-digit mobile number'), findsWidgets);
       expect(repo.requestCount, 0);
       expect(find.byType(OtpVerificationScreen), findsNothing);
     });
@@ -1711,6 +1722,7 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField), '9876543210');
       // "Continue", in Tamil.
+      await tester.ensureVisible(find.text('தொடரவும்'));
       await tester.tap(find.text('தொடரவும்'));
       await tester.pumpAndSettle();
 
@@ -1732,6 +1744,7 @@ void main() {
       await _settleSplash(tester);
 
       await tester.enterText(find.byType(TextFormField), '9876543210');
+      await tester.ensureVisible(find.text('Continue'));
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
@@ -1748,6 +1761,7 @@ void main() {
       await _settleSplash(tester);
 
       await tester.enterText(find.byType(TextFormField), '9876543210');
+      await tester.ensureVisible(find.text('Continue'));
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
@@ -1769,6 +1783,10 @@ void main() {
       final FakeAuthRepository repo = repository ?? FakeAuthRepository();
       await _pumpApp(tester, seed: seed, repository: repo);
       await _settleSplash(tester);
+      if (identifier.contains('@')) {
+        await tester.tap(find.byKey(const ValueKey<String>('login-switch')));
+        await tester.pumpAndSettle();
+      }
       await tester.enterText(find.byType(TextFormField), identifier);
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
@@ -1804,12 +1822,33 @@ void main() {
 
       expect(
         find.text(
-          'That code is not correct or has expired. Request a new one.',
+          "That code isn't right. Check the latest message and try again.",
         ),
         findsOneWidget,
       );
       expect(find.byType(AppShell), findsNothing);
       expect(_controller.isSignedIn, isFalse);
+    });
+
+    testWidgets('the fifth wrong code says the code has expired',
+        (WidgetTester tester) async {
+      _useTallPhone(tester);
+      await reachOtp(tester);
+
+      for (int i = 0; i < 5; i++) {
+        await tester.enterText(find.byType(TextField).first, '000000');
+        await tester.pumpAndSettle();
+      }
+      // The server has thrown the code away, so even the right one fails
+      // now: "wrong code" would send the customer round in circles.
+      expect(find.text('That code has expired. Request a new one.'),
+          findsOneWidget);
+      expect(
+        find.text(
+          "That code isn't right. Check the latest message and try again.",
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets('an incomplete code is caught before any request',
@@ -1842,7 +1881,14 @@ void main() {
       await tester.tap(find.text('Resend code'));
       await tester.pumpAndSettle();
 
-      expect(find.text('A new code has been sent'), findsOneWidget);
+      // Asking again replaces the old code, so the note points at the newest.
+      expect(
+        find.text(
+          'New code sent. Use the one in the latest message; earlier codes '
+          'no longer work.',
+        ),
+        findsOneWidget,
+      );
       expect(repo.requestCount, 2);
     });
 
@@ -1851,6 +1897,16 @@ void main() {
       _useTallPhone(tester);
       await reachOtp(tester, identifier: 'priya@example.com');
       expect(find.textContaining('priya@example.com'), findsWidgets);
+    });
+
+    testWidgets('a mobile number is told the code came by SMS',
+        (WidgetTester tester) async {
+      _useTallPhone(tester);
+      await reachOtp(tester, identifier: '098765-43210');
+      expect(
+        find.text('Enter the 6-digit code we sent by SMS to +91 98765 43210'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('the OTP route without arguments falls back to login',
