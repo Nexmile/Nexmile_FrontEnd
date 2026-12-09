@@ -2448,4 +2448,34 @@ class AppLocalizationsKok extends AppLocalizations {
   @override
   String get otpNewCodeSent =>
       'नवो कोड धाडला. हालींच्या मेसेजांतलो कोड वापरात; आदले कोड आतां चलचे नात.';
+
+  @override
+  String get chatSystemRiderChanged => 'तुमचो डिलिव्हरी पार्टनर बदल्ला.';
+
+  @override
+  String get deleteAccountChecking => 'तुमचें खातें तपासपाचें काम चालू आसा…';
+
+  @override
+  String get deleteAccountBlockedTitle => 'तुमचें खातें अजून काडूंक जायना';
+
+  @override
+  String get deleteAccountBlockedBody =>
+      'पयलीं हें सोडयात, उपरांत परत यत्न करात. हातूंतलें खंयचेंच कायमचें ना.';
+
+  @override
+  String get deleteAccountPermanent =>
+      'हें परत फाटीं घेवंक जायना. सगळ्या फोनांचेर तुमी साइन आवट जातले, आनी तुमचें नांव, मोबायल क्रमांक, ईमेल, नामे आनी आवडी काडटले.';
+
+  @override
+  String deleteAccountForfeit(String amount) {
+    return 'तुमच्या Nexmile वॉलेटांतले $amount परत मेळचे नात. वॉलेटांतले पैशे बँकेंत धाडूंक जायना.';
+  }
+
+  @override
+  String deleteAccountForfeitConfirm(String amount) {
+    return '$amount म्हाका परत मेळचे नात हें म्हाका कळटा';
+  }
+
+  @override
+  String get deleteAccountKept => 'कायद्या प्रमाण आमी हें दवरतात:';
 }

@@ -2449,4 +2449,35 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get otpNewCodeSent =>
       'नयाँ कोड पठाइएको छ। पछिल्लो म्यासेजको कोड प्रयोग गर्नुहोस्; पहिलेका कोडहरू अब चल्दैनन्।';
+
+  @override
+  String get chatSystemRiderChanged =>
+      'तपाईंको डेलिभरी पार्टनर परिवर्तन गरियो।';
+
+  @override
+  String get deleteAccountChecking => 'तपाईंको खाता जाँच गरिँदै छ…';
+
+  @override
+  String get deleteAccountBlockedTitle => 'तपाईंको खाता अझै मेट्न मिल्दैन';
+
+  @override
+  String get deleteAccountBlockedBody =>
+      'पहिले यी कुरा मिलाउनुहोस्, अनि पुनः प्रयास गर्नुहोस्। यीमध्ये कुनै पनि स्थायी होइनन्।';
+
+  @override
+  String get deleteAccountPermanent =>
+      'यो फेरि उल्टाउन सकिँदैन। तपाईं हरेक फोनबाट साइन आउट हुनुहुनेछ, र तपाईंको नाम, मोबाइल नम्बर, इमेल, ठेगानाहरू र प्राथमिकता मेटिनेछन्।';
+
+  @override
+  String deleteAccountForfeit(String amount) {
+    return 'तपाईंको Nexmile वालेटमा रहेको $amount फिर्ता पाइने छैन। वालेटको पैसा बैंकमा झिक्न मिल्दैन।';
+  }
+
+  @override
+  String deleteAccountForfeitConfirm(String amount) {
+    return '$amount फिर्ता पाइने छैन भन्ने मलाई थाहा छ';
+  }
+
+  @override
+  String get deleteAccountKept => 'कानुनअनुसार हामी यी कुरा राख्छौं:';
 }

@@ -2454,4 +2454,35 @@ class AppLocalizationsKs extends AppLocalizations {
   @override
   String get otpNewCodeSent =>
       'نوٚو کوڈ آو سوزنہٕ۔ تازٕ میسجُک کوڈ استعمال کرِو؛ پرانہ کوڈ چھِنہٕ وُنی کٲم کران۔';
+
+  @override
+  String get chatSystemRiderChanged => 'توہنٛد ڈیلیوری پارٹنر آو بدلاونہٕ۔';
+
+  @override
+  String get deleteAccountChecking => 'توہنٛد اکاؤنٹ چھُ چیک کرنہٕ یِوان…';
+
+  @override
+  String get deleteAccountBlockedTitle =>
+      'توہنٛد اکاؤنٹ ہیٚکہِ نہٕ وُنی مِٹِتھ';
+
+  @override
+  String get deleteAccountBlockedBody =>
+      'گۄڈٕ کٔرِو یِم ٹھیک، پتہٕ کرِو دوبارٕ کوشش۔ یِمَو منٛزٕ چھُ نہٕ کانہہ ہمیشہ خٲطرٕ۔';
+
+  @override
+  String get deleteAccountPermanent =>
+      'یہ ہیٚکہِ نہٕ واپس پھیرنہٕ یِتھ۔ ہر فونس پؠٹھٕ گژھِو سائن آؤٹ، تہٕ توہنٛد ناو، موبائل نمبر، ای میل، پتہٕ تہٕ پسند ییٚن مِٹاونہٕ۔';
+
+  @override
+  String deleteAccountForfeit(String amount) {
+    return 'توہنٛدِس Nexmile والیٹس منٛز موجود $amount گژھن ضایع۔ والیٹُک پونسہٕ ہیٚکہِ نہٕ بینکس منٛز سوزنہٕ یِتھ۔';
+  }
+
+  @override
+  String deleteAccountForfeitConfirm(String amount) {
+    return 'مےٚ چھُ پتہٕ زِ $amount گژھن ضایع';
+  }
+
+  @override
+  String get deleteAccountKept => 'قانونٕ کِس مطابق چھِ أسؠ یِم تھاوان:';
 }

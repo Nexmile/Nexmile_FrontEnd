@@ -2446,4 +2446,35 @@ class AppLocalizationsSa extends AppLocalizations {
   @override
   String get otpNewCodeSent =>
       'नवीनः सङ्केतः प्रेषितः। नवीनतमस्य सन्देशस्य सङ्केतं प्रयुङ्क्ताम्; पूर्वतनाः सङ्केताः इतः परं न प्रवर्तन्ते।';
+
+  @override
+  String get chatSystemRiderChanged => 'भवतः प्रापणसहभागी परिवर्तितः।';
+
+  @override
+  String get deleteAccountChecking => 'भवतः खातं परीक्ष्यते…';
+
+  @override
+  String get deleteAccountBlockedTitle =>
+      'भवतः खातम् अद्यापि लोपयितुं न शक्यते';
+
+  @override
+  String get deleteAccountBlockedBody =>
+      'प्रथमम् एतेषां समाधानं करोतु, ततः पुनः प्रयत्नं करोतु। एतेषु किमपि स्थायि नास्ति।';
+
+  @override
+  String get deleteAccountPermanent =>
+      'इदं पुनः परावर्तयितुं न शक्यते। सर्वेभ्यः चलभाषेभ्यः निर्गमनं भविष्यति, भवतः नाम, चलभाषसङ्ख्या, विद्युत्पत्रं, सङ्केताः अभिरुचयः च लोपयिष्यन्ते।';
+
+  @override
+  String deleteAccountForfeit(String amount) {
+    return 'भवतः Nexmile धनकोशे विद्यमानं $amount नष्टं भविष्यति। धनकोशस्य धनम् अधिकोषं प्रति प्रेषयितुं न शक्यते।';
+  }
+
+  @override
+  String deleteAccountForfeitConfirm(String amount) {
+    return '$amount मम नष्टं भविष्यति इति अवगच्छामि';
+  }
+
+  @override
+  String get deleteAccountKept => 'विधिम् अनुसृत्य वयम् एतानि रक्षामः:';
 }

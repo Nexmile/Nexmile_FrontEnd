@@ -2448,4 +2448,35 @@ class AppLocalizationsDoi extends AppLocalizations {
   @override
   String get otpNewCodeSent =>
       'नमां कोड भेजी दित्ता गेदा ऐ। ताज़ा मैसेज आह्ला कोड बरतो; पुराने कोड हुन कम्म नेईं करदे।';
+
+  @override
+  String get chatSystemRiderChanged => 'तुंदा डिलीवरी पार्टनर बदली गेदा ऐ।';
+
+  @override
+  String get deleteAccountChecking => 'तुंदा खाता जांचेआ जा करदा ऐ…';
+
+  @override
+  String get deleteAccountBlockedTitle =>
+      'तुंदा खाता हाल्ली नेईं मताया जाई सकदा';
+
+  @override
+  String get deleteAccountBlockedBody =>
+      'पैह्लें इनेंगी सुलझाओ, फ्ही कोशिश करो। इंदे चा कोई बी गल्ल हमेशां आस्तै नेईं ऐ।';
+
+  @override
+  String get deleteAccountPermanent =>
+      'एह् वापस नेईं होई सकदा। तुस हर फोन थमां साइन आउट होई जाओगे, ते तुंदा नां, मोबाइल नंबर, ईमेल, पते ते पसंद मताई दित्ते जाङन।';
+
+  @override
+  String deleteAccountForfeit(String amount) {
+    return 'तुंदे Nexmile वॉलेट च बचे दे $amount वापस नेईं मिलङन। वॉलेट दे पैसे बैंक च नेईं भेजे जाई सकदे।';
+  }
+
+  @override
+  String deleteAccountForfeitConfirm(String amount) {
+    return 'मिगी पता ऐ जे $amount वापस नेईं मिलङन';
+  }
+
+  @override
+  String get deleteAccountKept => 'कानून मताबक अस एह् रक्खने आं:';
 }

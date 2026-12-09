@@ -50,6 +50,7 @@ import 'package:nexmile/features/auth/data/token_store.dart';
 import 'package:nexmile/features/auth/presentation/login_screen.dart';
 import 'package:nexmile/features/auth/presentation/otp_verification_screen.dart';
 import 'package:nexmile/features/auth/state/auth_controller.dart';
+import 'package:nexmile/features/auth/data/account_closure.dart';
 import 'package:nexmile/features/auth/data/auth_failure.dart';
 import 'package:nexmile/features/catalogue/data/cart_models.dart';
 import 'package:nexmile/features/catalogue/data/home_models.dart';
@@ -83,6 +84,7 @@ import 'package:nexmile/generated/l10n/app_localizations.dart';
 import 'package:nexmile/features/profile/user_photo.dart';
 import 'package:nexmile/features/wallet/data/payment_gateway.dart';
 import 'package:nexmile/features/wallet/data/wallet_models.dart';
+import 'package:nexmile/core/push/open_chat.dart';
 import 'package:nexmile/features/rider_chat/data/rider_chat_models.dart';
 import 'package:nexmile/features/rider_chat/data/rider_chat_repository.dart';
 import 'package:nexmile/features/rider_chat/presentation/rider_chat_screen.dart';
@@ -231,8 +233,24 @@ class FakeAuthRepository implements AuthRepository {
     );
   }
 
+  /// What `GET /v1/profile/closure` answers.
+  AccountClosure closure = const AccountClosure(canClose: true);
+
+  /// The next delete fails with this, once.
+  ApiException? deleteError;
+
   @override
-  Future<void> deleteAccount() async => deleteAccountCount++;
+  Future<AccountClosure> accountClosure() async => closure;
+
+  @override
+  Future<void> deleteAccount() async {
+    deleteAccountCount++;
+    final ApiException? error = deleteError;
+    if (error != null) {
+      deleteError = null;
+      throw error;
+    }
+  }
 
   @override
   Future<List<DeviceSession>> sessions() async => deviceSessions;
@@ -2177,6 +2195,108 @@ void main() {
       expect(find.text('Your preferences'), findsOneWidget);
     });
 
+    Future<void> tapDelete(WidgetTester tester) async {
+      final Finder row = find.text('Delete account');
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('deleting asks the server first and confirms wallet money lost',
+        (WidgetTester tester) async {
+      final FakeAuthRepository repo = FakeAuthRepository()
+        ..closure = AccountClosure.fromJson(<String, dynamic>{
+          'can_close': true,
+          'blockers': <Object>[],
+          'forfeited_wallet_balance': 240.50,
+          'retained': <String>[
+            'Past orders and invoices, for tax and accounting.',
+          ],
+        });
+      await openProfile(tester, repository: repo, tallScreen: true);
+      await tapDelete(tester);
+
+      expect(find.byKey(const ValueKey<String>('closure-confirm')),
+          findsOneWidget);
+      expect(
+        find.text(
+          '₹240.50 in your Nexmile wallet will be lost. Wallet money can\'t be '
+          'paid out to a bank.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('•  Past orders and invoices, for tax and accounting.'),
+          findsOneWidget);
+
+      // The loss has to be accepted before the button works.
+      final Finder delete = find.byKey(const ValueKey<String>('closure-delete'));
+      expect(tester.widget<FilledButton>(delete).onPressed, isNull);
+      await tester.tap(find.byKey(const ValueKey<String>('closure-accept')));
+      await tester.pumpAndSettle();
+      await tester.tap(delete);
+      await tester.pumpAndSettle();
+
+      expect(repo.deleteAccountCount, 1);
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(_controller.isSignedIn, isFalse);
+    });
+
+    testWidgets("a reason it can't close yet is shown, in the server's words",
+        (WidgetTester tester) async {
+      final FakeAuthRepository repo = FakeAuthRepository()
+        ..closure = AccountClosure.fromJson(<String, dynamic>{
+          'can_close': false,
+          'blockers': <Object>[
+            <String, dynamic>{
+              'code': 'ORDER_IN_HAND',
+              'message': 'Wait for your order on its way before closing your '
+                  'account.',
+            },
+          ],
+        });
+      await openProfile(tester, repository: repo, tallScreen: true);
+      await tapDelete(tester);
+
+      expect(find.text("You can't delete your account yet"), findsOneWidget);
+      expect(
+        find.text(
+          'Wait for your order on its way before closing your account.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey<String>('closure-delete')),
+          findsNothing);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(repo.deleteAccountCount, 0);
+      expect(_controller.isSignedIn, isTrue);
+    });
+
+    testWidgets('a refusal at the last step keeps the account and says why',
+        (WidgetTester tester) async {
+      final FakeAuthRepository repo = FakeAuthRepository()
+        ..deleteError = const ApiException(
+          kind: ApiErrorKind.validation,
+          statusCode: 409,
+          message: 'An order was placed a moment ago. Try again after it '
+              'arrives.',
+        );
+      await openProfile(tester, repository: repo, tallScreen: true);
+      await tapDelete(tester);
+      await tester.tap(find.byKey(const ValueKey<String>('closure-delete')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'An order was placed a moment ago. Try again after it arrives.',
+        ),
+        findsOneWidget,
+      );
+      expect(_controller.isSignedIn, isTrue);
+      expect(find.byType(ProfileScreen), findsOneWidget);
+    });
+
     testWidgets('groups the account into preferences, delivery and more',
         (WidgetTester tester) async {
       await openProfile(tester, tallScreen: true);
@@ -2610,7 +2730,7 @@ void main() {
         initialSession: _testSession(),
       );
 
-      expect(await auth.deleteAccount(), isNull);
+      expect((await auth.deleteAccount()).isClosed, isTrue);
       expect(repo.deleteAccountCount, 1);
       // The server revokes every session, so staying signed in locally would
       // leave the app holding a token that no longer works.
@@ -4133,6 +4253,29 @@ void main() {
       expect(find.text('You tipped ₹15'), findsOneWidget);
     });
 
+    testWidgets('an answer that is not a paid tip is never thanked for',
+        (WidgetTester tester) async {
+      final FakeStorefrontRepository repo = FakeStorefrontRepository()
+        ..tipAnswerWithoutPayment = <String, dynamic>{
+          'payment': <String, dynamic>{'razorpay_order_id': 'order_x'},
+        };
+      final OrdersController orders = await openTracking(
+        tester,
+        <String, dynamic>{'tip': openTip()},
+        repository: repo,
+        wallet: FakeWalletRepository(balance: 120),
+      );
+      addTearDown(orders.stopPolling);
+
+      await tapKey(tester, const ValueKey<String>('tip-chip-20'));
+      await tapKey(tester, tipPay);
+      expect(repo.tipRupees, <int>[20]);
+      expect(find.byKey(const ValueKey<String>('tip-paid')), findsNothing);
+      expect(find.byKey(tipCard), findsOneWidget);
+      expect(find.text('Something went wrong. Please try again.'),
+          findsOneWidget);
+    });
+
     testWidgets('a cancelled order says the tip went back to the wallet',
         (WidgetTester tester) async {
       final OrdersController orders = await openTracking(
@@ -4296,6 +4439,77 @@ void main() {
       );
       expect(find.text('Third floor, flat 3B'), findsOneWidget);
       expect(find.textContaining('Seen'), findsOneWidget);
+    });
+
+    testWidgets('a system line reads in the customer language, from its code',
+        (WidgetTester tester) async {
+      final FakeRiderChatRepository repo = FakeRiderChatRepository();
+      repo.thread.add(<String, dynamic>{
+        'id': 1,
+        'sender': 'system',
+        'body': 'Delivery partner changed (English fallback)',
+        'system_code': 'rider_changed',
+        'created_at': '2026-12-08T13:39:00.000000Z',
+      });
+      repo.thread.add(<String, dynamic>{
+        'id': 2,
+        'sender': 'system',
+        'body': 'A line this build has no words for',
+        'system_code': 'something_new',
+        'created_at': '2026-12-08T13:40:00.000000Z',
+      });
+      await openChat(tester, chat: repo);
+
+      expect(find.text('Your delivery partner has changed.'), findsOneWidget);
+      expect(find.text('Delivery partner changed (English fallback)'),
+          findsNothing);
+      // An unknown code falls back to the server's own words.
+      expect(find.text('A line this build has no words for'), findsOneWidget);
+    });
+
+    test('a timestamp with microseconds is read', () {
+      final ChatMessage? message = ChatMessage.fromJson(<String, dynamic>{
+        'id': 9,
+        'sender': 'rider',
+        'body': 'Hi',
+        'created_at': '2026-12-08T13:39:00.000000Z',
+      });
+      expect(message?.createdAt?.toUtc(), DateTime.utc(2026, 12, 8, 13, 39));
+    });
+
+    testWidgets('a push for the open chat is read at once, not shown',
+        (WidgetTester tester) async {
+      final FakeRiderChatRepository repo = FakeRiderChatRepository();
+      await openChat(tester, chat: repo);
+      expect(OpenChat.orderId, '1');
+
+      repo.riderSays('Downstairs now');
+      final bool absorbed = OpenChat.absorbs(
+        <String, Object?>{'type': 'order.chat', 'order_id': '1'},
+      );
+      expect(absorbed, isTrue);
+      // Well before the next 4-second poll.
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump();
+      expect(find.text('Downstairs now'), findsOneWidget);
+
+      // Another order's message, or any other push, still notifies.
+      expect(
+        OpenChat.absorbs(
+          <String, Object?>{'type': 'order.chat', 'order_id': '2'},
+        ),
+        isFalse,
+      );
+      expect(
+        OpenChat.absorbs(
+          <String, Object?>{'type': 'order.picked_up', 'order_id': '1'},
+        ),
+        isFalse,
+      );
+
+      _nav(tester).pop();
+      await _pumpFrames(tester);
+      expect(OpenChat.orderId, isNull);
     });
 
     testWidgets('a closed chat says so instead of offering a text box',
@@ -10315,6 +10529,10 @@ class FakeStorefrontRepository implements StorefrontRepository {
     return Order.fromJson(_orderJson('cancelled'));
   }
 
+  /// Set to answer `/tip` without a paid tip, as a server with a payment
+  /// step of its own would.
+  Map<String, dynamic>? tipAnswerWithoutPayment;
+
   /// Every tip paid, in rupees, and the client id each one carried.
   final List<int> tipRupees = <int>[];
   final List<String> tipClientIds = <String>[];
@@ -10328,6 +10546,11 @@ class FakeStorefrontRepository implements StorefrontRepository {
     tipRupees.add(rupees);
     tipClientIds.add(clientId);
     _maybeThrow();
+    final Map<String, dynamic>? unsettled = tipAnswerWithoutPayment;
+    if (unsettled != null) {
+      // A server that wants another step before the tip is paid.
+      return TipReceipt(tip: OrderTip.fromJson(unsettled['tip']));
+    }
     final Map<String, dynamic> paid = <String, dynamic>{
       'amount': rupees,
       'status': 'paid',

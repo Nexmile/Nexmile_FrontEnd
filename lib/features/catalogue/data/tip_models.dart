@@ -98,6 +98,12 @@ class OrderTip {
 class TipReceipt {
   const TipReceipt({required this.tip, this.walletBalance});
 
-  final OrderTip tip;
+  /// The tip as the server now has it. Null when the answer carries none.
+  final OrderTip? tip;
   final double? walletBalance;
+
+  /// Settled in this one call. Not assumed: the server may yet move tips to a
+  /// payment step of their own, and an answer that does not say "paid" must
+  /// never be thanked for.
+  bool get isPaid => tip?.isPaid ?? false;
 }

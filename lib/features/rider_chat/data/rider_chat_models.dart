@@ -30,6 +30,7 @@ class ChatMessage {
     required this.body,
     this.id,
     this.quickReply,
+    this.systemCode,
     this.createdAt,
     this.delivery = ChatDelivery.sent,
   });
@@ -50,6 +51,10 @@ class ChatMessage {
   /// show it in its own language. Null for typed text.
   final String? quickReply;
 
+  /// What a system line says, as a code (`rider_changed` …), so it reads in
+  /// the customer's language. [body] is the server's English fallback.
+  final String? systemCode;
+
   final DateTime? createdAt;
   final ChatDelivery delivery;
 
@@ -65,6 +70,7 @@ class ChatMessage {
     sender: sender,
     body: body,
     quickReply: quickReply,
+    systemCode: systemCode,
     createdAt: createdAt ?? this.createdAt,
     delivery: delivery ?? this.delivery,
   );
@@ -75,12 +81,15 @@ class ChatMessage {
     final String body = asString(raw['body']).trim();
     if (id < 0 || body.isEmpty) return null;
     final String code = asString(raw['quick_reply']).trim();
+    final String system = asString(raw['system_code']).trim();
     return ChatMessage(
       id: id,
       clientId: asString(raw['client_id'], 'server-$id'),
       sender: ChatSender.fromWire(raw['sender']),
       body: body,
       quickReply: code.isEmpty ? null : code,
+      systemCode: system.isEmpty ? null : system,
+      // With microseconds: 2026-12-08T13:39:00.000000Z.
       createdAt: asDate(raw['created_at']),
     );
   }

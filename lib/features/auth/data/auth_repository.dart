@@ -5,6 +5,7 @@ import 'auth_session.dart';
 import 'device_session.dart';
 import 'auth_user.dart';
 import 'login_identifier.dart';
+import 'account_closure.dart';
 
 /// Customer authentication.
 ///
@@ -57,6 +58,10 @@ abstract class AuthRepository {
   /// A soft delete server-side: past orders, invoices and settlement records
   /// stay intact for tax purposes. Every session is revoked.
   Future<void> deleteAccount();
+
+  /// `GET /v1/profile/closure`: may this account close, and why not, asked
+  /// before the delete button is offered.
+  Future<AccountClosure> accountClosure();
 
   /// `GET /v1/auth/sessions` — every device holding a live refresh token.
   Future<List<DeviceSession>> sessions();
@@ -152,6 +157,13 @@ class ApiAuthRepository implements AuthRepository {
 
   @override
   Future<void> deleteAccount() => _client.delete('/v1/profile');
+
+  @override
+  Future<AccountClosure> accountClosure() async {
+    final Map<String, dynamic> response =
+        await _client.get('/v1/profile/closure');
+    return AccountClosure.fromJson(_data(response));
+  }
 
   @override
   Future<List<DeviceSession>> sessions() async {

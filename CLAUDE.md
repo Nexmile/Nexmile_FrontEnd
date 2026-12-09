@@ -115,7 +115,10 @@ Dart defines:
   - the Gradle plugin is applied only when `google-services.json` is present, like google-services itself;
   - upgrade the `firebase_*` plugins together, never one alone. Each pins one exact Firebase iOS SDK, so mixing releases breaks the iOS build. `flutter pub upgrade firebase_core firebase_messaging firebase_crashlytics` keeps them in step;
   - iOS native crashes need a dSYM upload build phase in Xcode, which isn't added yet (Dart errors are reported without it).
-- **Delete account:** `DELETE /v1/profile`, a soft delete with a two-step confirmation. Google Play requires it.
+- **Delete account** (`features/profile/account_closure_sheet.dart`):
+  - `GET /v1/profile/closure` is asked first. Blockers are shown in the server's words, and a wallet balance that will be lost must be ticked as accepted;
+  - then `DELETE /v1/profile`. A refusal (409/422) keeps the account and shows the server's reason;
+  - Google Play requires this. Its Console URLs are `https://nexmile.in/delete-account` and `https://nexmile.in/privacy`.
 
 ## Maps
 

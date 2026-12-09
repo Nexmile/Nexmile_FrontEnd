@@ -2445,4 +2445,35 @@ class AppLocalizationsAs extends AppLocalizations {
   @override
   String get otpNewCodeSent =>
       'নতুন ক\'ড পঠোৱা হৈছে। শেহতীয়া মেছেজৰ ক\'ডটো ব্যৱহাৰ কৰক; আগৰ ক\'ডবোৰ এতিয়া আৰু নচলে।';
+
+  @override
+  String get chatSystemRiderChanged =>
+      'আপোনাৰ ডেলিভাৰী পাৰ্টনাৰ সলনি কৰা হ\'ল।';
+
+  @override
+  String get deleteAccountChecking => 'আপোনাৰ একাউণ্ট পৰীক্ষা কৰি থকা হৈছে…';
+
+  @override
+  String get deleteAccountBlockedTitle => 'আপোনাৰ একাউণ্ট এতিয়াই মচিব নোৱাৰি';
+
+  @override
+  String get deleteAccountBlockedBody =>
+      'প্ৰথমে এইবোৰ সমাধান কৰক, তাৰ পিছত পুনৰ চেষ্টা কৰক। ইয়াৰে কোনোটোৱেই স্থায়ী নহয়।';
+
+  @override
+  String get deleteAccountPermanent =>
+      'এইটো আৰু ঘূৰাই আনিব নোৱাৰি। প্ৰতিটো ফোনৰ পৰা আপুনি ছাইন আউট হ\'ব, আৰু আপোনাৰ নাম, মোবাইল নম্বৰ, ইমেইল, ঠিকনা আৰু পছন্দ মচি পেলোৱা হ\'ব।';
+
+  @override
+  String deleteAccountForfeit(String amount) {
+    return 'আপোনাৰ Nexmile ৱালেটত থকা $amount আৰু ঘূৰাই নাপাব। ৱালেটৰ টকা বেংকলৈ উলিয়াব নোৱাৰি।';
+  }
+
+  @override
+  String deleteAccountForfeitConfirm(String amount) {
+    return 'মই বুজি পাইছোঁ, $amount মই আৰু ঘূৰাই নাপাম';
+  }
+
+  @override
+  String get deleteAccountKept => 'আইন অনুসৰি আমি এইবোৰ ৰাখোঁ:';
 }

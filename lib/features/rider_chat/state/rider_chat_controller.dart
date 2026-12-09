@@ -82,6 +82,10 @@ class RiderChatController extends ChangeNotifier {
     _timer = Timer.periodic(pollEvery, (_) => _poll());
   }
 
+  /// Reads anything new now rather than at the next poll: a push said there
+  /// is something.
+  Future<void> refreshNow() => _poll();
+
   Future<void> _poll() async {
     if (_polling || _disposed) return;
     _polling = true;

@@ -2446,4 +2446,35 @@ class AppLocalizationsSd extends AppLocalizations {
   @override
   String get otpNewCodeSent =>
       'نئون ڪوڊ موڪليو ويو آهي. تازي ميسيج وارو ڪوڊ استعمال ڪريو؛ پراڻا ڪوڊ هاڻي ڪم نه ڪندا.';
+
+  @override
+  String get chatSystemRiderChanged =>
+      'توهان جو ڊليوري پارٽنر تبديل ٿي ويو آهي.';
+
+  @override
+  String get deleteAccountChecking => 'توهان جو کاتو چيڪ ڪيو پيو وڃي…';
+
+  @override
+  String get deleteAccountBlockedTitle => 'توهان جو کاتو اڃا ختم نٿو ڪري سگهجي';
+
+  @override
+  String get deleteAccountBlockedBody =>
+      'پهريان اهي مسئلا حل ڪريو، پوءِ ٻيهر ڪوشش ڪريو. انهن مان ڪو به هميشه لاءِ ناهي.';
+
+  @override
+  String get deleteAccountPermanent =>
+      'هي واپس نٿو ٿي سگهي. توهان هر فون تان سائن آئوٽ ٿي ويندؤ، ۽ توهان جو نالو، موبائل نمبر، اي ميل، پتا ۽ ترجيحون سڀ ختم ڪيا ويندا.';
+
+  @override
+  String deleteAccountForfeit(String amount) {
+    return 'توهان جي Nexmile والٽ ۾ بچيل $amount واپس نه ملندا. والٽ جا پئسا بينڪ ۾ نٿا موڪلي سگهجن.';
+  }
+
+  @override
+  String deleteAccountForfeitConfirm(String amount) {
+    return 'مون کي خبر آهي ته $amount مون کي واپس نه ملندا';
+  }
+
+  @override
+  String get deleteAccountKept => 'قانون مطابق اسان هي رکون ٿا:';
 }

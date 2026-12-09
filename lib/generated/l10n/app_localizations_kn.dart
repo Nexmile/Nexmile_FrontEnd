@@ -2445,4 +2445,36 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get otpNewCodeSent =>
       'ಹೊಸ ಕೋಡ್ ಕಳುಹಿಸಲಾಗಿದೆ. ಇತ್ತೀಚಿನ ಮೆಸೇಜ್‌ನಲ್ಲಿರುವ ಕೋಡ್ ಬಳಸಿ; ಹಿಂದಿನ ಕೋಡ್‌ಗಳು ಇನ್ನು ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ.';
+
+  @override
+  String get chatSystemRiderChanged => 'ನಿಮ್ಮ ಡೆಲಿವರಿ ಪಾರ್ಟನರ್ ಬದಲಾಗಿದ್ದಾರೆ.';
+
+  @override
+  String get deleteAccountChecking => 'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…';
+
+  @override
+  String get deleteAccountBlockedTitle =>
+      'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಇನ್ನೂ ಅಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ';
+
+  @override
+  String get deleteAccountBlockedBody =>
+      'ಮೊದಲು ಇವುಗಳನ್ನು ಬಗೆಹರಿಸಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. ಇವುಗಳಲ್ಲಿ ಯಾವುದೂ ಶಾಶ್ವತವಲ್ಲ.';
+
+  @override
+  String get deleteAccountPermanent =>
+      'ಇದನ್ನು ಹಿಂತಿರುಗಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಎಲ್ಲಾ ಫೋನ್‌ಗಳಿಂದ ನೀವು ಸೈನ್ ಔಟ್ ಆಗುತ್ತೀರಿ, ಮತ್ತು ನಿಮ್ಮ ಹೆಸರು, ಮೊಬೈಲ್ ಸಂಖ್ಯೆ, ಇಮೇಲ್, ವಿಳಾಸಗಳು ಮತ್ತು ಆದ್ಯತೆಗಳನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ.';
+
+  @override
+  String deleteAccountForfeit(String amount) {
+    return 'ನಿಮ್ಮ Nexmile ವಾಲೆಟ್‌ನಲ್ಲಿರುವ $amount ಮರಳಿ ಸಿಗುವುದಿಲ್ಲ. ವಾಲೆಟ್ ಹಣವನ್ನು ಬ್ಯಾಂಕ್‌ಗೆ ವರ್ಗಾಯಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.';
+  }
+
+  @override
+  String deleteAccountForfeitConfirm(String amount) {
+    return '$amount ನನಗೆ ಮರಳಿ ಸಿಗುವುದಿಲ್ಲ ಎಂದು ನನಗೆ ಅರ್ಥವಾಗಿದೆ';
+  }
+
+  @override
+  String get deleteAccountKept =>
+      'ಕಾನೂನಿನ ಪ್ರಕಾರ ನಾವು ಇವುಗಳನ್ನು ಇರಿಸಿಕೊಳ್ಳುತ್ತೇವೆ:';
 }

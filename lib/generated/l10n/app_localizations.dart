@@ -4339,6 +4339,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New code sent. Use the one in the latest message; earlier codes no longer work.'**
   String get otpNewCodeSent;
+
+  /// A line in the chat with the delivery partner when another partner takes over the order.
+  ///
+  /// In en, this message translates to:
+  /// **'Your delivery partner has changed.'**
+  String get chatSystemRiderChanged;
+
+  /// While asking the server whether the account can be deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your account…'**
+  String get deleteAccountChecking;
+
+  /// When something stops the account closing for now.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t delete your account yet'**
+  String get deleteAccountBlockedTitle;
+
+  /// Under the title, above the server's reasons.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort these out first, then try again. None of them is permanent.'**
+  String get deleteAccountBlockedBody;
+
+  /// What deleting the account does, on the screen that asks.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be undone. You\'ll be signed out on every phone, and your name, phone, email, addresses and preferences will be deleted.'**
+  String get deleteAccountPermanent;
+
+  /// Warning when the wallet still holds money.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} in your Nexmile wallet will be lost. Wallet money can\'t be paid out to a bank.'**
+  String deleteAccountForfeit(String amount);
+
+  /// Tick box the customer must check before deleting with money in the wallet.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand I\'ll lose {amount}'**
+  String deleteAccountForfeitConfirm(String amount);
+
+  /// Heading above the server's list of what is kept after deleting.
+  ///
+  /// In en, this message translates to:
+  /// **'We keep, as the law requires:'**
+  String get deleteAccountKept;
 }
 
 class _AppLocalizationsDelegate

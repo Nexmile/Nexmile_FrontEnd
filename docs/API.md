@@ -42,6 +42,19 @@ the account is created by the server on the first successful code verification.
 Codes are capped at 5 per hour per identifier, 60 seconds apart, and five wrong attempts burn a
 code. A `429` surfaces as "Too many attempts"; a `403` means the account is suspended.
 
+### Deleting the account (live, December 2026)
+[account_closure_sheet.dart](../lib/features/profile/account_closure_sheet.dart), opened from the
+profile. The rider app uses the same two calls. Google Play needs the deletion page
+`https://nexmile.in/delete-account` and the privacy policy `https://nexmile.in/privacy`.
+
+| Method | Path | Used for |
+|---|---|---|
+| `GET` | `/v1/profile/closure` | Asked before the button is offered. Returns `can_close`, `blockers` (each a `code` such as `ORDER_IN_HAND`, `PAYOUT_OWED` or `STOREFRONT_OPEN`, and a `message`), `forfeited_wallet_balance`, and `retained` (sentences). Blocker messages are shown exactly as sent, because they carry amounts only the server knows. |
+| `DELETE` | `/v1/profile` | Only after the customer confirms. A forfeited wallet balance must be ticked as accepted first, on the screen that asks. A refusal (`409` for an order in hand or money owed, `422` for a merchant whose shop is open) is shown in the server's words, and the account and its push registration stay as they were. Success revokes every session and answers `{"message", "forfeited_wallet_balance"}`. |
+
+The wallet balance never blocks closing: the wallet is closed-loop and can't be paid out. Every
+refusal is temporary.
+
 ### Sign-in by SMS (live on the server, December 2026)
 The sign-in field asks for a mobile number first; "Use email instead" switches it. The code goes
 by SMS through MSG91 on the server. The MSG91 key is a server credential and never belongs in the
@@ -328,7 +341,14 @@ only when the server sends `tip`, so tipping goes live from the server without a
 When the wallet is short, the app first adds the difference (at least ₹10) through the usual
 `/v1/wallet/topups` flow, then calls `/tip`. There is no separate Razorpay order for a tip.
 
-## Chat with the delivery partner (app ready, waiting on the server)
+**Backend review (2026-12-09), not yet built server-side:**
+- **Accepted as written,** with two changes:
+  - the duplicate-payment key is `(order_id, client_id)`, which needs no app change;
+  - `can_tip` is about eligibility only and stays true with an empty wallet, which the app handles by topping up first.
+- **Open legal question:** the wallet is a closed-loop prepaid balance. A tip paid out to the rider's bank turns wallet money into cash, so an accountant has to approve it, along with GST and TDS.
+- **Fallback:** if the accountant says no, `/tip` may instead return a Razorpay payment step. The app therefore never assumes a tip is paid in one call: it thanks the customer only when the answer's `tip.status` is `paid`. Otherwise it re-reads tracking and shows whatever the server says.
+
+## Chat with the delivery partner (live on production since 2026-12-08)
 
 Screen: [rider_chat_screen.dart](../lib/features/rider_chat/presentation/rider_chat_screen.dart);
 state: [rider_chat_controller.dart](../lib/features/rider_chat/state/rider_chat_controller.dart).
@@ -348,7 +368,25 @@ shows a code it knows in its own language. Customer codes: `leave_at_door`, `cal
 `coming_down`, `wait_few_minutes`. Rider codes: `on_my_way`, `at_restaurant`, `arrived`, `traffic`,
 `cant_find`, `come_to_gate`.
 
-Push: `{"type": "order.chat", "order_id": "…"}` with a visible notification; a tap opens the chat.
+Push: `{"type": "order.chat", "order_id": "…"}` with a visible notification, worded by the server
+in the reader's language for a quick reply; a tap opens the chat.
+
+Details as deployed (the backend's full contract is `docs/ORDER_CHAT.md` in the backend repo):
+- `chat` is on the tracking response and on the rider's orders, and reports `enabled: false`
+  until a rider is assigned.
+- **Contact name:** the rider endpoint names the person receiving the order as `meta.contact`
+  (`name`, `phone`), the same person as the delivery card's contact, who isn't always the account
+  holder. The rider app also accepts the older `meta.customer`.
+- **System lines:** these carry `system_code` (`rider_changed` so far). The apps word known codes
+  in the reader's language, and `body` is the English fallback.
+- **Quick replies:** when `quick_reply` is set, the app shows the code's own wording and ignores
+  `body`. An unknown code is refused by the server with a 422, and each side has its own set.
+- **Timestamps:** `created_at` carries microseconds (`2026-12-08T13:39:00.000000Z`).
+- **"Seen":** `read_up_to_id` is null until the other side has read something. The app then shows
+  "Sent", never "unseen".
+- **Notifications:** the server always pushes. The app leaves out the notification for the chat
+  that is on screen and reads the thread at once instead (`core/push/open_chat.dart`; Android only,
+  since iOS presents foreground banners itself).
 
 ## 7. Support chat (live)
 

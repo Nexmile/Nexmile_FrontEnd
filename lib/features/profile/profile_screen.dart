@@ -14,6 +14,7 @@ import '../account/presentation/account_sheets.dart';
 import '../account/presentation/profile_widgets.dart';
 import '../account/state/account_controller.dart';
 import '../address/state/address_controller.dart';
+import '../auth/data/account_closure.dart';
 import '../auth/data/auth_failure.dart';
 import '../auth/data/auth_user.dart';
 import '../auth/state/auth_controller.dart';
@@ -22,6 +23,7 @@ import '../wallet/state/wallet_controller.dart';
 import 'edit_profile_sheet.dart';
 import '../support/state/support_controller.dart';
 import 'user_photo.dart';
+import 'account_closure_sheet.dart';
 
 /// The customer's profile: who they are, their money and coupons, their
 /// preferences, and everything else an account needs, in grouped cards.
@@ -314,35 +316,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final NavigatorState navigator = Navigator.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
 
-    final bool confirmed = await showDialog<bool>(
-          context: context,
-          builder: (BuildContext dialogContext) => AlertDialog(
-            title: Text(l10n.deleteAccountTitle),
-            content: Text(l10n.deleteAccountMessage),
-            actions: <Widget>[
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: Text(l10n.cancelLabel),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                style: FilledButton.styleFrom(
-                  backgroundColor: Theme.of(dialogContext).colorScheme.error,
-                ),
-                child: Text(l10n.deleteAccount),
-              ),
-            ],
-          ),
-        ) ??
-        false;
+    // The server is asked first whether the account may close, and what it
+    // costs; the sheet only returns true once the customer has confirmed.
+    final bool confirmed = await confirmAccountClosure(context);
     if (!confirmed || !mounted) return;
 
-    final AuthFailure? failure = await auth.deleteAccount();
+    final ClosureOutcome outcome = await auth.deleteAccount();
     if (!mounted) return;
-    if (failure != null) {
+    if (!outcome.isClosed) {
+      // A refusal is shown in the server's words: it can carry an amount or
+      // an order only the server knows about.
+      final String text = outcome.refusal ??
+          (outcome.failure ?? AuthFailure.unknown).message(l10n);
       messenger
         ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text(failure.message(l10n))));
+        ..showSnackBar(SnackBar(content: Text(text)));
       return;
     }
     wallet.clear();

@@ -2439,4 +2439,35 @@ class AppLocalizationsMni extends AppLocalizations {
   @override
   String get otpNewCodeSent =>
       'অনৌবা কোদ থারে। খ্বাইদগী অনৌবা মেসেজগী কোদ শিজিন্নৌ; মমাংগী কোদশিং হৌজিক থবক তৌরোই।';
+
+  @override
+  String get chatSystemRiderChanged => 'নহাক্কী দেলিভরি পার্তনর হোংদোক্লে।';
+
+  @override
+  String get deleteAccountChecking => 'নহাক্কী একাউন্ট চেক তৌরি…';
+
+  @override
+  String get deleteAccountBlockedTitle =>
+      'নহাক্কী একাউন্ট হৌজিক মুত্থৎপা ঙম্দ্রি';
+
+  @override
+  String get deleteAccountBlockedBody =>
+      'অহানবদা মসিশিং সেম্দোকউ, মতুংদা অমুক হন্না হোৎনবিয়ু। মসিশিং অমত্তা মতম পুম্বগীদমক নত্তে।';
+
+  @override
+  String get deleteAccountPermanent =>
+      'মসি অমুক হন্না হল্লকপা ঙম্লোই। ফোন খুদিংমক্তগী সাইন আউট ওইগনি। নহাক্কী মিং, মোবাইল নম্বর, ইমেল, এদ্রেসশিং অমসুং অপাম্বশিং মুত্থৎকনি।';
+
+  @override
+  String deleteAccountForfeit(String amount) {
+    return 'নহাক্কী Nexmile ৱালেৎতা লৈরিবা $amount মাংগনি। ৱালেৎকী সেন্ফম বেঙ্কতা থাবা ঙম্দে।';
+  }
+
+  @override
+  String deleteAccountForfeitConfirm(String amount) {
+    return '$amount মাংগনি হায়বা ঐনা খঙই';
+  }
+
+  @override
+  String get deleteAccountKept => 'আইনগী মতুং ইন্না ঐখোয়না মসিশিং থম্মি:';
 }

@@ -2457,4 +2457,34 @@ class AppLocalizationsSat extends AppLocalizations {
   @override
   String get otpNewCodeSent =>
       'ᱱᱟᱶᱟ ᱠᱳᱰ ᱠᱩᱞ ᱮᱱᱟ᱾ ᱢᱩᱪᱟᱹᱫ ᱢᱮᱥᱮᱡ ᱨᱮᱭᱟᱜ ᱠᱳᱰ ᱵᱮᱵᱷᱟᱨ ᱢᱮ᱾ ᱢᱟᱲᱟᱝ ᱠᱳᱰ ᱫᱚ ᱱᱤᱛᱚᱜ ᱵᱟᱝ ᱠᱟᱹᱢᱤᱭᱟ᱾';
+
+  @override
+  String get chatSystemRiderChanged => 'ᱟᱢᱟᱜ ᱰᱮᱞᱤᱵᱷᱟᱨᱤ ᱥᱟᱣᱛᱟ ᱵᱚᱫᱚᱞ ᱮᱱᱟ᱾';
+
+  @override
+  String get deleteAccountChecking => 'ᱟᱢᱟᱜ ᱠᱷᱟᱛᱟ ᱧᱮᱞ ᱚᱜ ᱠᱟᱱᱟ…';
+
+  @override
+  String get deleteAccountBlockedTitle => 'ᱟᱢᱟᱜ ᱠᱷᱟᱛᱟ ᱦᱟᱲᱮ ᱵᱟᱝ ᱢᱮᱴᱟᱣ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ';
+
+  @override
+  String get deleteAccountBlockedBody =>
+      'ᱯᱩᱭᱞᱩ ᱱᱚᱶᱟ ᱠᱚ ᱴᱷᱤᱠ ᱢᱮ, ᱛᱟᱭᱚᱢ ᱛᱮ ᱫᱩᱦᱲᱟᱹ ᱠᱩᱨᱩᱢᱩᱴᱩ ᱢᱮ᱾ ᱱᱚᱶᱟ ᱠᱚ ᱫᱚ ᱡᱚᱛᱚ ᱚᱠᱛᱚ ᱞᱟᱹᱜᱤᱫ ᱵᱟᱝ ᱠᱟᱱᱟ᱾';
+
+  @override
+  String get deleteAccountPermanent =>
+      'ᱱᱚᱶᱟ ᱫᱚ ᱫᱩᱦᱲᱟᱹ ᱨᱩᱣᱟᱲ ᱵᱟᱝ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ᱾ ᱡᱚᱛᱚ ᱯᱷᱳᱱ ᱠᱷᱚᱱ ᱥᱟᱭᱤᱱ ᱟᱩᱴ ᱦᱩᱭᱩᱜᱼᱟᱢ, ᱟᱨ ᱟᱢᱟᱜ ᱧᱩᱛᱩᱢ, ᱢᱚᱵᱟᱭᱤᱞ ᱱᱟᱢᱵᱟᱨ, ᱤᱢᱮᱞ, ᱴᱷᱤᱠᱱᱟ ᱟᱨ ᱵᱟᱪᱷᱟᱣ ᱠᱚ ᱢᱮᱴᱟᱣᱚᱜᱼᱟ᱾';
+
+  @override
+  String deleteAccountForfeit(String amount) {
+    return 'ᱟᱢᱟᱜ Nexmile ᱣᱟᱞᱮᱴ ᱨᱮ ᱢᱮᱱᱟᱜ $amount ᱟᱫᱚᱜᱼᱟ᱾ ᱣᱟᱞᱮᱴ ᱨᱮᱭᱟᱜ ᱴᱟᱠᱟ ᱵᱮᱝᱠ ᱛᱮ ᱵᱟᱝ ᱠᱩᱞ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ᱾';
+  }
+
+  @override
+  String deleteAccountForfeitConfirm(String amount) {
+    return 'ᱤᱧ ᱵᱩᱡᱷᱟᱹᱣ ᱮᱫᱟᱹᱧ ᱡᱮ $amount ᱤᱧᱟᱜ ᱟᱫᱚᱜᱼᱟ';
+  }
+
+  @override
+  String get deleteAccountKept => 'ᱟᱹᱭᱤᱱ ᱞᱮᱠᱟᱛᱮ ᱟᱞᱮ ᱱᱚᱶᱟ ᱠᱚ ᱫᱚᱦᱚ ᱟᱞᱮᱭᱟ:';
 }

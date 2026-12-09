@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
+import '../data/account_closure.dart';
 import '../data/auth_failure.dart';
 import '../data/auth_repository.dart';
 import '../../../core/push/device_registrar.dart';
@@ -275,23 +278,47 @@ class AuthController extends ChangeNotifier implements TokenProvider {
     notifyListeners();
   }
 
-  /// `DELETE /v1/profile`. A soft delete server-side — past orders and
-  /// invoices survive for tax purposes — but every session is revoked, so the
-  /// local one is cleared whether or not the call succeeded.
-  Future<AuthFailure?> deleteAccount() async {
+  /// `GET /v1/profile/closure`, asked before the delete button is offered, so
+  /// a reason it cannot close yet is shown before anyone has steeled
+  /// themselves to tap it.
+  Future<ClosureCheck> checkClosure() async {
+    try {
+      return ClosureCheck.answered(await _repository.accountClosure());
+    } on ApiException catch (error) {
+      return ClosureCheck.failed(
+        authFailureFrom(error, validationFailure: AuthFailure.unknown),
+      );
+    } catch (_) {
+      return const ClosureCheck.failed(AuthFailure.unknown);
+    }
+  }
+
+  /// `DELETE /v1/profile`. A soft delete server-side (past orders, invoices
+  /// and, for riders, verified documents are kept for the law), but every
+  /// session is revoked, so the local one is cleared once it succeeds. A
+  /// refusal (an order in hand, money still owed) leaves the account and
+  /// its push registration as they were, and carries the server's reason.
+  Future<ClosureOutcome> deleteAccount() async {
     await _devices?.unregister();
     try {
       await _repository.deleteAccount();
     } on ApiException catch (error) {
-      return authFailureFrom(error, validationFailure: AuthFailure.unknown);
+      // Still signed in: notifications must keep arriving.
+      unawaited(_devices?.register());
+      final bool refused = error.statusCode == 409 || error.isValidation;
+      return ClosureOutcome.failed(
+        authFailureFrom(error, validationFailure: AuthFailure.unknown),
+        refused ? error.message : null,
+      );
     } catch (_) {
-      return AuthFailure.unknown;
+      unawaited(_devices?.register());
+      return const ClosureOutcome.failed(AuthFailure.unknown);
     }
     _challenge = null;
     _session = null;
     await _tokenStore.clear();
     notifyListeners();
-    return null;
+    return const ClosureOutcome.closed();
   }
 
   Future<void> signOut() async {

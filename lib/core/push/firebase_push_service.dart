@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import 'open_chat.dart';
 import 'push_service.dart';
 
 /// Shown in the system settings under the channel name. The id is what the
@@ -147,6 +148,8 @@ class FirebasePushService implements PushService {
   }
 
   Future<void> _showForeground(RemoteMessage message) async {
+    // A message for the chat on screen is already in front of the customer.
+    if (OpenChat.absorbs(message.data)) return;
     // iOS is told below to present banners itself, so drawing a second one
     // here would double every foreground notification on that platform.
     if (defaultTargetPlatform == TargetPlatform.iOS &&

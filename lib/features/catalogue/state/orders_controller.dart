@@ -161,8 +161,19 @@ class OrdersController extends ChangeNotifier {
         rupees: rupees,
         clientId: clientId,
       );
-      _paidTip = receipt.tip;
-      return TipAttempt.paid(receipt);
+      if (receipt.isPaid) {
+        _paidTip = receipt.tip;
+        return TipAttempt.paid(receipt);
+      }
+      // Not a settled tip: a server that wants a payment step first, or an
+      // answer this build cannot read. The tracker says what actually
+      // happened, so the card shows that rather than a guess.
+      await _refreshTracking(order.id);
+      final OrderTip? now = _tracking?.tip;
+      if (now != null && now.isPaid) {
+        return TipAttempt.paid(TipReceipt(tip: now));
+      }
+      return const TipAttempt.failed(AuthFailure.unknown);
     } on ApiException catch (error) {
       // A refusal (already tipped, too late, not enough in the wallet) is
       // shown in the server's own words.

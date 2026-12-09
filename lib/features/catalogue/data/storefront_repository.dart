@@ -546,9 +546,7 @@ class ApiStorefrontRepository implements StorefrontRepository {
     final Map<String, dynamic> data = _data(response);
     final Object? wallet = data['wallet'];
     return TipReceipt(
-      // A server that answers without the tip still took it.
-      tip: OrderTip.fromJson(data['tip']) ??
-          OrderTip(amount: rupees.toDouble(), status: TipStatus.paid),
+      tip: OrderTip.fromJson(data['tip']),
       walletBalance: wallet is Map<String, dynamic> && wallet['balance'] != null
           ? asDouble(wallet['balance'])
           : null,

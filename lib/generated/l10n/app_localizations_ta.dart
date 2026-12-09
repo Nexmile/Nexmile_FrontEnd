@@ -2469,4 +2469,36 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get otpNewCodeSent =>
       'புதிய குறியீடு அனுப்பப்பட்டது. சமீபத்திய மெசேஜில் உள்ள குறியீட்டைப் பயன்படுத்தவும்; முந்தைய குறியீடுகள் இனி வேலை செய்யாது.';
+
+  @override
+  String get chatSystemRiderChanged =>
+      'உங்கள் டெலிவரி பார்ட்னர் மாற்றப்பட்டுள்ளார்.';
+
+  @override
+  String get deleteAccountChecking => 'உங்கள் கணக்கைச் சரிபார்க்கிறோம்…';
+
+  @override
+  String get deleteAccountBlockedTitle =>
+      'உங்கள் கணக்கை இப்போது நீக்க முடியாது';
+
+  @override
+  String get deleteAccountBlockedBody =>
+      'முதலில் இவற்றைச் சரிசெய்யுங்கள், பிறகு மீண்டும் முயற்சிக்கவும். இவற்றில் எதுவும் நிரந்தரமானது அல்ல.';
+
+  @override
+  String get deleteAccountPermanent =>
+      'இதைச் செயல்தவிர்க்க முடியாது. எல்லா ஃபோன்களிலிருந்தும் நீங்கள் வெளியேற்றப்படுவீர்கள், உங்கள் பெயர், கைபேசி எண், மின்னஞ்சல், முகவரிகள், விருப்பங்கள் ஆகியவை நீக்கப்படும்.';
+
+  @override
+  String deleteAccountForfeit(String amount) {
+    return 'உங்கள் Nexmile வாலட்டில் உள்ள $amount இனி திரும்பக் கிடைக்காது. வாலட் பணத்தை வங்கிக்கு மாற்ற முடியாது.';
+  }
+
+  @override
+  String deleteAccountForfeitConfirm(String amount) {
+    return '$amount எனக்குத் திரும்பக் கிடைக்காது என்பதைப் புரிந்துகொண்டேன்';
+  }
+
+  @override
+  String get deleteAccountKept => 'சட்டப்படி நாங்கள் வைத்திருப்பவை:';
 }

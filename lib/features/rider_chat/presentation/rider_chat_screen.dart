@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/motion/haptics.dart';
 import '../../../core/motion/nexmile_loader.dart';
+import '../../../core/push/open_chat.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../generated/l10n/app_localizations.dart';
@@ -35,16 +38,23 @@ class _RiderChatScreenState extends State<RiderChatScreen> {
     orderId: widget.args.orderId,
   );
   final TextEditingController _field = TextEditingController();
+  StreamSubscription<void>? _nudges;
 
   @override
   void initState() {
     super.initState();
     _chat.open();
     _field.addListener(() => setState(() {}));
+    // A push for this thread reads it at once, and is not also shown as a
+    // notification over it.
+    OpenChat.opened('${widget.args.orderId}');
+    _nudges = OpenChat.nudges.listen((_) => _chat.refreshNow());
   }
 
   @override
   void dispose() {
+    _nudges?.cancel();
+    OpenChat.closed('${widget.args.orderId}');
     _chat.dispose();
     _field.dispose();
     super.dispose();
@@ -328,8 +338,10 @@ class _Bubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String text =
-        quickReplyText(l10n, message.quickReply) ?? message.body;
+    // A code wins over the sender's words: the reader's language, not theirs.
+    final String text = message.sender == ChatSender.system
+        ? systemLineText(l10n, message.systemCode) ?? message.body
+        : quickReplyText(l10n, message.quickReply) ?? message.body;
 
     if (message.sender == ChatSender.system) {
       return Padding(

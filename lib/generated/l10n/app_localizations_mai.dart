@@ -2434,4 +2434,35 @@ class AppLocalizationsMai extends AppLocalizations {
   @override
   String get otpNewCodeSent =>
       'नव कोड पठाओल गेल अछि। नवीनतम मैसेजक कोड प्रयोग करू; पुरान कोड आब काज नहि करत।';
+
+  @override
+  String get chatSystemRiderChanged => 'अहाँक डिलीवरी पार्टनर बदलि गेल छथि।';
+
+  @override
+  String get deleteAccountChecking => 'अहाँक खाता जाँचल जा रहल अछि…';
+
+  @override
+  String get deleteAccountBlockedTitle =>
+      'अहाँक खाता अखन नहि मेटाओल जा सकैत अछि';
+
+  @override
+  String get deleteAccountBlockedBody =>
+      'पहिने ई सब सुलझाउ, फेर कोशिश करू। एहि मे सँ कोनो स्थायी नहि अछि।';
+
+  @override
+  String get deleteAccountPermanent =>
+      'ई वापस नहि भऽ सकैत अछि। अहाँ सब फोन सँ साइन आउट भऽ जाएब, आ अहाँक नाम, मोबाइल नंबर, ईमेल, पता आ पसंद मेटा देल जाएत।';
+
+  @override
+  String deleteAccountForfeit(String amount) {
+    return 'अहाँक Nexmile वॉलेट मे बचल $amount वापस नहि भेटत। वॉलेटक पाइ बैंक मे नहि पठाओल जा सकैत अछि।';
+  }
+
+  @override
+  String deleteAccountForfeitConfirm(String amount) {
+    return 'हम बुझैत छी जे $amount हमरा वापस नहि भेटत';
+  }
+
+  @override
+  String get deleteAccountKept => 'कानूनक अनुसार हम सब ई राखैत छी:';
 }

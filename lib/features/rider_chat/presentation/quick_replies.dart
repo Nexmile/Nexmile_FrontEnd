@@ -26,3 +26,10 @@ String? quickReplyText(AppLocalizations l10n, String? code) => switch (code) {
   'come_to_gate' => l10n.chatQrComeToGate,
   _ => null,
 };
+
+/// A system line's words in this customer's language. Null for a code this
+/// build does not know, which is then shown in the server's English.
+String? systemLineText(AppLocalizations l10n, String? code) => switch (code) {
+  'rider_changed' => l10n.chatSystemRiderChanged,
+  _ => null,
+};

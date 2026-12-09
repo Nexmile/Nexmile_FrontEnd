@@ -2444,4 +2444,35 @@ class AppLocalizationsBrx extends AppLocalizations {
   @override
   String get otpNewCodeSent =>
       'गोदान कड दैथाय होबाय। गोदान मेसेजनि कडखौ बाहाय; सिगांनि कडफोरा दानो खामानि मावा।';
+
+  @override
+  String get chatSystemRiderChanged => 'नोंथांनि डेलिभारि पार्टनार सोलायबाय।';
+
+  @override
+  String get deleteAccountChecking => 'नोंथांनि एकाउन्टखौ नायगासिनो दङ…';
+
+  @override
+  String get deleteAccountBlockedTitle =>
+      'नोंथांनि एकाउन्टखौ दानो खोमोरनो हाया';
+
+  @override
+  String get deleteAccountBlockedBody =>
+      'गिबियावनो बेफोरखौ थिक खालाम, उनाव फिन नाजा। बेफोरा गासैबो मोनसे सम उनाव जोबगोन।';
+
+  @override
+  String get deleteAccountPermanent =>
+      'बेखौ फिन सिगांनि बादि खालामनो हाया। गासै फननिफ्राय साइन आउट जागोन, आरो नोंथांनि मुं, मबाइल नामबार, इमेइल, थंफोर आरो सायखनायफोरखौ खोमोरगोन।';
+
+  @override
+  String deleteAccountForfeit(String amount) {
+    return 'नोंथांनि Nexmile वालेटआव दंनाय $amount गोमागोन। वालेटनि रांखौ बेंकआव दैथायनो हाया।';
+  }
+
+  @override
+  String deleteAccountForfeitConfirm(String amount) {
+    return 'आं मिथियो, $amount गोमागोन';
+  }
+
+  @override
+  String get deleteAccountKept => 'आइन बादि जों बेफोरखौ दोनो:';
 }
