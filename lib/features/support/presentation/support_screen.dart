@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -638,13 +640,30 @@ class _Theirs extends StatelessWidget {
                       card: card,
                     ),
                   ],
-                  if (actions.isNotEmpty) ...<Widget>[
+                  // "Which order?" with the order's facts: a card each, the
+                  // whole width, above any other chips.
+                  for (final SupportAction action in actions)
+                    if (action.isOrderCard) ...<Widget>[
+                      const SizedBox(height: 8),
+                      _OrderChoice(
+                        key: ValueKey<String>(
+                          'support-action-select_order-${action.orderId}',
+                        ),
+                        action: action,
+                        colour: green,
+                        selected: chosen == chipId(action),
+                        enabled: chosen == null,
+                        onPressed: () => onAction(action),
+                      ),
+                    ],
+                  if (actions.any((SupportAction a) => !a.isOrderCard)) ...<Widget>[
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: <Widget>[
                         for (final SupportAction action in actions)
+                          if (!action.isOrderCard)
                           _Chip(
                             key: ValueKey<String>(
                               action.code == 'select_order'
@@ -807,17 +826,104 @@ class _Chip extends StatelessWidget {
   }
 }
 
-/// The order a reply is about, under the reply: a heading, then a labelled
-/// row for each thing the server knows. A row with nothing to say is not
-/// drawn, so an order still in the kitchen shows its status and nothing
-/// pretending to be an arrival time.
-class _OrderCard extends StatelessWidget {
-  const _OrderCard({super.key, required this.card});
+/// A "Which order?" choice drawn as a card: the restaurant and the amount,
+/// then the server's own line under it (state, time and order number,
+/// already in the customer's language, shown whole and never split). The
+/// icon comes from the raw status; the words never do. Chosen, it fills and
+/// ticks like a chip; once another is chosen, it fades.
+class _OrderChoice extends StatelessWidget {
+  const _OrderChoice({
+    super.key,
+    required this.action,
+    required this.colour,
+    required this.selected,
+    required this.enabled,
+    required this.onPressed,
+  });
 
-  final SupportOrderCard card;
+  final SupportAction action;
+  final Color colour;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onPressed;
 
-  /// Picked from the raw status, never from the translated words.
-  IconData get _statusIcon => switch (card.status) {
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final Color muted = theme.colorScheme.onSurfaceVariant;
+    final String? line = action.detail ?? action.statusLabel;
+    final TextStyle? strong = theme.textTheme.titleSmall
+        ?.copyWith(fontWeight: FontWeight.w700, height: 1.3);
+
+    return Opacity(
+      opacity: enabled || selected ? 1 : 0.5,
+      child: Material(
+        color: selected
+            ? colour.withValues(alpha: 0.10)
+            : theme.colorScheme.surfaceContainerLowest,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: selected || enabled
+                ? colour.withValues(alpha: selected ? 1 : 0.55)
+                : theme.colorScheme.outlineVariant,
+            width: selected ? 1.6 : 1,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: enabled ? onPressed : null,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Icon(
+                  selected
+                      ? Icons.check_circle_rounded
+                      : supportStatusIcon(action.status),
+                  size: 20,
+                  color: colour,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Expanded(child: Text(action.title!, style: strong)),
+                          if (action.amount case final String amount) ...<Widget>[
+                            const SizedBox(width: 8),
+                            Text(amount, style: strong),
+                          ],
+                        ],
+                      ),
+                      if (line != null) ...<Widget>[
+                        const SizedBox(height: 2),
+                        Text(
+                          line,
+                          style: theme.textTheme.bodySmall
+                              ?.copyWith(color: muted, height: 1.35),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// An order's state as an icon, picked from the raw status, never from the
+/// translated words. A status this build has never heard of gets the plain
+/// receipt.
+IconData supportStatusIcon(String? status) => switch (status) {
         'delivered' => Icons.check_circle_rounded,
         'cancelled' || 'rejected' => Icons.cancel_rounded,
         'picked_up' ||
@@ -833,6 +939,17 @@ class _OrderCard extends StatelessWidget {
           Icons.soup_kitchen_rounded,
         _ => Icons.receipt_long_rounded,
       };
+
+/// The order a reply is about, under the reply: a heading, then a labelled
+/// row for each thing the server knows. A row with nothing to say is not
+/// drawn, so an order still in the kitchen shows its status and nothing
+/// pretending to be an arrival time.
+class _OrderCard extends StatelessWidget {
+  const _OrderCard({super.key, required this.card});
+
+  final SupportOrderCard card;
+
+  IconData get _statusIcon => supportStatusIcon(card.status);
 
   @override
   Widget build(BuildContext context) {
@@ -993,8 +1110,36 @@ class _Thumb extends StatelessWidget {
 
 /// The assistant at work: named, so the wait is attributed to it and not to
 /// a person.
-class _TypingRow extends StatelessWidget {
+///
+/// Replies are not streamed: one lands whole, a few seconds to half a minute
+/// after sending. Past [slow] the words change, because the same dots for
+/// that long read as a broken app.
+class _TypingRow extends StatefulWidget {
   const _TypingRow();
+
+  static const Duration slow = Duration(seconds: 10);
+
+  @override
+  State<_TypingRow> createState() => _TypingRowState();
+}
+
+class _TypingRowState extends State<_TypingRow> {
+  Timer? _timer;
+  bool _slow = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(_TypingRow.slow, () {
+      if (mounted) setState(() => _slow = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1025,7 +1170,8 @@ class _TypingRow extends StatelessWidget {
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              l10n.supportTyping,
+              _slow ? l10n.supportTypingSlow : l10n.supportTyping,
+              key: ValueKey<String>(_slow ? 'support-typing-slow' : 'support-typing-text'),
               style: theme.textTheme.labelSmall
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),

@@ -33,7 +33,7 @@ the account is created by the server on the first successful code verification.
 | `POST` | `/v1/auth/otp/verify` | [otp_verification_screen.dart](../lib/features/auth/presentation/otp_verification_screen.dart) | Same identifier plus `code` and `device_name`. Returns the token pair and the user. |
 | `POST` | `/v1/auth/refresh` | [api_client.dart](../lib/core/network/api_client.dart) | Fired automatically on a 401. Concurrent 401s share one refresh, and one failure drops the session rather than looping. |
 | `POST` | `/v1/auth/logout` | [profile_screen.dart](../lib/features/profile/profile_screen.dart) | The local session is cleared whether or not this succeeds — a signed-out customer must not stay signed in because the network was down. |
-| `GET` | `/v1/profile` | [profile_screen.dart](../lib/features/profile/profile_screen.dart) | Cached copy renders first, then this refreshes it. |
+| `GET` | `/v1/profile` | [home_tab.dart](../lib/features/catalogue/presentation/home_tab.dart), [profile_screen.dart](../lib/features/profile/profile_screen.dart) | Once when the storefront first loads, and each time the profile opens. The saved copy renders first, without a photo: `avatar_url` is never stored with the session, so the photo always comes from the latest answer. Does not re-register the device. |
 | `GET` | `/v1/auth/me` | — | **Built but not called by any screen.** `/v1/profile` returns the same customer with more fields, so the profile screen uses that instead. Kept because the refresh path may want a cheap identity check. |
 | `POST` | `/v1/devices` | [device_registrar.dart](../lib/core/push/device_registrar.dart) | Push registration: after sign-in, on every token rotation, and once at launch on a restored session. Idempotent. The payload shape is assumed, not confirmed — see [PUSH-SETUP.md](PUSH-SETUP.md). |
 | `DELETE` | `/v1/devices` | [device_registrar.dart](../lib/core/push/device_registrar.dart) | Runs on sign-out **before** the session is cleared; afterwards it can only 401. Failures are swallowed — an orphaned device row is the server's to reap, and the customer is signed out either way. |
@@ -213,6 +213,11 @@ Every photo link here is signed for a day. The app caches the picture, keyed on 
 signature ([image_disk_cache.dart](../lib/core/network/image_disk_cache.dart)), never the link; a
 stale link answers `403` and the card shows its fallback until the list is fetched again.
 
+The backend is moving customer-facing photos to a public bucket behind CloudFront (told 15 December
+2026; it will name the day): short, stable links with no signature, in the same `image_url` fields.
+Nothing in the app changes, as the cache key is then simply the link. Image links are opaque: they
+are requested exactly as sent, never rebuilt, and never stored on the phone to reuse later.
+
 ### Ratings (live, November 2026)
 
 The rating screen ([rate_order_screen.dart](../lib/features/catalogue/presentation/rate_order_screen.dart))
@@ -298,7 +303,7 @@ Screen: [wallet_screen.dart](../lib/features/wallet/presentation/wallet_screen.d
 | Method | Path | Used for |
 |---|---|---|
 | `GET` | `/v1/wallet` | `balance` and the latest 50 `transactions`, newest first: `id`, `type` (`topup`, `order_payment`, `refund`), `amount`, `direction`, `description`, `order_number`, `created_at`. Read on open and on pull. |
-| `POST` | `/v1/wallet/topups` | `{"amount": 500}` (₹10 to ₹10,000; a 422 outside that, or past the ₹10,000 balance ceiling, is shown in the server's words). Answers with the Razorpay `razorpay_order_id`, the public `razorpay_key_id`, `amount_paise`, `currency`. The secret never reaches the app. |
+| `POST` | `/v1/wallet/topups` | `{"amount": 500}` (₹10 to ₹10,000; a 422 outside that, or past the ₹10,000 balance ceiling, is shown in the server's words). Answers with the Razorpay `razorpay_order_id`, the public `razorpay_key_id`, `amount_paise`, `currency`, and `customer_id` when the server sends one (passed to the sheet with `save: 1`, so saved cards show and a new one can be saved there). The secret never reaches the app. |
 | `POST` | `/v1/wallet/topups/{id}/verify` | The three `razorpay_*` fields from checkout. The server checks the signature and credits the wallet once, however often it is called; the app moves the balance only on this answer. If it never arrives (a dropped connection after paying), the Razorpay webhook credits it and the app re-reads the wallet and says the payment is being confirmed. |
 
 The app also reads, when sent, on each transaction: `status` (`success` / `pending` / `failed`;
@@ -312,6 +317,27 @@ Filters (all / money added / money spent), search and the date range run on the 
 50 entries. Not yet possible without the server: older history (needs a paged
 `GET /v1/wallet/transactions?page=`), and a downloadable PDF receipt (the app shares a text receipt
 built from the transaction instead).
+
+## Payment settings (December 2026)
+
+[payment_settings_screen.dart](../lib/features/wallet/presentation/payment_settings_screen.dart), from the
+profile; the calls are on `WalletRepository`. The backend's own document is `docs/PAYMENTS.md` in its
+repo.
+
+| Method | Path | Used for |
+|---|---|---|
+| `GET` | `/v1/payment-methods` | On every open of the screen, and once per run by the cart for the default. `saved_cards_available: false` is a cash-only deployment (every one until the Razorpay live keys are in): the saved-cards section is not drawn at all. `saved_cards_reachable: false` means Razorpay could not be asked, so the empty list is unknown, not empty: the screen offers a retry. Each card: `id` (`token_...`), `last4`, `network`, `issuer`, `type`, `expiry_month`, `expiry_year`. |
+| `PUT` | `/v1/payment-methods/default` | `{"default_payment_method": "cod"}`. Only `cod` and `wallet` are offered, because those are the only ways checkout pays an order; card, UPI and netbanking are top-up only. Shown at once and put back on a 422. The server also takes `null` to clear it, which the app does not use. |
+| `DELETE` | `/v1/payment-methods/{token_id}` | After a confirm. A `404` (nothing to remove) counts as done. |
+
+- **The default at checkout:** a default of `cod` starts the cart's wallet toggle off; anything else
+  leaves it on, as before. The customer's own pick in "Pay using" wins.
+- **No "add card":** by RBI rules only the issuer and network hold card data. A card is saved inside the
+  Razorpay sheet, with consent, while paying. No card number, expiry or CVV is ever sent to the API.
+- **Not built, on purpose:** saved rows for UPI apps, Amazon Pay, Mobikwik, LazyPay or netbanking
+  (the sheet offers those from the phone), and "pay on delivery if online payment fails".
+- **Not used yet:** `POST /v1/orders/{id}/payment` now carries `customer_id`, but the app does not
+  pay orders online; orders are cash on delivery or wallet.
 
 ## Tips for the delivery partner (app ready, waiting on the server)
 
@@ -388,6 +414,41 @@ Details as deployed (the backend's full contract is `docs/ORDER_CHAT.md` in the 
   that is on screen and reads the thread at once instead (`core/push/open_chat.dart`; Android only,
   since iOS presents foreground banners itself).
 
+## Promoted banners (live on the server, December 2026)
+
+[promotions_repository.dart](../lib/features/catalogue/data/promotions_repository.dart);
+the carousel is [home_sections.dart](../lib/features/catalogue/presentation/widgets/home_sections.dart).
+The backend's own document is `docs/PROMOTIONS.md` in its repo.
+
+- **Slots:**
+  - `home_top`: `GET /v1/home` sends it as a `banner_top` section, drawn above everything;
+  - `home_carousel`: the existing `banners` section;
+  - `search`: built, above the results;
+  - `category`: not yet built in the app.
+- **No extra call on home:** home uses no promotions request; its banners come with `/v1/home`.
+- **"Sponsored" label (required by law):** every banner carries `sponsored`. When it is true, the
+  carousel draws a "Sponsored" tag on the image. Undisclosed paid placement breaks Indian
+  advertising standards, so this tag is not optional.
+- **A tap opens only what resolves** (`BannerAction.resolve` in
+  [home_models.dart](../lib/features/catalogue/data/home_models.dart)): `restaurant` needs a numeric
+  id, and `cuisine` has to be a slug on the home cuisine rail. `collection` and `url` have no screen
+  yet. Anything else, an absent `action` included, draws the banner without a tap and counts no
+  click. Live banners have arrived with the word `"none"` as their value, typed into the admin form.
+  A cuisine banner adds that cuisine to the filters and never takes it off; in search it searches the
+  cuisine's name.
+- **`alt_text`:** live banners carry a bare `"-"`. Text with no letter or digit is not read out; the
+  screen reader hears "Offers for you" instead, plus "Sponsored" on a paid one.
+- **Count:** `/v1/home` caps the carousel section at 4 banners (December 2026).
+
+| Method | Path | Used for |
+|---|---|---|
+| `GET` | `/v1/promotions?placement=search` (or `category&cuisine=biryani`) | Once per screen open. Same item shape as home banners: `id`, `image_url`, `alt_text`, `placement`, `sponsored`, `action`. Cached by the server for 60 s. |
+| `POST` | `/v1/promotions/impressions` | `{"banner_ids": [12, 15]}`: the banners a screen actually drew, sent once per screen (10 s after the first appeared, or when the screen closes), at most 20 ids. |
+| `POST` | `/v1/promotions/{banner}/click` | Fired as the destination opens, never instead of opening it. |
+
+Both counts always answer 202. The app sends them without waiting, never retries and never shows
+an error; an undercount is the intended failure. They are not billing.
+
 ## 7. Support chat (live)
 
 The backend's contract is "Nexmile Support Bubble — Flutter Work Item" (and `docs/SUPPORT.md` in the
@@ -415,9 +476,14 @@ banner saying the answers are samples; `NEXMILE_SUPPORT=off` hides the chat.
   "AI assistant" label; a person shows a first name, an initial and a bordered bubble, never the AI's
   style. `system` is centred text, not a bubble.
 - Action codes `track_order`, `view_order`, `call_rider`, `reorder`, `leave_review`, `talk_to_person`,
-  `close_thread`, and `select_order` (one button per live order when there are several). The button
-  shows the translated `label` alone; it already names the restaurant, and `title` (the bare name) is
-  not drawn. A finished order gets `view_order` (order details) rather than `track_order`. Unknown
+  `close_thread`, and `select_order` (one button per live order when there are several). Since
+  December 2026 a `select_order` also carries `title` (restaurant), `detail` ("Delivered · 28 Nov,
+  7:12 pm · NX261128V1C6", already in the thread's language), `status`, `status_label`,
+  `order_number`, `amount` ("₹429") and `placed_at` (ISO, already IST), every one optional and
+  `status` null when unknown. With `detail` or `status_label` the button is a card: `title` and
+  `amount` on top, `detail` whole underneath (never split, never re-formatted), and an icon picked
+  from `status` (never its words). Without them, as on offers saved before the fields existed, it is
+  a chip showing the translated `label` alone. `placed_at` is not used. A finished order gets `view_order` (order details) rather than `track_order`. Unknown
   codes are skipped silently. Order destinations fetch fresh data on arrival
   (the rider's number comes from `/track`), so nothing shown is read out of the AI's words.
 - The thread and the draft live on the phone (shared preferences) so the chat opens before the network
@@ -453,6 +519,12 @@ banner saying the answers are samples; `NEXMILE_SUPPORT=off` hides the chat.
   aloud on the phone (flutter_tts, falling back to en-IN where the language has no voice). Every
   reply has a read-aloud / stop button. Nothing heard offers typing instead, with the cursor in the
   box. No audio leaves the phone and the API is unchanged.
+  `support.speech_enabled` in `/v1/app/config` (missing means false) will switch the chat to the
+  server's `POST /v1/speech/transcribe` and `/speak`. It is parsed but not acted on: their request and
+  response shapes have not been sent yet, so the phone's own recogniser and voice stay in use, which
+  is also the behaviour for `false`.
+- While a reply is outstanding the assistant's typing row says "AI assistant is typing…"; after
+  10 s it changes to "Still working on it. This can take a few more seconds.", in the same place.
 - Push `support.reply` (`type` and `conversation_id` only; no preview, by design, since a lock screen
   is read by whoever holds the phone) opens the chat
   ([push_destination.dart](../lib/core/push/push_destination.dart)).

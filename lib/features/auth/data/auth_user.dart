@@ -93,7 +93,11 @@ class AuthUser {
     return fallback;
   }
 
-  String encode() => jsonEncode(toJson());
+  /// What is kept on the phone with the session: everything but the photo
+  /// link. Image links expire and their host may move, so the backend asks
+  /// that none is stored and reused; the storefront fetches the profile once
+  /// per launch, and the photo comes from that.
+  String encode() => jsonEncode(toJson()..remove('avatar_url'));
 
   /// Returns null rather than throwing when the stored blob is from an older
   /// build or is otherwise unreadable — a corrupt session should sign the user
@@ -104,7 +108,9 @@ class AuthUser {
       final Object? decoded = jsonDecode(raw);
       if (decoded is! Map<String, dynamic>) return null;
       if (decoded['id'] == null) return null;
-      return AuthUser.fromJson(decoded);
+      // A session saved by an older build still carries a photo link. It
+      // may have expired, so it is not used.
+      return AuthUser.fromJson(decoded..remove('avatar_url'));
     } on FormatException {
       return null;
     }

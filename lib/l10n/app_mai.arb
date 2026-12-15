@@ -840,5 +840,19 @@
   "deleteAccountPermanent": "ई वापस नहि भऽ सकैत अछि। अहाँ सब फोन सँ साइन आउट भऽ जाएब, आ अहाँक नाम, मोबाइल नंबर, ईमेल, पता आ पसंद मेटा देल जाएत।",
   "deleteAccountForfeit": "अहाँक Nexmile वॉलेट मे बचल {amount} वापस नहि भेटत। वॉलेटक पाइ बैंक मे नहि पठाओल जा सकैत अछि।",
   "deleteAccountForfeitConfirm": "हम बुझैत छी जे {amount} हमरा वापस नहि भेटत",
-  "deleteAccountKept": "कानूनक अनुसार हम सब ई राखैत छी:"
+  "deleteAccountKept": "कानूनक अनुसार हम सब ई राखैत छी:",
+  "sponsoredLabel": "विज्ञापन",
+  "paymentSettingsTitle": "भुगतान सेटिंग्स",
+  "paymentPreferredHeading": "भुगतानक पसंदीदा तरीका",
+  "paymentPreferredHint": "चेकआउट मे पहिनहि सँ यैह तरीका चुनल रहत। अहाँ कोनो ऑर्डर पर एकरा बदलि सकैत छी।",
+  "savedCardsHeading": "सहेजल कार्ड",
+  "savedCardsEmpty": "भुगतान करैत काल अहाँ जे कार्ड सहेजब, से एतय देखाएत।",
+  "savedCardsUnreachable": "अहाँक सहेजल कार्ड एखन लोड नहि भऽ सकल।",
+  "savedCardEnding": "{network} कार्ड, अंतिम अंक {last4}",
+  "savedCardEndingPlain": "कार्ड, अंतिम अंक {last4}",
+  "savedCardExpiry": "{date} धरि मान्य",
+  "savedCardRemoveTitle": "ई कार्ड हटाएब?",
+  "savedCardRemoveMessage": "अगिला बेर भुगतान करैत काल ई नहि देखाएत। तखन अहाँ एकरा फेर सहेजि सकैत छी।",
+  "savedCardRemoved": "कार्ड हटा देल गेल",
+  "supportTypingSlow": "उत्तर एखनो तैयार भऽ रहल अछि। किछु सेकंड आर लागि सकैत अछि।"
 }

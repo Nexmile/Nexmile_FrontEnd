@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nexmile/core/network/api_exception.dart';
 import 'package:nexmile/features/wallet/data/payment_gateway.dart';
+import 'package:nexmile/features/wallet/data/payment_settings.dart';
 import 'package:nexmile/features/wallet/data/wallet_models.dart';
 import 'package:nexmile/features/wallet/state/wallet_controller.dart';
 
@@ -223,6 +224,137 @@ void main() {
 
       expect(wallet.isAvailable, isFalse);
       expect(wallet.balance, 0);
+    });
+  });
+
+  group('payment settings', () {
+    test('the two flags that look alike are read apart', () {
+      final PaymentSettings settings =
+          PaymentSettings.fromJson(<String, dynamic>{
+        'saved_cards_available': true,
+        'saved_cards_reachable': false,
+        'saved_cards': <Object>[],
+        'available_methods': <String>[
+          'cod',
+          'upi',
+          'card',
+          'netbanking',
+          'wallet',
+        ],
+        'default_payment_method': 'upi',
+      });
+      expect(settings.savedCardsAvailable, isTrue);
+      // Unreachable is "could not ask", not "has none".
+      expect(settings.savedCardsReachable, isFalse);
+      expect(settings.defaultMethod, 'upi');
+      // Only what checkout can pay an order with is offered as the default.
+      expect(settings.defaultChoices, <String>['wallet', 'cod']);
+
+      // Missing means cash-only: the section stays hidden.
+      final PaymentSettings bare =
+          PaymentSettings.fromJson(<String, dynamic>{});
+      expect(bare.savedCardsAvailable, isFalse);
+      expect(bare.savedCardsReachable, isTrue);
+      expect(bare.defaultMethod, isNull);
+      expect(bare.defaultChoices, isEmpty);
+    });
+
+    test('a saved card shows what identifies it, and nothing more', () {
+      final PaymentSettings settings =
+          PaymentSettings.fromJson(<String, dynamic>{
+        'saved_cards_available': true,
+        'saved_cards_reachable': true,
+        'saved_cards': <Object>[
+          <String, dynamic>{
+            'id': 'token_Ks9x',
+            'last4': '4242',
+            'network': 'Visa',
+            'issuer': 'HDFC',
+            'type': 'credit',
+            'expiry_month': 3,
+            'expiry_year': 2028,
+          },
+          <String, dynamic>{'id': 'token_B', 'last4': '1111'},
+          // No id: it could never be removed, so it is not listed.
+          <String, dynamic>{'last4': '0000'},
+        ],
+      });
+      expect(settings.savedCards, hasLength(2));
+      expect(settings.savedCards.first.expiry, '03/28');
+      expect(settings.savedCards.first.network, 'Visa');
+      expect(settings.savedCards.last.expiry, isNull);
+      expect(settings.savedCards.last.issuer, isNull);
+    });
+
+    test('the sheet gets the customer id only when the server sends one', () {
+      Map<String, dynamic> options(Map<String, dynamic> extra) =>
+          RazorpayGateway.checkoutOptions(
+            TopUp.fromJson(<String, dynamic>{
+              'id': 1,
+              'razorpay_order_id': 'order_1',
+              'razorpay_key_id': 'rzp_test',
+              'amount_paise': 50000,
+              ...extra,
+            }),
+            _payer,
+          );
+
+      final Map<String, dynamic> plain = options(const <String, dynamic>{});
+      expect(plain.containsKey('customer_id'), isFalse);
+      expect(plain.containsKey('save'), isFalse);
+
+      final Map<String, dynamic> known =
+          options(const <String, dynamic>{'customer_id': 'cust_Ab12'});
+      expect(known['customer_id'], 'cust_Ab12');
+      // Lets the sheet offer to save the card; the consent is asked there.
+      expect(known['save'], 1);
+    });
+
+    test('a default the server refuses is put back', () async {
+      final FakeWalletRepository repository = FakeWalletRepository();
+      final WalletController wallet = WalletController(
+        repository: repository,
+        gateway: FakePaymentGateway(),
+      );
+      await wallet.loadPaymentSettings();
+
+      expect(await wallet.setDefaultPaymentMethod('cod'), isNull);
+      expect(wallet.paymentSettings?.defaultMethod, 'cod');
+      expect(repository.defaultsSet, <String>['cod']);
+
+      repository.failSettingsWith = const ApiException(
+        kind: ApiErrorKind.validation,
+        statusCode: 422,
+      );
+      expect(await wallet.setDefaultPaymentMethod('wallet'), isNotNull);
+      expect(wallet.paymentSettings?.defaultMethod, 'cod');
+    });
+
+    test('a card leaves the list only once the server has forgotten it',
+        () async {
+      const SavedCard card = SavedCard(id: 'token_A', last4: '4242');
+      final FakeWalletRepository repository = FakeWalletRepository()
+        ..settings = const PaymentSettings(
+          savedCardsAvailable: true,
+          savedCardsReachable: true,
+          savedCards: <SavedCard>[card],
+          availableMethods: <String>['cod', 'wallet', 'card'],
+        );
+      final WalletController wallet = WalletController(
+        repository: repository,
+        gateway: FakePaymentGateway(),
+      );
+      await wallet.loadPaymentSettings();
+
+      repository.failSettingsWith =
+          const ApiException(kind: ApiErrorKind.network);
+      expect(await wallet.removeSavedCard(card), isNotNull);
+      expect(wallet.paymentSettings?.savedCards, hasLength(1));
+
+      repository.failSettingsWith = null;
+      expect(await wallet.removeSavedCard(card), isNull);
+      expect(repository.cardsRemoved, <String>['token_A']);
+      expect(wallet.paymentSettings?.savedCards, isEmpty);
     });
   });
 }

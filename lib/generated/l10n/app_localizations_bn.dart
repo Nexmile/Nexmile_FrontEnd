@@ -2475,4 +2475,57 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'আইন অনুযায়ী আমরা যা রাখি:';
+
+  @override
+  String get sponsoredLabel => 'বিজ্ঞাপন';
+
+  @override
+  String get paymentSettingsTitle => 'পেমেন্ট সেটিংস';
+
+  @override
+  String get paymentPreferredHeading => 'পছন্দের পেমেন্ট মাধ্যম';
+
+  @override
+  String get paymentPreferredHint =>
+      'চেকআউটে এটিই আগে থেকে বেছে রাখা থাকবে। যেকোনো অর্ডারে আপনি এটি বদলাতে পারবেন।';
+
+  @override
+  String get savedCardsHeading => 'সংরক্ষিত কার্ড';
+
+  @override
+  String get savedCardsEmpty =>
+      'পেমেন্টের সময় যে কার্ড সংরক্ষণ করবেন, সেগুলো এখানে দেখা যাবে।';
+
+  @override
+  String get savedCardsUnreachable =>
+      'আপনার সংরক্ষিত কার্ডগুলো এই মুহূর্তে লোড করা গেল না।';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network কার্ড, শেষ সংখ্যা $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'কার্ড, শেষ সংখ্যা $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return 'মেয়াদ $date পর্যন্ত';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'এই কার্ডটি সরাবেন?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'পরের বার পেমেন্টের সময় এটি দেখানো হবে না। তখন আবার সংরক্ষণ করতে পারবেন।';
+
+  @override
+  String get savedCardRemoved => 'কার্ড সরানো হয়েছে';
+
+  @override
+  String get supportTypingSlow =>
+      'উত্তর এখনও তৈরি হচ্ছে। আরও কয়েক সেকেন্ড লাগতে পারে।';
 }

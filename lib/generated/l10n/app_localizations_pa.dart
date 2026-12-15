@@ -2480,4 +2480,57 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'ਕਾਨੂੰਨ ਅਨੁਸਾਰ ਅਸੀਂ ਇਹ ਰੱਖਦੇ ਹਾਂ:';
+
+  @override
+  String get sponsoredLabel => 'ਇਸ਼ਤਿਹਾਰ';
+
+  @override
+  String get paymentSettingsTitle => 'ਭੁਗਤਾਨ ਸੈਟਿੰਗਾਂ';
+
+  @override
+  String get paymentPreferredHeading => 'ਭੁਗਤਾਨ ਦਾ ਪਸੰਦੀਦਾ ਤਰੀਕਾ';
+
+  @override
+  String get paymentPreferredHint =>
+      'ਚੈੱਕਆਊਟ ਵਿੱਚ ਇਹੀ ਤਰੀਕਾ ਪਹਿਲਾਂ ਤੋਂ ਚੁਣਿਆ ਹੋਵੇਗਾ। ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਆਰਡਰ \'ਤੇ ਇਸਨੂੰ ਬਦਲ ਸਕਦੇ ਹੋ।';
+
+  @override
+  String get savedCardsHeading => 'ਸੰਭਾਲੇ ਕਾਰਡ';
+
+  @override
+  String get savedCardsEmpty =>
+      'ਭੁਗਤਾਨ ਕਰਦੇ ਸਮੇਂ ਤੁਸੀਂ ਜੋ ਕਾਰਡ ਸੰਭਾਲੋਗੇ, ਉਹ ਇੱਥੇ ਦਿਖਣਗੇ।';
+
+  @override
+  String get savedCardsUnreachable =>
+      'ਤੁਹਾਡੇ ਸੰਭਾਲੇ ਕਾਰਡ ਹੁਣੇ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ।';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network ਕਾਰਡ, ਆਖਰੀ ਅੰਕ $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'ਕਾਰਡ, ਆਖਰੀ ਅੰਕ $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return '$date ਤੱਕ ਵੈਧ';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'ਇਹ ਕਾਰਡ ਹਟਾਉਣਾ ਹੈ?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'ਅਗਲੀ ਵਾਰ ਭੁਗਤਾਨ ਕਰਦੇ ਸਮੇਂ ਇਹ ਨਹੀਂ ਦਿਖੇਗਾ। ਉਦੋਂ ਤੁਸੀਂ ਇਸਨੂੰ ਦੁਬਾਰਾ ਸੰਭਾਲ ਸਕਦੇ ਹੋ।';
+
+  @override
+  String get savedCardRemoved => 'ਕਾਰਡ ਹਟਾ ਦਿੱਤਾ';
+
+  @override
+  String get supportTypingSlow =>
+      'ਜਵਾਬ ਅਜੇ ਤਿਆਰ ਹੋ ਰਿਹਾ ਹੈ। ਕੁਝ ਸਕਿੰਟ ਹੋਰ ਲੱਗ ਸਕਦੇ ਹਨ।';
 }

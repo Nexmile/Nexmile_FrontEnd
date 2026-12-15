@@ -840,5 +840,19 @@
   "deleteAccountPermanent": "মসি অমুক হন্না হল্লকপা ঙম্লোই। ফোন খুদিংমক্তগী সাইন আউট ওইগনি। নহাক্কী মিং, মোবাইল নম্বর, ইমেল, এদ্রেসশিং অমসুং অপাম্বশিং মুত্থৎকনি।",
   "deleteAccountForfeit": "নহাক্কী Nexmile ৱালেৎতা লৈরিবা {amount} মাংগনি। ৱালেৎকী সেন্ফম বেঙ্কতা থাবা ঙম্দে।",
   "deleteAccountForfeitConfirm": "{amount} মাংগনি হায়বা ঐনা খঙই",
-  "deleteAccountKept": "আইনগী মতুং ইন্না ঐখোয়না মসিশিং থম্মি:"
+  "deleteAccountKept": "আইনগী মতুং ইন্না ঐখোয়না মসিশিং থম্মি:",
+  "sponsoredLabel": "বিজ্ঞাপন",
+  "paymentSettingsTitle": "পেমেন্ত সেটিংস",
+  "paymentPreferredHeading": "পাম্বা পেমেন্তকী মওং",
+  "paymentPreferredHint": "চেকআউত্তা মসিমক অহানবদা খনদুনা লৈগনি। ওর্দর খুদিংমক্তা নহাক্না মসি হোংদোকপা য়াই।",
+  "savedCardsHeading": "থম্লবা কার্দশিং",
+  "savedCardsEmpty": "পেমেন্ত তৌরিঙৈদা নহাক্না থম্বা কার্দশিং মফম অসিদা উগনি।",
+  "savedCardsUnreachable": "নহাক্কী থম্লবা কার্দশিং হৌজিক লোদ তৌবা ঙম্মদে।",
+  "savedCardEnding": "{network} কার্দ, অরোইবা নম্বর {last4}",
+  "savedCardEndingPlain": "কার্দ, অরোইবা নম্বর {last4}",
+  "savedCardExpiry": "{date}-দা মতম লোইগনি",
+  "savedCardRemoveTitle": "কার্দ অসি লৌথোককদ্রা?",
+  "savedCardRemoveMessage": "মথংগী পেমেন্ত তৌবা মতমদা মসি উগরোই। মতম অদুদা নহাক্না মসি অমুক হন্না থম্বা য়াই।",
+  "savedCardRemoved": "কার্দ লৌথোক্লে",
+  "supportTypingSlow": "পাউখুম হৌজিকসু শেম্মিন্নরি। সেকেন্দ খরা হেন্না চংবা য়াই।"
 }

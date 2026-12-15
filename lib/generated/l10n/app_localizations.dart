@@ -4387,6 +4387,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We keep, as the law requires:'**
   String get deleteAccountKept;
+
+  /// Small label on a paid banner. Required by advertising rules in India; keep it short and plain, like a newspaper's Sponsored or Advertisement marker.
+  ///
+  /// In en, this message translates to:
+  /// **'Sponsored'**
+  String get sponsoredLabel;
+
+  /// Screen and profile row where the customer manages saved cards and the way checkout pays by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment settings'**
+  String get paymentSettingsTitle;
+
+  /// Section heading on Payment settings: the method checkout starts with.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred way to pay'**
+  String get paymentPreferredHeading;
+
+  /// Explains the preferred payment method under its heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout starts with this. You can still change it on any order.'**
+  String get paymentPreferredHint;
+
+  /// Section heading on Payment settings listing cards saved with the payment provider.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved cards'**
+  String get savedCardsHeading;
+
+  /// Shown when the customer has no saved cards. Cards can only be saved inside the payment sheet, while paying.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards you choose to save while paying will appear here.'**
+  String get savedCardsEmpty;
+
+  /// The payment provider could not be reached, so the list of saved cards is unknown (not empty). Shown with a Try again button.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved cards couldn\'t be loaded just now.'**
+  String get savedCardsUnreachable;
+
+  /// A saved card, by its network and last four digits.
+  ///
+  /// In en, this message translates to:
+  /// **'{network} ending in {last4}'**
+  String savedCardEnding(String network, String last4);
+
+  /// A saved card when its network is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Card ending in {last4}'**
+  String savedCardEndingPlain(String last4);
+
+  /// A saved card's expiry, already formatted as month/year.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {date}'**
+  String savedCardExpiry(String date);
+
+  /// Title of the dialog confirming that a saved card should be forgotten.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this card?'**
+  String get savedCardRemoveTitle;
+
+  /// Body of the dialog confirming that a saved card should be forgotten.
+  ///
+  /// In en, this message translates to:
+  /// **'It won\'t be offered the next time you pay. You can save it again then.'**
+  String get savedCardRemoveMessage;
+
+  /// Snackbar after a saved card was forgotten.
+  ///
+  /// In en, this message translates to:
+  /// **'Card removed'**
+  String get savedCardRemoved;
+
+  /// Replaces the 'typing' line in the support chat after about 10 seconds of waiting for the assistant's reply, so a long wait does not look broken.
+  ///
+  /// In en, this message translates to:
+  /// **'Still working on it. This can take a few more seconds.'**
+  String get supportTypingSlow;
 }
 
 class _AppLocalizationsDelegate

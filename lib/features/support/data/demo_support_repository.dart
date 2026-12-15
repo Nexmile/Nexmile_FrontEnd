@@ -145,9 +145,13 @@ class DemoSupportRepository implements SupportRepository {
   bool get _handedOver => _thread?.status == ConversationStatus.handedOver;
 
   /// The orders the demo pretends are on their way, for "which one?".
-  static const List<(int, String)> liveOrders = <(int, String)>[
-    (1, 'Anjappar Chettinad'),
-    (2, 'Saravana Bhavan'),
+  /// Two orders from the same evening, as production describes them on a
+  /// "Which order?" button: id, restaurant, raw status, its words, amount,
+  /// and the order number.
+  static const List<(int, String, String, String, String, String)>
+      liveOrders = <(int, String, String, String, String, String)>[
+    (1, 'Anjappar Chettinad', 'on_the_way', 'On the way', '₹429', 'NX261128V1C6'),
+    (2, 'Saravana Bhavan', 'preparing', 'Preparing', '₹219', 'NX261128K7P2'),
   ];
 
   /// Every order picked from a `select_order` button, for tests.
@@ -236,14 +240,26 @@ class DemoSupportRepository implements SupportRepository {
       // More than one order on its way: ask which.
       content = 'You have two orders on the way. Which one?';
       actions = <SupportAction>[
-        for (final (int id, String title) in liveOrders)
-          // As the server sends it: the label is the finished button text
-          // and already names the restaurant; the title is the bare name.
+        for (final (
+              int id,
+              String title,
+              String status,
+              String statusLabel,
+              String amount,
+              String number,
+            ) in liveOrders)
+          // As the server sends it: the label is the finished one-line
+          // button text, and the rest describe the order for a card.
           SupportAction(
             code: 'select_order',
-            label: 'The $title order',
+            label: '$title · $statusLabel · 7:12 pm · $number',
             orderId: id,
             title: title,
+            detail: '$statusLabel · 7:12 pm · $number',
+            status: status,
+            statusLabel: statusLabel,
+            orderNumber: number,
+            amount: amount,
           ),
       ];
     } else if (has(<String>['where', 'track', 'late', 'status', 'when'])) {

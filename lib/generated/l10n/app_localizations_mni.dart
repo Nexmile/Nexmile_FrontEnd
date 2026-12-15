@@ -2470,4 +2470,57 @@ class AppLocalizationsMni extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'আইনগী মতুং ইন্না ঐখোয়না মসিশিং থম্মি:';
+
+  @override
+  String get sponsoredLabel => 'বিজ্ঞাপন';
+
+  @override
+  String get paymentSettingsTitle => 'পেমেন্ত সেটিংস';
+
+  @override
+  String get paymentPreferredHeading => 'পাম্বা পেমেন্তকী মওং';
+
+  @override
+  String get paymentPreferredHint =>
+      'চেকআউত্তা মসিমক অহানবদা খনদুনা লৈগনি। ওর্দর খুদিংমক্তা নহাক্না মসি হোংদোকপা য়াই।';
+
+  @override
+  String get savedCardsHeading => 'থম্লবা কার্দশিং';
+
+  @override
+  String get savedCardsEmpty =>
+      'পেমেন্ত তৌরিঙৈদা নহাক্না থম্বা কার্দশিং মফম অসিদা উগনি।';
+
+  @override
+  String get savedCardsUnreachable =>
+      'নহাক্কী থম্লবা কার্দশিং হৌজিক লোদ তৌবা ঙম্মদে।';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network কার্দ, অরোইবা নম্বর $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'কার্দ, অরোইবা নম্বর $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return '$date-দা মতম লোইগনি';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'কার্দ অসি লৌথোককদ্রা?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'মথংগী পেমেন্ত তৌবা মতমদা মসি উগরোই। মতম অদুদা নহাক্না মসি অমুক হন্না থম্বা য়াই।';
+
+  @override
+  String get savedCardRemoved => 'কার্দ লৌথোক্লে';
+
+  @override
+  String get supportTypingSlow =>
+      'পাউখুম হৌজিকসু শেম্মিন্নরি। সেকেন্দ খরা হেন্না চংবা য়াই।';
 }

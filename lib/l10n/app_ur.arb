@@ -840,5 +840,19 @@
   "deleteAccountPermanent": "یہ عمل واپس نہیں ہو سکتا۔ آپ ہر فون سے سائن آؤٹ ہو جائیں گے، اور آپ کا نام، موبائل نمبر، ای میل، پتے اور ترجیحات حذف کر دیے جائیں گے۔",
   "deleteAccountForfeit": "آپ کے Nexmile والیٹ میں موجود {amount} واپس نہیں ملیں گے۔ والیٹ کی رقم بینک میں منتقل نہیں کی جا سکتی۔",
   "deleteAccountForfeitConfirm": "مجھے معلوم ہے کہ {amount} مجھے واپس نہیں ملیں گے",
-  "deleteAccountKept": "قانون کے مطابق ہم یہ رکھتے ہیں:"
+  "deleteAccountKept": "قانون کے مطابق ہم یہ رکھتے ہیں:",
+  "sponsoredLabel": "اشتہار",
+  "paymentSettingsTitle": "ادائیگی کی ترتیبات",
+  "paymentPreferredHeading": "ادائیگی کا پسندیدہ طریقہ",
+  "paymentPreferredHint": "چیک آؤٹ پر یہی طریقہ پہلے سے منتخب ہوگا۔ آپ کسی بھی آرڈر پر اسے بدل سکتے ہیں۔",
+  "savedCardsHeading": "محفوظ کارڈ",
+  "savedCardsEmpty": "ادائیگی کرتے وقت آپ جو کارڈ محفوظ کریں گے، وہ یہاں دکھائی دیں گے۔",
+  "savedCardsUnreachable": "آپ کے محفوظ کارڈ ابھی لوڈ نہیں ہو سکے۔",
+  "savedCardEnding": "{network} کارڈ، آخری ہندسے {last4}",
+  "savedCardEndingPlain": "کارڈ، آخری ہندسے {last4}",
+  "savedCardExpiry": "میعاد {date} تک",
+  "savedCardRemoveTitle": "یہ کارڈ ہٹائیں؟",
+  "savedCardRemoveMessage": "اگلی بار ادائیگی کرتے وقت یہ نہیں دکھایا جائے گا۔ تب آپ اسے دوبارہ محفوظ کر سکتے ہیں۔",
+  "savedCardRemoved": "کارڈ ہٹا دیا گیا",
+  "supportTypingSlow": "جواب ابھی تیار ہو رہا ہے۔ چند سیکنڈ اور لگ سکتے ہیں۔"
 }

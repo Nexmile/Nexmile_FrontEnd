@@ -2465,4 +2465,56 @@ class AppLocalizationsMai extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'कानूनक अनुसार हम सब ई राखैत छी:';
+
+  @override
+  String get sponsoredLabel => 'विज्ञापन';
+
+  @override
+  String get paymentSettingsTitle => 'भुगतान सेटिंग्स';
+
+  @override
+  String get paymentPreferredHeading => 'भुगतानक पसंदीदा तरीका';
+
+  @override
+  String get paymentPreferredHint =>
+      'चेकआउट मे पहिनहि सँ यैह तरीका चुनल रहत। अहाँ कोनो ऑर्डर पर एकरा बदलि सकैत छी।';
+
+  @override
+  String get savedCardsHeading => 'सहेजल कार्ड';
+
+  @override
+  String get savedCardsEmpty =>
+      'भुगतान करैत काल अहाँ जे कार्ड सहेजब, से एतय देखाएत।';
+
+  @override
+  String get savedCardsUnreachable => 'अहाँक सहेजल कार्ड एखन लोड नहि भऽ सकल।';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network कार्ड, अंतिम अंक $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'कार्ड, अंतिम अंक $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return '$date धरि मान्य';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'ई कार्ड हटाएब?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'अगिला बेर भुगतान करैत काल ई नहि देखाएत। तखन अहाँ एकरा फेर सहेजि सकैत छी।';
+
+  @override
+  String get savedCardRemoved => 'कार्ड हटा देल गेल';
+
+  @override
+  String get supportTypingSlow =>
+      'उत्तर एखनो तैयार भऽ रहल अछि। किछु सेकंड आर लागि सकैत अछि।';
 }

@@ -2475,4 +2475,57 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'क़ानून के अनुसार हम ये रखते हैं:';
+
+  @override
+  String get sponsoredLabel => 'विज्ञापन';
+
+  @override
+  String get paymentSettingsTitle => 'भुगतान सेटिंग्स';
+
+  @override
+  String get paymentPreferredHeading => 'भुगतान का पसंदीदा तरीका';
+
+  @override
+  String get paymentPreferredHint =>
+      'चेकआउट में यही तरीका पहले से चुना रहेगा। आप किसी भी ऑर्डर पर इसे बदल सकते हैं।';
+
+  @override
+  String get savedCardsHeading => 'सहेजे गए कार्ड';
+
+  @override
+  String get savedCardsEmpty =>
+      'भुगतान करते समय आप जो कार्ड सहेजेंगे, वे यहाँ दिखेंगे।';
+
+  @override
+  String get savedCardsUnreachable =>
+      'आपके सहेजे गए कार्ड अभी लोड नहीं हो सके।';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network कार्ड, आख़िरी अंक $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'कार्ड, आख़िरी अंक $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return '$date तक मान्य';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'यह कार्ड हटाएँ?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'अगली बार भुगतान करते समय यह कार्ड नहीं दिखेगा। तब आप इसे फिर से सहेज सकते हैं।';
+
+  @override
+  String get savedCardRemoved => 'कार्ड हटा दिया गया';
+
+  @override
+  String get supportTypingSlow =>
+      'जवाब अभी तैयार हो रहा है। इसमें कुछ सेकंड और लग सकते हैं।';
 }

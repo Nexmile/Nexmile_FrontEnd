@@ -30,6 +30,7 @@ import 'reorder_flow.dart';
 import 'widgets/catalogue_widgets.dart';
 import 'widgets/filter_bar.dart';
 import 'widgets/home_sections.dart';
+import '../data/promotions_repository.dart';
 import 'widgets/rate_prompt.dart';
 import '../../profile/user_photo.dart';
 
@@ -55,10 +56,20 @@ class _HomeTabState extends State<HomeTab> {
   /// customer has no saved address yet. Null the rest of the time.
   String? _currentArea;
 
+  /// The banners this screen drew, counted once.
+  late final BannerImpressions _impressions =
+      BannerImpressions(context.read<PromotionsRepository>());
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  @override
+  void dispose() {
+    _impressions.flush();
+    super.dispose();
   }
 
   /// Nearby is resolved from the saved default address when there is one. The
@@ -92,6 +103,10 @@ class _HomeTabState extends State<HomeTab> {
       storefront.presetFilters(storefront.filters.copyWith(vegOnly: _vegMode));
       // Veg mode set on another phone arrives here; [build] applies it.
       account.loadPreferences();
+      // The photo link is never kept with the session, so a restored session
+      // has none until this answers. Its failures are the profile screen's
+      // to show.
+      context.read<AuthController>().loadProfile();
       // Past orders feed "Order again". Fetched once; the orders tab and
       // checkout refresh them from then on.
       final OrdersController orders = context.read<OrdersController>();
@@ -148,26 +163,34 @@ class _HomeTabState extends State<HomeTab> {
         arguments: RestaurantArgs.fromCard(restaurant, heroTag: heroTag),
       );
 
-  /// Where a banner tap goes. An action type this build does not know is inert
-  /// rather than an error — the server can add destinations before the app
-  /// supports them.
-  void _followBanner(HomeBanner banner) {
+  /// What tapping a banner does, or null when its action does not resolve
+  /// (see [BannerAction.resolve]). Such a banner is drawn but not tappable,
+  /// rather than opening a restaurant called "none".
+  VoidCallback? _followBanner(HomeBanner banner) {
     final StorefrontController storefront = context.read<StorefrontController>();
-    switch (banner.action.type) {
-      case 'restaurant':
-        Navigator.of(context).pushNamed(
-          AppRoutes.restaurant,
-          arguments: RestaurantArgs(restaurantId: banner.action.value),
-        );
-      case 'cuisine':
-        storefront.applyFilters(
-          storefront.filters.toggleCuisine(banner.action.value),
-        );
-      case 'collection':
-      case 'url':
-      default:
-        break;
-    }
+    final BannerTarget? target = banner.action
+        .resolve(storefront.home?.cuisines ?? const <Cuisine>[]);
+    if (target == null) return null;
+    return () {
+      // Counted as the destination opens, never instead of opening it, and
+      // never waited for.
+      context.read<PromotionsRepository>().click(banner.id);
+      switch (target) {
+        case RestaurantTarget(:final String id):
+          Navigator.of(context).pushNamed(
+            AppRoutes.restaurant,
+            arguments: RestaurantArgs(restaurantId: id),
+          );
+        case CuisineTarget(:final Cuisine cuisine):
+          // Added, never toggled: tapping the banner again must not take the
+          // cuisine back off.
+          if (!storefront.filters.cuisines.contains(cuisine.slug)) {
+            storefront.applyFilters(
+              storefront.filters.toggleCuisine(cuisine.slug),
+            );
+          }
+      }
+    };
   }
 
   /// The banner rail that becomes the header background — the first one the
@@ -207,12 +230,30 @@ class _HomeTabState extends State<HomeTab> {
     StorefrontController storefront,
   ) {
     final List<Widget> slivers = <Widget>[];
+    // The `home_top` slot goes above everything, wherever the server listed it.
+    final List<Widget> top = <Widget>[];
     bool usedHeroBanner = false;
     bool usedHeroCuisines = false;
 
     for (final (int sectionIndex, HomeSection section)
         in storefront.home!.sections.indexed) {
       switch (section) {
+        case BannerTopSection(:final List<HomeBanner> items):
+          top.add(
+            SliverToBoxAdapter(
+              key: const ValueKey<String>('home-banner-top'),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: BannerCarousel(
+                  banners: items,
+                  onTap: _followBanner,
+                  onShown: _impressions.seen,
+                  cardHeight: 128,
+                ),
+              ),
+            ),
+          );
+
         case BannerSection(:final List<HomeBanner> items):
           // The first rail is already the header background; a second one is
           // still rendered where the server placed it.
@@ -224,7 +265,11 @@ class _HomeTabState extends State<HomeTab> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.only(top: 18),
-                child: BannerCarousel(banners: items, onTap: _followBanner),
+                child: BannerCarousel(
+                  banners: items,
+                  onTap: _followBanner,
+                  onShown: _impressions.seen,
+                ),
               ),
             ),
           );
@@ -317,7 +362,7 @@ class _HomeTabState extends State<HomeTab> {
           );
       }
     }
-    return slivers;
+    return <Widget>[...top, ...slivers];
   }
 
   /// A fix from permission the customer has already granted.
@@ -442,6 +487,7 @@ class _HomeTabState extends State<HomeTab> {
                 // later one still renders inline where the server put it.
                 banners: heroBanners,
                 onBannerTap: _followBanner,
+                onBannerShown: _impressions.seen,
               ),
             ),
             // Pinned directly under the bar, so the categories stay reachable
@@ -631,6 +677,7 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
     required this.onVegChanged,
     required this.banners,
     required this.onBannerTap,
+    required this.onBannerShown,
   });
 
   final double topPadding;
@@ -647,7 +694,8 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
   final bool vegOnly;
   final ValueChanged<bool> onVegChanged;
   final List<HomeBanner> banners;
-  final ValueChanged<HomeBanner> onBannerTap;
+  final VoidCallback? Function(HomeBanner banner) onBannerTap;
+  final ValueChanged<HomeBanner> onBannerShown;
 
   @override
   double get minExtent => topPadding + barHeight;
@@ -683,6 +731,7 @@ class _HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
       onVegChanged: onVegChanged,
       banners: banners,
       onBannerTap: onBannerTap,
+      onBannerShown: onBannerShown,
     );
   }
 
@@ -724,6 +773,7 @@ class _HomeHeader extends StatelessWidget {
     required this.onVegChanged,
     this.banners = const <HomeBanner>[],
     required this.onBannerTap,
+    required this.onBannerShown,
   });
 
   /// What the scroll position has left of the header, and how far along that
@@ -757,7 +807,8 @@ class _HomeHeader extends StatelessWidget {
   /// Promotions, used as the header's own background rather than as a card
   /// below it. Empty falls back to the brand gradient.
   final List<HomeBanner> banners;
-  final ValueChanged<HomeBanner> onBannerTap;
+  final VoidCallback? Function(HomeBanner banner) onBannerTap;
+  final ValueChanged<HomeBanner> onBannerShown;
 
   @override
   Widget build(BuildContext context) {
@@ -815,6 +866,7 @@ class _HomeHeader extends StatelessWidget {
                   child: BannerCarousel(
                     banners: banners,
                     onTap: onBannerTap,
+                    onShown: onBannerShown,
                     fullBleed: true,
                   ),
                 ),

@@ -840,5 +840,19 @@
   "deleteAccountPermanent": "एह् वापस नेईं होई सकदा। तुस हर फोन थमां साइन आउट होई जाओगे, ते तुंदा नां, मोबाइल नंबर, ईमेल, पते ते पसंद मताई दित्ते जाङन।",
   "deleteAccountForfeit": "तुंदे Nexmile वॉलेट च बचे दे {amount} वापस नेईं मिलङन। वॉलेट दे पैसे बैंक च नेईं भेजे जाई सकदे।",
   "deleteAccountForfeitConfirm": "मिगी पता ऐ जे {amount} वापस नेईं मिलङन",
-  "deleteAccountKept": "कानून मताबक अस एह् रक्खने आं:"
+  "deleteAccountKept": "कानून मताबक अस एह् रक्खने आं:",
+  "sponsoredLabel": "विज्ञापन",
+  "paymentSettingsTitle": "भुगतान सेटिंग्स",
+  "paymentPreferredHeading": "भुगतान दा पसंदीदा तरीका",
+  "paymentPreferredHint": "चेकआउट पर एह् तरीका पैह्लें गै चुनेआ होग। तुस कुसै बी ऑर्डर पर इसगी बदली सकदे ओ।",
+  "savedCardsHeading": "संभाले दे कार्ड",
+  "savedCardsEmpty": "भुगतान करदे बेल्लै तुस जेह्ड़े कार्ड संभालगे, ओह् इत्थै दिक्खने गी मिलङन।",
+  "savedCardsUnreachable": "तुंदे संभाले दे कार्ड हुनै लोड नेईं होई सके।",
+  "savedCardEnding": "{network} कार्ड, आखरी अंक {last4}",
+  "savedCardEndingPlain": "कार्ड, आखरी अंक {last4}",
+  "savedCardExpiry": "{date} तगर मान्य",
+  "savedCardRemoveTitle": "एह् कार्ड हटाना ऐ?",
+  "savedCardRemoveMessage": "अगली बारी भुगतान करदे बेल्लै एह् नेईं दस्सेआ जाग। उसलै तुस इसगी फ्ही संभाली सकदे ओ।",
+  "savedCardRemoved": "कार्ड हटाई गेआ",
+  "supportTypingSlow": "जवाब हाल्ली त्यार होआ करदा ऐ। किश सैकिंड होर लग्गी सकदे न।"
 }

@@ -36,6 +36,11 @@ class SupportAction {
     required this.label,
     this.orderId,
     this.title,
+    this.detail,
+    this.status,
+    this.statusLabel,
+    this.orderNumber,
+    this.amount,
   });
 
   /// What this build knows how to do. Anything else is skipped without a
@@ -61,20 +66,59 @@ class SupportAction {
   final int? orderId;
 
   /// What the button is about, beside its label: on `select_order`, the
-  /// order it picks.
+  /// restaurant of the order it picks.
   final String? title;
+
+  // The rest describe a `select_order` order, so the button can be drawn as
+  // a card. Every one is optional: an offer is stored as it was made, and
+  // threads from before these fields existed still render. Each is absent,
+  // never empty, when the server did not send it.
+
+  /// "Delivered · 28 Nov, 7:12 pm · NX261128V1C6": the server's sentence,
+  /// already in the customer's language. Shown whole, never split.
+  final String? detail;
+
+  /// The raw state, for the icon only. Never shown: [statusLabel] is the
+  /// words, and the server adds states the app has never heard of.
+  final String? status;
+
+  /// The state in the thread's language.
+  final String? statusLabel;
+
+  final String? orderNumber;
+
+  /// Already formatted ("₹429").
+  final String? amount;
+
+  /// A `select_order` the app can draw as a card rather than one long label:
+  /// one with something to say beside the restaurant. Offers made before
+  /// these fields existed carry at most a bare title, and stay a chip whose
+  /// label names the order.
+  bool get isOrderCard =>
+      code == 'select_order' &&
+      title != null &&
+      (detail != null || statusLabel != null);
 
   static SupportAction? fromJson(Map<String, dynamic> json) {
     final String code = asString(json['code']).trim();
     final String label = asString(json['label']).trim();
     if (!known.contains(code) || label.isEmpty) return null;
     final int orderId = asInt(json['order_id']);
-    final String title = asString(json['title']).trim();
+    String? text(String key) {
+      final String value = asString(json[key]).trim();
+      return value.isEmpty ? null : value;
+    }
+
     return SupportAction(
       code: code,
       label: label,
       orderId: orderId > 0 ? orderId : null,
-      title: title.isEmpty ? null : title,
+      title: text('title'),
+      detail: text('detail'),
+      status: text('status'),
+      statusLabel: text('status_label'),
+      orderNumber: text('order_number'),
+      amount: text('amount'),
     );
   }
 
@@ -83,6 +127,11 @@ class SupportAction {
         'label': label,
         if (orderId != null) 'order_id': orderId,
         if (title != null) 'title': title,
+        if (detail != null) 'detail': detail,
+        if (status != null) 'status': status,
+        if (statusLabel != null) 'status_label': statusLabel,
+        if (orderNumber != null) 'order_number': orderNumber,
+        if (amount != null) 'amount': amount,
       };
 }
 

@@ -840,5 +840,19 @@
   "deleteAccountPermanent": "हें परत फाटीं घेवंक जायना. सगळ्या फोनांचेर तुमी साइन आवट जातले, आनी तुमचें नांव, मोबायल क्रमांक, ईमेल, नामे आनी आवडी काडटले.",
   "deleteAccountForfeit": "तुमच्या Nexmile वॉलेटांतले {amount} परत मेळचे नात. वॉलेटांतले पैशे बँकेंत धाडूंक जायना.",
   "deleteAccountForfeitConfirm": "{amount} म्हाका परत मेळचे नात हें म्हाका कळटा",
-  "deleteAccountKept": "कायद्या प्रमाण आमी हें दवरतात:"
+  "deleteAccountKept": "कायद्या प्रमाण आमी हें दवरतात:",
+  "sponsoredLabel": "जायरात",
+  "paymentSettingsTitle": "पेमेंट सेटिंग्ज",
+  "paymentPreferredHeading": "पेमेंटाची आवडीची पद्दत",
+  "paymentPreferredHint": "चेकआउटाचेर हीच पद्दत आदींच वेंचून दवरिल्ली आसतली. खंयच्याय ऑर्डराचेर तुमी ती बदलूं येता.",
+  "savedCardsHeading": "जतनाय केल्लीं कार्डां",
+  "savedCardsEmpty": "पेमेंट करतना तुमी जतनाय करतलीं कार्डां हांगा दिसतलीं.",
+  "savedCardsUnreachable": "तुमचीं जतनाय केल्लीं कार्डां आतां लोड जावंक ना.",
+  "savedCardEnding": "{network} कार्ड, निमणे आंकडे {last4}",
+  "savedCardEndingPlain": "कार्ड, निमणे आंकडे {last4}",
+  "savedCardExpiry": "{date} मेरेन वैध",
+  "savedCardRemoveTitle": "हें कार्ड काडचें?",
+  "savedCardRemoveMessage": "फुडल्या फावटीं पेमेंट करतना हें कार्ड दिसचें ना. तेन्ना तुमी तें परत जतनाय करूंक शकतात.",
+  "savedCardRemoved": "कार्ड काडलें",
+  "supportTypingSlow": "जाप अजून तयार जाता. आनीक कांय सेकंद लागूं येतात."
 }

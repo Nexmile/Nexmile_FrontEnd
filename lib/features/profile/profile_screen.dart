@@ -241,6 +241,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   onTap: () => _open(AppRoutes.orders),
                 ),
                 ProfileRow(
+                  icon: Icons.credit_card_rounded,
+                  title: l10n.paymentSettingsTitle,
+                  onTap: () => _open(AppRoutes.paymentSettings),
+                ),
+                ProfileRow(
                   icon: Icons.location_on_outlined,
                   title: l10n.addressBookTitle,
                   onTap: () => _open(

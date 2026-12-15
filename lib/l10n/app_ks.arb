@@ -840,5 +840,19 @@
   "deleteAccountPermanent": "یہ ہیٚکہِ نہٕ واپس پھیرنہٕ یِتھ۔ ہر فونس پؠٹھٕ گژھِو سائن آؤٹ، تہٕ توہنٛد ناو، موبائل نمبر، ای میل، پتہٕ تہٕ پسند ییٚن مِٹاونہٕ۔",
   "deleteAccountForfeit": "توہنٛدِس Nexmile والیٹس منٛز موجود {amount} گژھن ضایع۔ والیٹُک پونسہٕ ہیٚکہِ نہٕ بینکس منٛز سوزنہٕ یِتھ۔",
   "deleteAccountForfeitConfirm": "مےٚ چھُ پتہٕ زِ {amount} گژھن ضایع",
-  "deleteAccountKept": "قانونٕ کِس مطابق چھِ أسؠ یِم تھاوان:"
+  "deleteAccountKept": "قانونٕ کِس مطابق چھِ أسؠ یِم تھاوان:",
+  "sponsoredLabel": "اشتہار",
+  "paymentSettingsTitle": "أدایگی سیٹِنگز",
+  "paymentPreferredHeading": "پسندیدٕ أدایگی طریقہٕ",
+  "paymentPreferredHint": "چیک آؤٹس پؠٹھ آسہِ یہی طریقہٕ گۄڈٕ ژٲرِتھ۔ توہہِ ہیٚکِو یہ کُنہِ تہِ آرڈرس پؠٹھ بدلاوِتھ۔",
+  "savedCardsHeading": "محفوظ کارڈ",
+  "savedCardsEmpty": "أدایگی کران وِزِ یِم کارڈ توہہِ محفوظ کرِو، تِم ییٚنہٕ یَتہِ ہاونہٕ۔",
+  "savedCardsUnreachable": "توہنٛدۍ محفوظ کارڈ ہیٚکۍ نہٕ وۄنۍ لوڈ گٔژھِتھ۔",
+  "savedCardEnding": "{network} کارڈ، آخری نمبر {last4}",
+  "savedCardEndingPlain": "کارڈ، آخری نمبر {last4}",
+  "savedCardExpiry": "میعاد {date} تام",
+  "savedCardRemoveTitle": "یہ کارڈ ہٹاوٕو؟",
+  "savedCardRemoveMessage": "بێیہِ لٹہِ أدایگی کران وِزِ ہاونہٕ یِیہ نہٕ یہ۔ تمہِ وِزِ ہیٚکِو توہہِ یہ دوبارٕ محفوظ کٔرِتھ۔",
+  "savedCardRemoved": "کارڈ آو ہٹاونہٕ",
+  "supportTypingSlow": "جواب چھُ وُنہِ تیار گژھان۔ بێیہِ کینٛہہ سیکنڈ ہیٚکن لگِتھ۔"
 }

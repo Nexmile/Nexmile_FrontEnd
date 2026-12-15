@@ -1,5 +1,6 @@
 import 'package:nexmile/core/network/api_exception.dart';
 import 'package:nexmile/features/wallet/data/payment_gateway.dart';
+import 'package:nexmile/features/wallet/data/payment_settings.dart';
 import 'package:nexmile/features/wallet/data/wallet_models.dart';
 import 'package:nexmile/features/wallet/data/wallet_repository.dart';
 
@@ -94,6 +95,50 @@ class FakeWalletRepository implements WalletRepository {
     );
   }
 
+  /// What `GET /v1/payment-methods` answers: cash-only by default, as every
+  /// deployment is until the Razorpay live keys are in.
+  PaymentSettings settings = const PaymentSettings(
+    savedCardsAvailable: false,
+    savedCardsReachable: true,
+    savedCards: <SavedCard>[],
+    availableMethods: <String>['cod', 'wallet'],
+  );
+
+  /// Thrown by the next settings call, to stand in for a 422 or a 503.
+  ApiException? failSettingsWith;
+
+  int settingsReads = 0;
+  final List<String> defaultsSet = <String>[];
+  final List<String> cardsRemoved = <String>[];
+
+  @override
+  Future<PaymentSettings> paymentSettings() async {
+    settingsReads++;
+    final ApiException? failure = failSettingsWith;
+    if (failure != null) throw failure;
+    return settings;
+  }
+
+  @override
+  Future<void> setDefaultPaymentMethod(String method) async {
+    final ApiException? failure = failSettingsWith;
+    if (failure != null) throw failure;
+    defaultsSet.add(method);
+    settings = settings.copyWith(defaultMethod: () => method);
+  }
+
+  @override
+  Future<void> removeSavedCard(String tokenId) async {
+    final ApiException? failure = failSettingsWith;
+    if (failure != null) throw failure;
+    cardsRemoved.add(tokenId);
+    settings = settings.copyWith(
+      savedCards: <SavedCard>[
+        for (final SavedCard card in settings.savedCards)
+          if (card.id != tokenId) card,
+      ],
+    );
+  }
 }
 
 /// Answers every payment with [outcome], without opening anything.

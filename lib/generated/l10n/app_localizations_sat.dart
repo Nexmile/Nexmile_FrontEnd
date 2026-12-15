@@ -2487,4 +2487,57 @@ class AppLocalizationsSat extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'ᱟᱹᱭᱤᱱ ᱞᱮᱠᱟᱛᱮ ᱟᱞᱮ ᱱᱚᱶᱟ ᱠᱚ ᱫᱚᱦᱚ ᱟᱞᱮᱭᱟ:';
+
+  @override
+  String get sponsoredLabel => 'ᱥᱯᱚᱱᱥᱚᱨᱰ';
+
+  @override
+  String get paymentSettingsTitle => 'ᱯᱮᱢᱮᱱᱴ ᱥᱮᱴᱤᱝᱥ';
+
+  @override
+  String get paymentPreferredHeading => 'ᱠᱩᱥᱤᱭᱟᱜ ᱯᱮᱢᱮᱱᱴ ᱞᱮᱠᱟᱱ';
+
+  @override
+  String get paymentPreferredHint =>
+      'ᱪᱮᱠᱟᱣᱴ ᱨᱮ ᱱᱚᱶᱟ ᱜᱮ ᱢᱟᱲᱟᱝ ᱛᱮ ᱵᱟᱪᱷᱟᱣ ᱛᱟᱦᱮᱸᱭᱟ᱾ ᱡᱟᱦᱟᱸ ᱚᱰᱟᱨ ᱨᱮ ᱦᱚᱸ ᱟᱢ ᱱᱚᱶᱟ ᱵᱚᱫᱚᱞ ᱫᱟᱲᱮᱭᱟᱜ-ᱟᱢ᱾';
+
+  @override
+  String get savedCardsHeading => 'ᱥᱟᱺᱪᱟᱣ ᱟᱠᱟᱱ ᱠᱟᱨᱰ';
+
+  @override
+  String get savedCardsEmpty =>
+      'ᱯᱮᱢᱮᱱᱴ ᱚᱠᱛᱚ ᱨᱮ ᱟᱢ ᱡᱟᱦᱟᱸ ᱠᱟᱨᱰ ᱥᱟᱺᱪᱟᱣ ᱟᱢ, ᱚᱱᱟ ᱱᱚᱰᱮ ᱩᱫᱩᱜᱚᱜ-ᱟ᱾';
+
+  @override
+  String get savedCardsUnreachable =>
+      'ᱟᱢᱟᱜ ᱥᱟᱺᱪᱟᱣ ᱟᱠᱟᱱ ᱠᱟᱨᱰ ᱱᱤᱛᱚᱜ ᱞᱳᱰ ᱵᱟᱝ ᱦᱩᱭ ᱫᱟᱲᱮ ᱞᱮᱱᱟ᱾';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network ᱠᱟᱨᱰ, ᱢᱩᱪᱟᱹᱫ ᱮᱞ $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'ᱠᱟᱨᱰ, ᱢᱩᱪᱟᱹᱫ ᱮᱞ $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return '$date ᱨᱮ ᱚᱠᱛᱚ ᱪᱟᱵᱟᱜ-ᱟ';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'ᱱᱚᱶᱟ ᱠᱟᱨᱰ ᱚᱪᱚᱜᱟ?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'ᱛᱟᱭᱚᱢ ᱫᱷᱟᱣ ᱯᱮᱢᱮᱱᱴ ᱚᱠᱛᱚ ᱨᱮ ᱱᱚᱶᱟ ᱵᱟᱝ ᱩᱫᱩᱜᱚᱜ-ᱟ᱾ ᱚᱱ ᱚᱠᱛᱚ ᱟᱢ ᱱᱚᱶᱟ ᱫᱩᱦᱲᱟᱹ ᱥᱟᱺᱪᱟᱣ ᱫᱟᱲᱮᱭᱟᱜ-ᱟᱢ᱾';
+
+  @override
+  String get savedCardRemoved => 'ᱠᱟᱨᱰ ᱚᱪᱚᱜ ᱮᱱᱟ';
+
+  @override
+  String get supportTypingSlow =>
+      'ᱛᱮᱞᱟ ᱱᱤᱛᱚᱜ ᱦᱚᱸ ᱛᱮᱭᱟᱨ ᱦᱩᱭ ᱠᱟᱱᱟ᱾ ᱟᱨ ᱛᱤᱱᱟᱹᱜ ᱜᱟᱱ ᱥᱮᱠᱮᱱᱰ ᱛᱟᱸᱜᱤ ᱢᱮ᱾';
 }

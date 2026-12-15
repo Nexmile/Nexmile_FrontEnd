@@ -2477,4 +2477,57 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'विधिम् अनुसृत्य वयम् एतानि रक्षामः:';
+
+  @override
+  String get sponsoredLabel => 'विज्ञापनम्';
+
+  @override
+  String get paymentSettingsTitle => 'शुल्कदानस्य सेटिंग्स्';
+
+  @override
+  String get paymentPreferredHeading => 'प्रियः शुल्कदानविधिः';
+
+  @override
+  String get paymentPreferredHint =>
+      'निष्क्रमणे अयमेव विधिः पूर्वचयनितः भविष्यति। भवान् कस्मिन्नपि आदेशे एतं परिवर्तयितुं शक्नोति।';
+
+  @override
+  String get savedCardsHeading => 'रक्षितानि पत्रकाणि';
+
+  @override
+  String get savedCardsEmpty =>
+      'शुल्कदानसमये यानि पत्रकाणि भवान् रक्षति, तानि अत्र दृश्यन्ते।';
+
+  @override
+  String get savedCardsUnreachable =>
+      'इदानीं भवतः रक्षितानि पत्रकाणि आनेतुं न शक्यन्ते।';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network पत्रकम्, अन्तिमाङ्काः $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'पत्रकम्, अन्तिमाङ्काः $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return '$date पर्यन्तं वैधम्';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'एतत् पत्रकं निष्कासयतु?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'अग्रिमे शुल्कदाने एतत् न दर्शयिष्यते। तदा भवान् पुनः रक्षितुं शक्नोति।';
+
+  @override
+  String get savedCardRemoved => 'पत्रकं निष्कासितम्';
+
+  @override
+  String get supportTypingSlow =>
+      'उत्तरम् अद्यापि सज्जीक्रियते। कतिपयक्षणाः अधिकाः भवितुम् अर्हन्ति।';
 }

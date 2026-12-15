@@ -2485,4 +2485,57 @@ class AppLocalizationsKs extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'قانونٕ کِس مطابق چھِ أسؠ یِم تھاوان:';
+
+  @override
+  String get sponsoredLabel => 'اشتہار';
+
+  @override
+  String get paymentSettingsTitle => 'أدایگی سیٹِنگز';
+
+  @override
+  String get paymentPreferredHeading => 'پسندیدٕ أدایگی طریقہٕ';
+
+  @override
+  String get paymentPreferredHint =>
+      'چیک آؤٹس پؠٹھ آسہِ یہی طریقہٕ گۄڈٕ ژٲرِتھ۔ توہہِ ہیٚکِو یہ کُنہِ تہِ آرڈرس پؠٹھ بدلاوِتھ۔';
+
+  @override
+  String get savedCardsHeading => 'محفوظ کارڈ';
+
+  @override
+  String get savedCardsEmpty =>
+      'أدایگی کران وِزِ یِم کارڈ توہہِ محفوظ کرِو، تِم ییٚنہٕ یَتہِ ہاونہٕ۔';
+
+  @override
+  String get savedCardsUnreachable =>
+      'توہنٛدۍ محفوظ کارڈ ہیٚکۍ نہٕ وۄنۍ لوڈ گٔژھِتھ۔';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network کارڈ، آخری نمبر $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'کارڈ، آخری نمبر $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return 'میعاد $date تام';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'یہ کارڈ ہٹاوٕو؟';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'بێیہِ لٹہِ أدایگی کران وِزِ ہاونہٕ یِیہ نہٕ یہ۔ تمہِ وِزِ ہیٚکِو توہہِ یہ دوبارٕ محفوظ کٔرِتھ۔';
+
+  @override
+  String get savedCardRemoved => 'کارڈ آو ہٹاونہٕ';
+
+  @override
+  String get supportTypingSlow =>
+      'جواب چھُ وُنہِ تیار گژھان۔ بێیہِ کینٛہہ سیکنڈ ہیٚکن لگِتھ۔';
 }

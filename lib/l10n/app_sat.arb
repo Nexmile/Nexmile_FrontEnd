@@ -840,5 +840,19 @@
   "deleteAccountPermanent": "ᱱᱚᱶᱟ ᱫᱚ ᱫᱩᱦᱲᱟᱹ ᱨᱩᱣᱟᱲ ᱵᱟᱝ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ᱾ ᱡᱚᱛᱚ ᱯᱷᱳᱱ ᱠᱷᱚᱱ ᱥᱟᱭᱤᱱ ᱟᱩᱴ ᱦᱩᱭᱩᱜᱼᱟᱢ, ᱟᱨ ᱟᱢᱟᱜ ᱧᱩᱛᱩᱢ, ᱢᱚᱵᱟᱭᱤᱞ ᱱᱟᱢᱵᱟᱨ, ᱤᱢᱮᱞ, ᱴᱷᱤᱠᱱᱟ ᱟᱨ ᱵᱟᱪᱷᱟᱣ ᱠᱚ ᱢᱮᱴᱟᱣᱚᱜᱼᱟ᱾",
   "deleteAccountForfeit": "ᱟᱢᱟᱜ Nexmile ᱣᱟᱞᱮᱴ ᱨᱮ ᱢᱮᱱᱟᱜ {amount} ᱟᱫᱚᱜᱼᱟ᱾ ᱣᱟᱞᱮᱴ ᱨᱮᱭᱟᱜ ᱴᱟᱠᱟ ᱵᱮᱝᱠ ᱛᱮ ᱵᱟᱝ ᱠᱩᱞ ᱫᱟᱲᱮᱭᱟᱜᱼᱟ᱾",
   "deleteAccountForfeitConfirm": "ᱤᱧ ᱵᱩᱡᱷᱟᱹᱣ ᱮᱫᱟᱹᱧ ᱡᱮ {amount} ᱤᱧᱟᱜ ᱟᱫᱚᱜᱼᱟ",
-  "deleteAccountKept": "ᱟᱹᱭᱤᱱ ᱞᱮᱠᱟᱛᱮ ᱟᱞᱮ ᱱᱚᱶᱟ ᱠᱚ ᱫᱚᱦᱚ ᱟᱞᱮᱭᱟ:"
+  "deleteAccountKept": "ᱟᱹᱭᱤᱱ ᱞᱮᱠᱟᱛᱮ ᱟᱞᱮ ᱱᱚᱶᱟ ᱠᱚ ᱫᱚᱦᱚ ᱟᱞᱮᱭᱟ:",
+  "sponsoredLabel": "ᱥᱯᱚᱱᱥᱚᱨᱰ",
+  "paymentSettingsTitle": "ᱯᱮᱢᱮᱱᱴ ᱥᱮᱴᱤᱝᱥ",
+  "paymentPreferredHeading": "ᱠᱩᱥᱤᱭᱟᱜ ᱯᱮᱢᱮᱱᱴ ᱞᱮᱠᱟᱱ",
+  "paymentPreferredHint": "ᱪᱮᱠᱟᱣᱴ ᱨᱮ ᱱᱚᱶᱟ ᱜᱮ ᱢᱟᱲᱟᱝ ᱛᱮ ᱵᱟᱪᱷᱟᱣ ᱛᱟᱦᱮᱸᱭᱟ᱾ ᱡᱟᱦᱟᱸ ᱚᱰᱟᱨ ᱨᱮ ᱦᱚᱸ ᱟᱢ ᱱᱚᱶᱟ ᱵᱚᱫᱚᱞ ᱫᱟᱲᱮᱭᱟᱜ-ᱟᱢ᱾",
+  "savedCardsHeading": "ᱥᱟᱺᱪᱟᱣ ᱟᱠᱟᱱ ᱠᱟᱨᱰ",
+  "savedCardsEmpty": "ᱯᱮᱢᱮᱱᱴ ᱚᱠᱛᱚ ᱨᱮ ᱟᱢ ᱡᱟᱦᱟᱸ ᱠᱟᱨᱰ ᱥᱟᱺᱪᱟᱣ ᱟᱢ, ᱚᱱᱟ ᱱᱚᱰᱮ ᱩᱫᱩᱜᱚᱜ-ᱟ᱾",
+  "savedCardsUnreachable": "ᱟᱢᱟᱜ ᱥᱟᱺᱪᱟᱣ ᱟᱠᱟᱱ ᱠᱟᱨᱰ ᱱᱤᱛᱚᱜ ᱞᱳᱰ ᱵᱟᱝ ᱦᱩᱭ ᱫᱟᱲᱮ ᱞᱮᱱᱟ᱾",
+  "savedCardEnding": "{network} ᱠᱟᱨᱰ, ᱢᱩᱪᱟᱹᱫ ᱮᱞ {last4}",
+  "savedCardEndingPlain": "ᱠᱟᱨᱰ, ᱢᱩᱪᱟᱹᱫ ᱮᱞ {last4}",
+  "savedCardExpiry": "{date} ᱨᱮ ᱚᱠᱛᱚ ᱪᱟᱵᱟᱜ-ᱟ",
+  "savedCardRemoveTitle": "ᱱᱚᱶᱟ ᱠᱟᱨᱰ ᱚᱪᱚᱜᱟ?",
+  "savedCardRemoveMessage": "ᱛᱟᱭᱚᱢ ᱫᱷᱟᱣ ᱯᱮᱢᱮᱱᱴ ᱚᱠᱛᱚ ᱨᱮ ᱱᱚᱶᱟ ᱵᱟᱝ ᱩᱫᱩᱜᱚᱜ-ᱟ᱾ ᱚᱱ ᱚᱠᱛᱚ ᱟᱢ ᱱᱚᱶᱟ ᱫᱩᱦᱲᱟᱹ ᱥᱟᱺᱪᱟᱣ ᱫᱟᱲᱮᱭᱟᱜ-ᱟᱢ᱾",
+  "savedCardRemoved": "ᱠᱟᱨᱰ ᱚᱪᱚᱜ ᱮᱱᱟ",
+  "supportTypingSlow": "ᱛᱮᱞᱟ ᱱᱤᱛᱚᱜ ᱦᱚᱸ ᱛᱮᱭᱟᱨ ᱦᱩᱭ ᱠᱟᱱᱟ᱾ ᱟᱨ ᱛᱤᱱᱟᱹᱜ ᱜᱟᱱ ᱥᱮᱠᱮᱱᱰ ᱛᱟᱸᱜᱤ ᱢᱮ᱾"
 }

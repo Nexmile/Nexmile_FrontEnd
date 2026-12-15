@@ -169,6 +169,7 @@ class TopUp {
     required this.keyId,
     required this.amountPaise,
     this.currency = 'INR',
+    this.customerId,
   });
 
   /// Our id for the top-up, used to confirm it afterwards.
@@ -181,13 +182,22 @@ class TopUp {
   final int amountPaise;
   final String currency;
 
-  static TopUp fromJson(Map<String, dynamic> json) => TopUp(
-        id: asInt(json['id']),
-        gatewayOrderId: asString(json['razorpay_order_id']),
-        keyId: asString(json['razorpay_key_id']),
-        amountPaise: asInt(json['amount_paise']),
-        currency: asString(json['currency'], 'INR'),
-      );
+  /// Razorpay's `cust_...` id for this customer, when the server sends one.
+  /// Passed to the sheet, it is what makes saved cards appear there and lets
+  /// the customer save a new one.
+  final String? customerId;
+
+  static TopUp fromJson(Map<String, dynamic> json) {
+    final String customer = asString(json['customer_id']).trim();
+    return TopUp(
+      id: asInt(json['id']),
+      gatewayOrderId: asString(json['razorpay_order_id']),
+      keyId: asString(json['razorpay_key_id']),
+      amountPaise: asInt(json['amount_paise']),
+      currency: asString(json['currency'], 'INR'),
+      customerId: customer.isEmpty ? null : customer,
+    );
+  }
 }
 
 /// What Razorpay hands back after a successful payment, passed to the server

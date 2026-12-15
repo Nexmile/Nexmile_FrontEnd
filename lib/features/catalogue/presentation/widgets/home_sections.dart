@@ -22,12 +22,25 @@ class BannerCarousel extends StatefulWidget {
     super.key,
     required this.banners,
     required this.onTap,
+    this.onShown,
     this.fullBleed = false,
     this.height,
+    this.cardHeight = 168,
   });
 
   final List<HomeBanner> banners;
-  final ValueChanged<HomeBanner> onTap;
+
+  /// What tapping a banner does, or null when it goes nowhere this build can
+  /// open. A null banner is still drawn, still counted as seen, and simply
+  /// does not respond.
+  final VoidCallback? Function(HomeBanner banner) onTap;
+
+  /// A banner reached the screen: the first on arrival, then each page the
+  /// carousel turns to. For the impression count.
+  final ValueChanged<HomeBanner>? onShown;
+
+  /// The card form's height; the full-bleed form fills its parent.
+  final double cardHeight;
 
   /// Edge to edge with no corner radius, for the home hero where the banner is
   /// the header's background rather than a card sitting on the page.
@@ -54,6 +67,16 @@ class _BannerCarouselState extends State<BannerCarousel> {
   void initState() {
     super.initState();
     if (widget.banners.length > 1) _start();
+    // The first banner is on screen once the first frame is.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _shown(0);
+    });
+  }
+
+  void _shown(int i) {
+    if (i >= 0 && i < widget.banners.length) {
+      widget.onShown?.call(widget.banners[i]);
+    }
   }
 
   void _start() {
@@ -78,6 +101,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final AppLocalizations l10n = AppLocalizations.of(context);
 
     final Widget pager = SizedBox(
       height: widget.height,
@@ -93,7 +117,10 @@ class _BannerCarouselState extends State<BannerCarousel> {
             child: PageView.builder(
               controller: _pages,
               itemCount: widget.banners.length,
-              onPageChanged: (int i) => setState(() => _index = i),
+              onPageChanged: (int i) {
+                setState(() => _index = i);
+                _shown(i);
+              },
               itemBuilder: (BuildContext context, int i) {
                 final HomeBanner banner = widget.banners[i];
                 final Widget image = FoodImage(
@@ -104,19 +131,37 @@ class _BannerCarouselState extends State<BannerCarousel> {
                   radius: widget.fullBleed ? 0 : AppTheme.radiusLarge,
                 );
 
+                final Widget framed = widget.fullBleed
+                    ? image
+                    : ClipRRect(
+                        borderRadius:
+                            BorderRadius.circular(AppTheme.radiusLarge),
+                        child: image,
+                      );
                 final Widget tappable = Pressable(
-                  onTap:
-                      banner.action.isNone ? null : () => widget.onTap(banner),
+                  onTap: widget.onTap(banner),
                   child: Semantics(
-                    label: banner.altText,
+                    label: <String>[
+                      banner.label ?? l10n.offersTitle,
+                      if (banner.sponsored) l10n.sponsoredLabel,
+                    ].join(', '),
                     image: true,
-                    child: widget.fullBleed
-                        ? image
-                        : ClipRRect(
-                            borderRadius:
-                                BorderRadius.circular(AppTheme.radiusLarge),
-                            child: image,
-                          ),
+                    child: banner.sponsored
+                        ? Stack(
+                            fit: StackFit.passthrough,
+                            children: <Widget>[
+                              framed,
+                              // Required, not decoration: a paid banner says
+                              // so, legibly, wherever it is drawn. Bottom
+                              // corner, which the home header leaves clear.
+                              PositionedDirectional(
+                                end: widget.fullBleed ? 14 : 10,
+                                bottom: widget.fullBleed ? 26 : 10,
+                                child: const SponsoredTag(),
+                              ),
+                            ],
+                          )
+                        : framed,
                   ),
                 );
 
@@ -131,7 +176,11 @@ class _BannerCarouselState extends State<BannerCarousel> {
           ),
     );
 
-    if (widget.banners.length < 2) return pager;
+    if (widget.banners.length < 2) {
+      return widget.fullBleed
+          ? pager
+          : SizedBox(height: widget.cardHeight, child: pager);
+    }
 
     final Widget dots = Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -172,11 +221,42 @@ class _BannerCarouselState extends State<BannerCarousel> {
           )
         : Column(
             children: <Widget>[
-              SizedBox(height: 168, child: pager),
+              SizedBox(height: widget.cardHeight, child: pager),
               const SizedBox(height: 10),
               dots,
             ],
           );
+  }
+}
+
+/// "Sponsored", on every paid banner: small, grey on a dark pill, legible on
+/// any photograph.
+class SponsoredTag extends StatelessWidget {
+  const SponsoredTag({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return ExcludeSemantics(
+      // The banner's own label already says it.
+      child: Container(
+        key: const ValueKey<String>('sponsored-tag'),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.58),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Text(
+          l10n.sponsoredLabel,
+          style: const TextStyle(
+            color: Color(0xFFE8E8E8),
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            height: 1.3,
+          ),
+        ),
+      ),
+    );
   }
 }
 

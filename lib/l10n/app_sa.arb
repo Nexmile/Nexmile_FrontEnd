@@ -840,5 +840,19 @@
   "deleteAccountPermanent": "इदं पुनः परावर्तयितुं न शक्यते। सर्वेभ्यः चलभाषेभ्यः निर्गमनं भविष्यति, भवतः नाम, चलभाषसङ्ख्या, विद्युत्पत्रं, सङ्केताः अभिरुचयः च लोपयिष्यन्ते।",
   "deleteAccountForfeit": "भवतः Nexmile धनकोशे विद्यमानं {amount} नष्टं भविष्यति। धनकोशस्य धनम् अधिकोषं प्रति प्रेषयितुं न शक्यते।",
   "deleteAccountForfeitConfirm": "{amount} मम नष्टं भविष्यति इति अवगच्छामि",
-  "deleteAccountKept": "विधिम् अनुसृत्य वयम् एतानि रक्षामः:"
+  "deleteAccountKept": "विधिम् अनुसृत्य वयम् एतानि रक्षामः:",
+  "sponsoredLabel": "विज्ञापनम्",
+  "paymentSettingsTitle": "शुल्कदानस्य सेटिंग्स्",
+  "paymentPreferredHeading": "प्रियः शुल्कदानविधिः",
+  "paymentPreferredHint": "निष्क्रमणे अयमेव विधिः पूर्वचयनितः भविष्यति। भवान् कस्मिन्नपि आदेशे एतं परिवर्तयितुं शक्नोति।",
+  "savedCardsHeading": "रक्षितानि पत्रकाणि",
+  "savedCardsEmpty": "शुल्कदानसमये यानि पत्रकाणि भवान् रक्षति, तानि अत्र दृश्यन्ते।",
+  "savedCardsUnreachable": "इदानीं भवतः रक्षितानि पत्रकाणि आनेतुं न शक्यन्ते।",
+  "savedCardEnding": "{network} पत्रकम्, अन्तिमाङ्काः {last4}",
+  "savedCardEndingPlain": "पत्रकम्, अन्तिमाङ्काः {last4}",
+  "savedCardExpiry": "{date} पर्यन्तं वैधम्",
+  "savedCardRemoveTitle": "एतत् पत्रकं निष्कासयतु?",
+  "savedCardRemoveMessage": "अग्रिमे शुल्कदाने एतत् न दर्शयिष्यते। तदा भवान् पुनः रक्षितुं शक्नोति।",
+  "savedCardRemoved": "पत्रकं निष्कासितम्",
+  "supportTypingSlow": "उत्तरम् अद्यापि सज्जीक्रियते। कतिपयक्षणाः अधिकाः भवितुम् अर्हन्ति।"
 }

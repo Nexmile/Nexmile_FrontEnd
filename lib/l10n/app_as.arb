@@ -840,5 +840,19 @@
   "deleteAccountPermanent": "এইটো আৰু ঘূৰাই আনিব নোৱাৰি। প্ৰতিটো ফোনৰ পৰা আপুনি ছাইন আউট হ'ব, আৰু আপোনাৰ নাম, মোবাইল নম্বৰ, ইমেইল, ঠিকনা আৰু পছন্দ মচি পেলোৱা হ'ব।",
   "deleteAccountForfeit": "আপোনাৰ Nexmile ৱালেটত থকা {amount} আৰু ঘূৰাই নাপাব। ৱালেটৰ টকা বেংকলৈ উলিয়াব নোৱাৰি।",
   "deleteAccountForfeitConfirm": "মই বুজি পাইছোঁ, {amount} মই আৰু ঘূৰাই নাপাম",
-  "deleteAccountKept": "আইন অনুসৰি আমি এইবোৰ ৰাখোঁ:"
+  "deleteAccountKept": "আইন অনুসৰি আমি এইবোৰ ৰাখোঁ:",
+  "sponsoredLabel": "বিজ্ঞাপন",
+  "paymentSettingsTitle": "পৰিশোধৰ ছেটিংছ",
+  "paymentPreferredHeading": "পছন্দৰ পৰিশোধৰ মাধ্যম",
+  "paymentPreferredHint": "চেকআউটত এইটোৱেই আগতে বাছি থোৱা থাকিব। যিকোনো অৰ্ডাৰত আপুনি ইয়াক সলনি কৰিব পাৰে।",
+  "savedCardsHeading": "সাঁচি থোৱা কাৰ্ড",
+  "savedCardsEmpty": "পৰিশোধ কৰোঁতে আপুনি সাঁচি থোৱা কাৰ্ডবোৰ ইয়াত দেখা যাব।",
+  "savedCardsUnreachable": "আপোনাৰ সাঁচি থোৱা কাৰ্ডবোৰ এই মুহূৰ্তত ল'ড কৰিব পৰা নগ'ল।",
+  "savedCardEnding": "{network} কাৰ্ড, শেষৰ সংখ্যা {last4}",
+  "savedCardEndingPlain": "কাৰ্ড, শেষৰ সংখ্যা {last4}",
+  "savedCardExpiry": "ম্যাদ {date} লৈকে",
+  "savedCardRemoveTitle": "এই কাৰ্ডখন আঁতৰাব?",
+  "savedCardRemoveMessage": "পিছৰবাৰ পৰিশোধ কৰোঁতে এইখন দেখুওৱা নহ'ব। তেতিয়া আপুনি ইয়াক পুনৰ সাঁচি থ'ব পাৰিব।",
+  "savedCardRemoved": "কাৰ্ড আঁতৰোৱা হ'ল",
+  "supportTypingSlow": "উত্তৰ এতিয়াও প্ৰস্তুত হৈ আছে। আৰু কেইছেকেণ্ডমান লাগিব পাৰে।"
 }

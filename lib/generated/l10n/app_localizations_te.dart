@@ -2478,4 +2478,57 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'చట్ట ప్రకారం మేము వీటిని ఉంచుతాము:';
+
+  @override
+  String get sponsoredLabel => 'ప్రకటన';
+
+  @override
+  String get paymentSettingsTitle => 'చెల్లింపు సెట్టింగ్‌లు';
+
+  @override
+  String get paymentPreferredHeading => 'ఇష్టమైన చెల్లింపు విధానం';
+
+  @override
+  String get paymentPreferredHint =>
+      'చెక్అవుట్‌లో ఇదే ముందుగా ఎంచుకుని ఉంటుంది. ఏ ఆర్డర్‌లోనైనా మీరు దీన్ని మార్చవచ్చు.';
+
+  @override
+  String get savedCardsHeading => 'సేవ్ చేసిన కార్డ్‌లు';
+
+  @override
+  String get savedCardsEmpty =>
+      'చెల్లించేటప్పుడు మీరు సేవ్ చేసే కార్డ్‌లు ఇక్కడ కనిపిస్తాయి.';
+
+  @override
+  String get savedCardsUnreachable =>
+      'మీ సేవ్ చేసిన కార్డ్‌లను ప్రస్తుతం లోడ్ చేయలేకపోయాం.';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network కార్డ్, చివరి అంకెలు $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'కార్డ్, చివరి అంకెలు $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return '$date వరకు చెల్లుతుంది';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'ఈ కార్డ్‌ను తొలగించాలా?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'తదుపరిసారి చెల్లించేటప్పుడు ఇది కనిపించదు. అప్పుడు మీరు దీన్ని మళ్ళీ సేవ్ చేయవచ్చు.';
+
+  @override
+  String get savedCardRemoved => 'కార్డ్ తొలగించబడింది';
+
+  @override
+  String get supportTypingSlow =>
+      'సమాధానం ఇంకా సిద్ధమవుతోంది. మరికొన్ని సెకన్లు పట్టవచ్చు.';
 }

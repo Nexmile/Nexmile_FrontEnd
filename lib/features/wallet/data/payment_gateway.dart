@@ -93,24 +93,40 @@ class RazorpayGateway implements PaymentGateway {
       });
 
     try {
-      razorpay.open(<String, dynamic>{
-        'key': topUp.keyId,
-        'order_id': topUp.gatewayOrderId,
-        'amount': topUp.amountPaise,
-        'currency': topUp.currency,
-        'name': 'Nexmile',
-        'description': 'Add money to Nexmile wallet',
-        'prefill': <String, String>{
-          if (payer.name != null) 'name': payer.name!,
-          if (payer.email != null) 'email': payer.email!,
-          if (payer.phone != null) 'contact': payer.phone!,
-        },
-        'theme': <String, String>{'color': '#2C8B0D'},
-      });
+      razorpay.open(checkoutOptions(topUp, payer));
     } catch (_) {
       finish(const GatewayFailed());
     }
 
     return result.future;
   }
+
+  /// What the sheet is opened with.
+  ///
+  /// With the customer's `customer_id` the sheet lists their saved cards, and
+  /// `save: 1` lets it offer to save a new one. The consent is asked inside
+  /// the sheet: card data goes to Razorpay alone, never to Nexmile.
+  @visibleForTesting
+  static Map<String, dynamic> checkoutOptions(
+    TopUp topUp,
+    PayerDetails payer,
+  ) =>
+      <String, dynamic>{
+        'key': topUp.keyId,
+        'order_id': topUp.gatewayOrderId,
+        'amount': topUp.amountPaise,
+        'currency': topUp.currency,
+        'name': 'Nexmile',
+        'description': 'Add money to Nexmile wallet',
+        if (topUp.customerId != null) ...<String, dynamic>{
+          'customer_id': topUp.customerId,
+          'save': 1,
+        },
+        'prefill': <String, String>{
+          if (payer.name != null) 'name': payer.name!,
+          if (payer.email != null) 'email': payer.email!,
+          if (payer.phone != null) 'contact': payer.phone!,
+        },
+        'theme': <String, String>{'color': '#2C8B0D'},
+      };
 }

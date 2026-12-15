@@ -7,6 +7,7 @@ import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../generated/l10n/app_localizations.dart';
 import '../data/home_models.dart';
+import '../data/promotions_repository.dart';
 import '../data/storefront_models.dart';
 import '../state/storefront_controller.dart';
 import 'widgets/catalogue_widgets.dart';
@@ -35,9 +36,18 @@ class SearchTabState extends State<SearchTab> {
   final FocusNode _focus = FocusNode();
   Timer? _timer;
 
+  /// Banners sold for the top of search, asked for once per screen open.
+  List<HomeBanner> _promoted = const <HomeBanner>[];
+  late final PromotionsRepository _promotions =
+      context.read<PromotionsRepository>();
+  late final BannerImpressions _impressions = BannerImpressions(_promotions);
+
   @override
   void initState() {
     super.initState();
+    _promotions.placement('search').then((List<HomeBanner> banners) {
+      if (mounted && banners.isNotEmpty) setState(() => _promoted = banners);
+    });
     _controller.text = context.read<StorefrontController>().query;
     if (widget.startWithVoice) {
       // After the push settles, or the sheet fights the route transition.
@@ -49,6 +59,7 @@ class SearchTabState extends State<SearchTab> {
 
   @override
   void dispose() {
+    _impressions.flush();
     _timer?.cancel();
     _focus.dispose();
     _controller.dispose();
@@ -57,14 +68,8 @@ class SearchTabState extends State<SearchTab> {
 
   /// The cuisines the home screen already fetched, reused rather than
   /// re-requested — the customer arrived here from that very screen.
-  List<Cuisine> _cuisines(StorefrontController storefront) {
-    final HomeScreen? home = storefront.home;
-    if (home == null) return const <Cuisine>[];
-    for (final HomeSection section in home.sections) {
-      if (section is CuisineSection) return section.items;
-    }
-    return const <Cuisine>[];
-  }
+  List<Cuisine> _cuisines(StorefrontController storefront) =>
+      storefront.home?.cuisines ?? const <Cuisine>[];
 
   /// Dictates a query. The sheet returns the transcript, or null when the
   /// customer cancelled or nothing was heard — either way the field is left
@@ -78,6 +83,31 @@ class SearchTabState extends State<SearchTab> {
     _controller.text = spoken;
     context.read<StorefrontController>().runSearch(spoken);
     setState(() {});
+  }
+
+  /// A promoted banner's destination: the restaurant, or a search for the
+  /// cuisine. Counted as it opens, never instead of opening. Null when the
+  /// action does not resolve, which leaves the banner drawn but not tappable.
+  VoidCallback? _followBanner(HomeBanner banner) {
+    final BannerTarget? target = banner.action
+        .resolve(_cuisines(context.read<StorefrontController>()));
+    if (target == null) return null;
+    return () {
+      _promotions.click(banner.id);
+      switch (target) {
+        case RestaurantTarget(:final String id):
+          Navigator.of(context).pushNamed(
+            AppRoutes.restaurant,
+            arguments: RestaurantArgs(restaurantId: id),
+          );
+        case CuisineTarget(:final Cuisine cuisine):
+          // By name, as the cuisine grid searches: a slug is not words.
+          _timer?.cancel();
+          _controller.text = cuisine.name;
+          context.read<StorefrontController>().runSearch(cuisine.name);
+          setState(() {});
+      }
+    };
   }
 
   void _onChanged(String value) {
@@ -145,6 +175,18 @@ class SearchTabState extends State<SearchTab> {
             const LinearProgressIndicator(minHeight: 2)
           else
             const SizedBox(height: 2),
+          // The `search` slot, above the results.
+          if (_promoted.isNotEmpty)
+            Padding(
+              key: const ValueKey<String>('search-promoted'),
+              padding: const EdgeInsets.only(top: 8, bottom: 4),
+              child: BannerCarousel(
+                banners: _promoted,
+                onTap: _followBanner,
+                onShown: _impressions.seen,
+                cardHeight: 112,
+              ),
+            ),
           Expanded(
             child: Builder(
               builder: (BuildContext context) {

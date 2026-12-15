@@ -15,6 +15,8 @@ import 'package:nexmile/app.dart';
 import 'package:provider/provider.dart';
 import 'package:nexmile/core/constants/app_assets.dart';
 import 'package:nexmile/core/localization/app_language.dart';
+import 'package:nexmile/core/motion/pressable.dart';
+import 'package:nexmile/features/wallet/data/payment_settings.dart';
 import 'package:nexmile/core/network/api_client.dart';
 import 'package:nexmile/core/network/api_exception.dart';
 import 'package:nexmile/core/network/image_disk_cache.dart';
@@ -85,6 +87,9 @@ import 'package:nexmile/features/profile/user_photo.dart';
 import 'package:nexmile/features/wallet/data/payment_gateway.dart';
 import 'package:nexmile/features/wallet/data/wallet_models.dart';
 import 'package:nexmile/core/push/open_chat.dart';
+import 'package:nexmile/features/catalogue/data/promotions_repository.dart';
+import 'package:nexmile/features/catalogue/presentation/widgets/home_sections.dart'
+    show BannerCarousel;
 import 'package:nexmile/features/rider_chat/data/rider_chat_models.dart';
 import 'package:nexmile/features/rider_chat/data/rider_chat_repository.dart';
 import 'package:nexmile/features/rider_chat/presentation/rider_chat_screen.dart';
@@ -653,6 +658,7 @@ Future<void> _pumpApp(
   SupportRepository? supportRepository,
   SupportVoice? supportVoice,
   RiderChatRepository? riderChatRepository,
+  PromotionsRepository? promotionsRepository,
 }) async {
   final PreferencesService preferences = await _prefs(seed);
   _authRepo = repository ?? FakeAuthRepository();
@@ -685,8 +691,33 @@ Future<void> _pumpApp(
       supportIsDemo: supportRepository is DemoSupportRepository,
       supportVoice: supportVoice,
       riderChatRepository: riderChatRepository ?? FakeRiderChatRepository(),
+      promotionsRepository: promotionsRepository ?? const NoPromotions(),
     ),
   );
+}
+
+/// Promotions as the server answers them, and every count the app sent.
+class FakePromotions implements PromotionsRepository {
+  FakePromotions([Map<String, List<HomeBanner>>? slots])
+      : slots = slots ?? <String, List<HomeBanner>>{};
+
+  final Map<String, List<HomeBanner>> slots;
+  final List<String> asked = <String>[];
+  final List<List<int>> impressionCalls = <List<int>>[];
+  final List<int> clicks = <int>[];
+
+  @override
+  Future<List<HomeBanner>> placement(String placement, {String? cuisine}) async {
+    asked.add(placement);
+    return slots[placement] ?? const <HomeBanner>[];
+  }
+
+  @override
+  Future<void> impressions(Iterable<int> bannerIds) async =>
+      impressionCalls.add(bannerIds.toList());
+
+  @override
+  Future<void> click(int bannerId) async => clicks.add(bannerId);
 }
 
 /// The chat with the delivery partner, as the server keeps it: messages in
@@ -2046,7 +2077,8 @@ void main() {
       final FakeAuthRepository repo = await openProfile(tester);
 
       expect(find.byType(ProfileScreen), findsOneWidget);
-      expect(repo.profileCount, 1);
+      // The storefront's, once per launch, then the screen's own.
+      expect(repo.profileCount, 2);
       expect(find.text('Profile'), findsWidgets);
     });
 
@@ -2123,7 +2155,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Try again'), findsNothing);
-      expect(repo.profileCount, 2);
+      // The storefront's at launch, the screen's, and the retry.
+      expect(repo.profileCount, 3);
     });
 
     testWidgets('a dead session bounces back to sign-in',
@@ -3548,6 +3581,51 @@ void main() {
       expect(real.isNone, isFalse);
     });
 
+    test('a banner opens only an action that resolves', () {
+      const List<Cuisine> rail = <Cuisine>[
+        Cuisine(slug: 'biryani', name: 'Biryani', imageUrl: null),
+      ];
+      BannerTarget? target(Object? action) =>
+          BannerAction.fromJson(action).resolve(rail);
+      Map<String, dynamic> action(String type, String value) =>
+          <String, dynamic>{'type': type, 'value': value};
+
+      // The six live home banners, typed by hand with the word as the value.
+      expect(target(action('restaurant', 'none')), isNull);
+      expect(target(action('cuisine', 'none')), isNull);
+      expect(target(action('collection', 'none')), isNull);
+      // No action at all is valid, and means none.
+      expect(target(null), isNull);
+      expect(target(<String, dynamic>{'type': 'none'}), isNull);
+      // Ids that cannot be a restaurant, a cuisine the storefront does not
+      // list, and destinations the app has no screen for.
+      expect(target(action('restaurant', '0')), isNull);
+      expect(target(action('restaurant', 'r1')), isNull);
+      expect(target(action('cuisine', 'pasta')), isNull);
+      expect(target(action('collection', 'under-250')), isNull);
+      expect(target(action('url', 'https://nexmile.in')), isNull);
+
+      expect((target(action('restaurant', '12'))! as RestaurantTarget).id,
+          '12');
+      expect((target(action('restaurant', ' 12 '))! as RestaurantTarget).id,
+          '12');
+      expect(
+        (target(action('cuisine', 'biryani'))! as CuisineTarget).cuisine.name,
+        'Biryani',
+      );
+    });
+
+    test('alt text of "-" is not a label', () {
+      String? label(Object? alt) => HomeBanner.fromJson(
+            <String, dynamic>{'id': 1, 'alt_text': alt},
+          ).label;
+      expect(label('-'), isNull);
+      expect(label('  '), isNull);
+      expect(label(null), isNull);
+      expect(label('Biryani week'), 'Biryani week');
+      expect(label('बिरयानी सप्ताह'), 'बिरयानी सप्ताह');
+    });
+
     test('unavailable items decode from names or from objects', () {
       Cart cart(Object? raw) => Cart.fromJson(<String, dynamic>{
             'id': 1,
@@ -4635,6 +4713,250 @@ void main() {
       await _settleSplash(tester);
     }
 
+    test('banners say whether they are paid, and banner_top is a section', () {
+      final HomeScreen home = HomeScreen.fromJson(<String, dynamic>{
+        'sections': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'type': 'banner_top',
+            'items': <Map<String, dynamic>>[
+              <String, dynamic>{'id': 7, 'sponsored': true},
+            ],
+          },
+          <String, dynamic>{
+            'type': 'banners',
+            'items': <Map<String, dynamic>>[
+              <String, dynamic>{'id': 8, 'sponsored': false},
+            ],
+          },
+        ],
+      }, const <String, dynamic>{});
+      final BannerTopSection top = home.sections.first as BannerTopSection;
+      expect(top.items.single.sponsored, isTrue);
+      final BannerSection rail = home.sections.last as BannerSection;
+      expect(rail.items.single.sponsored, isFalse);
+    });
+
+    testWidgets('a paid banner says Sponsored; a house one does not',
+        (WidgetTester tester) async {
+      final FakeStorefrontRepository repo = FakeStorefrontRepository()
+        ..homePayload = <String, dynamic>{
+          'sections': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'type': 'banners',
+              'items': <Map<String, dynamic>>[
+                <String, dynamic>{
+                  'id': 12,
+                  'alt_text': 'Biryani week',
+                  'sponsored': true,
+                },
+              ],
+            },
+            <String, dynamic>{
+              'type': 'banner_top',
+              'items': <Map<String, dynamic>>[
+                <String, dynamic>{'id': 13, 'sponsored': false},
+              ],
+            },
+          ],
+        };
+      await openStore(tester, repository: repo);
+
+      // The header banner is paid, so it carries the label.
+      expect(find.byKey(const ValueKey<String>('sponsored-tag')),
+          findsOneWidget);
+      expect(find.text('Sponsored'), findsOneWidget);
+      // banner_top is drawn above everything else, and is a house banner.
+      expect(find.byKey(const ValueKey<String>('home-banner-top')),
+          findsOneWidget);
+    });
+
+    testWidgets('an empty slot draws nothing at all, and counts nothing',
+        (WidgetTester tester) async {
+      // What production answers today: { "data": [] } for every new slot,
+      // and an empty banner_top on home.
+      final FakePromotions promotions = FakePromotions();
+      final FakeStorefrontRepository repo = FakeStorefrontRepository()
+        ..homePayload = <String, dynamic>{
+          'sections': <Map<String, dynamic>>[
+            <String, dynamic>{'type': 'banner_top', 'items': <Object>[]},
+          ],
+        };
+      _useTallPhone(tester);
+      await _pumpApp(
+        tester,
+        seed: _languageChosen,
+        session: _testSession(),
+        storefrontRepository: repo,
+        promotionsRepository: promotions,
+      );
+      await _settleSplash(tester);
+      expect(find.byKey(const ValueKey<String>('home-banner-top')),
+          findsNothing);
+
+      _nav(tester).pushNamed(AppRoutes.search);
+      await tester.pumpAndSettle();
+      expect(promotions.asked, <String>['search']);
+      // No banner, no placeholder, no reserved space.
+      expect(find.byKey(const ValueKey<String>('search-promoted')),
+          findsNothing);
+      expect(find.byType(BannerCarousel), findsNothing);
+      await tester.pump(const Duration(seconds: 11));
+      expect(promotions.impressionCalls, isEmpty);
+    });
+
+    testWidgets('search shows its promoted slot and counts it once',
+        (WidgetTester tester) async {
+      final FakePromotions promotions = FakePromotions(
+        <String, List<HomeBanner>>{
+          'search': <HomeBanner>[
+            HomeBanner.fromJson(<String, dynamic>{
+              'id': 21,
+              'alt_text': 'Nowsin Biriyani',
+              'sponsored': true,
+              'action': <String, dynamic>{'type': 'restaurant', 'value': '7'},
+            }),
+          ],
+        },
+      );
+      _useTallPhone(tester);
+      await _pumpApp(
+        tester,
+        seed: _languageChosen,
+        session: _testSession(),
+        promotionsRepository: promotions,
+      );
+      await _settleSplash(tester);
+      _nav(tester).pushNamed(AppRoutes.search);
+      await tester.pumpAndSettle();
+
+      expect(promotions.asked, <String>['search']);
+      expect(find.byKey(const ValueKey<String>('search-promoted')),
+          findsOneWidget);
+      expect(find.text('Sponsored'), findsOneWidget);
+
+      // Counted once for the screen, not per frame.
+      expect(promotions.impressionCalls, isEmpty);
+      await tester.pump(const Duration(seconds: 11));
+      expect(promotions.impressionCalls, <List<int>>[<int>[21]]);
+      await tester.pump(const Duration(seconds: 11));
+      expect(promotions.impressionCalls, hasLength(1));
+
+      // A tap counts, and still opens the restaurant.
+      await tester.tap(find.byKey(const ValueKey<String>('search-promoted')));
+      await tester.pumpAndSettle();
+      expect(promotions.clicks, <int>[21]);
+      expect(find.byType(RestaurantScreen), findsOneWidget);
+    });
+
+    testWidgets('a banner whose action does not resolve is drawn, and does '
+        'nothing', (WidgetTester tester) async {
+      // One of the live home banners, as the admin form saved it.
+      final FakePromotions promotions = FakePromotions();
+      final FakeStorefrontRepository repo = FakeStorefrontRepository()
+        ..homePayload = <String, dynamic>{
+          'sections': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'type': 'banner_top',
+              'items': <Map<String, dynamic>>[
+                <String, dynamic>{
+                  'id': 13,
+                  'alt_text': '-',
+                  'sponsored': false,
+                  'action': <String, dynamic>{
+                    'type': 'restaurant',
+                    'value': 'none',
+                  },
+                },
+              ],
+            },
+          ],
+        };
+      _useTallPhone(tester);
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await _pumpApp(
+        tester,
+        seed: _languageChosen,
+        session: _testSession(),
+        storefrontRepository: repo,
+        promotionsRepository: promotions,
+      );
+      await _settleSplash(tester);
+
+      final Finder top = find.descendant(
+        of: find.byKey(const ValueKey<String>('home-banner-top')),
+        matching: find.byType(BannerCarousel),
+      );
+      expect(top, findsOneWidget);
+      // "-" is not read out; the carousel's own heading is.
+      expect(find.bySemanticsLabel(RegExp('Offers for you')), findsOneWidget);
+
+      await tester.tap(top, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.byType(RestaurantScreen), findsNothing);
+      expect(promotions.clicks, isEmpty);
+      semantics.dispose();
+    });
+
+    testWidgets('a cuisine banner shows that cuisine, and a second tap keeps '
+        'it', (WidgetTester tester) async {
+      final FakePromotions promotions = FakePromotions();
+      final FakeStorefrontRepository repo = FakeStorefrontRepository()
+        ..homePayload = <String, dynamic>{
+          'sections': <Map<String, dynamic>>[
+            // The header banner, which stays on screen through a filter.
+            <String, dynamic>{
+              'type': 'banners',
+              'items': <Map<String, dynamic>>[
+                <String, dynamic>{
+                  'id': 14,
+                  'alt_text': 'Biryani week',
+                  'sponsored': false,
+                  'action': <String, dynamic>{
+                    'type': 'cuisine',
+                    'value': 'biryani',
+                  },
+                },
+              ],
+            },
+            <String, dynamic>{
+              'type': 'cuisines',
+              'items': <Map<String, dynamic>>[
+                <String, dynamic>{'slug': 'biryani', 'name': 'Biryani'},
+              ],
+            },
+          ],
+        };
+      _useTallPhone(tester);
+      await _pumpApp(
+        tester,
+        seed: _languageChosen,
+        session: _testSession(),
+        storefrontRepository: repo,
+        promotionsRepository: promotions,
+      );
+      await _settleSplash(tester);
+
+      // Called directly: the address and search bar sit over the header.
+      VoidCallback? bannerTap() => tester
+          .widget<Pressable>(find
+              .descendant(
+                of: find.byType(BannerCarousel),
+                matching: find.byType(Pressable),
+              )
+              .first)
+          .onTap;
+
+      bannerTap()!();
+      await tester.pumpAndSettle();
+      expect(repo.lastFilters.cuisines, <String>{'biryani'});
+      expect(promotions.clicks, <int>[14]);
+
+      // Again: the cuisine stays on rather than toggling off.
+      bannerTap()!();
+      await tester.pumpAndSettle();
+      expect(repo.lastFilters.cuisines, <String>{'biryani'});
+    });
+
     testWidgets('nearby restaurants come from the API',
         (WidgetTester tester) async {
       await openStore(tester);
@@ -5049,6 +5371,23 @@ void main() {
       await controller.signOut();
       expect(devices.unregistered, <String>['token-1']);
       expect(controller.isSignedIn, isFalse);
+      controller.dispose();
+    });
+
+    test('a profile refresh does not register the device again', () async {
+      // main.dart registers a restored session at launch, and the storefront
+      // refreshes the profile on every launch. That is not a sign-in.
+      final FakePushService push = FakePushService(initial: 'token-1');
+      final FakeDeviceRepository devices = FakeDeviceRepository();
+      final AuthController controller = AuthController(
+        repository: FakeAuthRepository(),
+        tokenStore: InMemoryTokenStore(_testSession()),
+        initialSession: _testSession(),
+        deviceRegistrar: DeviceRegistrar(push: push, repository: devices),
+      );
+
+      expect(await controller.loadProfile(), isNull);
+      expect(devices.registered, isEmpty);
       controller.dispose();
     });
   });
@@ -6966,10 +7305,44 @@ void main() {
       expect(user('https://cdn.test/a/1.jpg').avatarUrl, 'https://cdn.test/a/1.jpg');
       expect(user(null).avatarUrl, isNull);
       expect(user('  ').avatarUrl, isNull);
-      // Kept with the session, so the photo is there on the next launch.
+      // Never kept with the session: image links expire, and the backend
+      // asks that none is stored and reused. The storefront fetches it.
+      expect(user('https://cdn.test/a/1.jpg').encode(),
+          isNot(contains('avatar_url')));
+      // One saved by an older build is ignored.
       expect(
-        AuthUser.decode(user('https://cdn.test/a/1.jpg').encode())?.avatarUrl,
-        'https://cdn.test/a/1.jpg',
+        AuthUser.decode(
+          '{"id":1,"name":"Priya","avatar_url":"https://cdn.test/a/1.jpg"}',
+        )?.avatarUrl,
+        isNull,
+      );
+    });
+
+    testWidgets('a restored session gets its photo from the server',
+        (WidgetTester tester) async {
+      _useTallPhone(tester);
+      final FakeAuthRepository repo = FakeAuthRepository()
+        ..profileUser = const AuthUser(
+          id: 42,
+          name: 'Priya Kumar',
+          role: UserRole.customer,
+          status: UserStatus.active,
+          avatarUrl: 'https://cdn.test/a/fresh.jpg',
+        );
+      await _pumpApp(
+        tester,
+        seed: _languageChosen,
+        repository: repo,
+        session: _testSession(),
+      );
+      await _settleSplash(tester);
+
+      // Once, on the storefront's first load.
+      expect(repo.profileCount, 1);
+      expect(_controller.user?.avatarUrl, 'https://cdn.test/a/fresh.jpg');
+      expect(
+        tester.widget<UserPhoto>(find.byType(UserPhoto).first).url,
+        'https://cdn.test/a/fresh.jpg',
       );
     });
 
@@ -6994,6 +7367,112 @@ void main() {
       expect(find.byKey(const ValueKey<String>('user-photo')), findsOneWidget);
       // The test server answers every image with a 404.
       expect(find.text('Q'), findsOneWidget);
+    });
+  });
+
+  group('payment settings', () {
+    Future<FakeWalletRepository> openSettings(
+      WidgetTester tester, {
+      FakeWalletRepository? wallet,
+    }) async {
+      _useTallPhone(tester);
+      final FakeWalletRepository repo = wallet ?? FakeWalletRepository();
+      await _pumpApp(
+        tester,
+        seed: _languageChosen,
+        session: _testSession(),
+        walletRepository: repo,
+      );
+      await _settleSplash(tester);
+      _nav(tester).pushNamed(AppRoutes.paymentSettings);
+      await tester.pumpAndSettle();
+      return repo;
+    }
+
+    testWidgets('cash-only hides saved cards; the preferred way to pay is '
+        'saved', (WidgetTester tester) async {
+      final FakeWalletRepository wallet = await openSettings(tester);
+
+      expect(find.text('Preferred way to pay'), findsOneWidget);
+      // No card can be saved on a cash-only deployment, so no section.
+      expect(find.text('Saved cards'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey<String>('pay-default-cod')));
+      await tester.pumpAndSettle();
+      expect(wallet.defaultsSet, <String>['cod']);
+    });
+
+    testWidgets('unreachable cards offer a retry, not "none saved"',
+        (WidgetTester tester) async {
+      final FakeWalletRepository wallet = await openSettings(
+        tester,
+        wallet: FakeWalletRepository()
+          ..settings = const PaymentSettings(
+            savedCardsAvailable: true,
+            savedCardsReachable: false,
+            savedCards: <SavedCard>[],
+            availableMethods: <String>['cod', 'wallet', 'card'],
+          ),
+      );
+
+      expect(find.byKey(const ValueKey<String>('saved-cards-unreachable')),
+          findsOneWidget);
+      expect(
+        find.text('Cards you choose to save while paying will appear here.'),
+        findsNothing,
+      );
+      final int reads = wallet.settingsReads;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(wallet.settingsReads, reads + 1);
+    });
+
+    testWidgets('a saved card is forgotten after confirming',
+        (WidgetTester tester) async {
+      final FakeWalletRepository wallet = await openSettings(
+        tester,
+        wallet: FakeWalletRepository()
+          ..settings = const PaymentSettings(
+            savedCardsAvailable: true,
+            savedCardsReachable: true,
+            savedCards: <SavedCard>[
+              SavedCard(
+                id: 'token_Ks9x',
+                last4: '4242',
+                network: 'Visa',
+                issuer: 'HDFC',
+                expiryMonth: 12,
+                expiryYear: 2028,
+              ),
+            ],
+            availableMethods: <String>['cod', 'wallet', 'card'],
+          ),
+      );
+
+      expect(find.text('Visa ending in 4242'), findsOneWidget);
+      expect(find.text('HDFC · Expires 12/28'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Remove'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+          find.byKey(const ValueKey<String>('saved-card-remove-confirm')));
+      await tester.pumpAndSettle();
+
+      expect(wallet.cardsRemoved, <String>['token_Ks9x']);
+      expect(find.text('Visa ending in 4242'), findsNothing);
+      expect(find.text('Card removed'), findsOneWidget);
+    });
+
+    testWidgets('cash on delivery as the preferred way leaves the wallet off',
+        (WidgetTester tester) async {
+      _useTallPhone(tester);
+      final FakeWalletRepository wallet = FakeWalletRepository(balance: 100);
+      wallet.settings = wallet.settings.copyWith(defaultMethod: () => 'cod');
+      await _openCart(tester, wallet: wallet);
+
+      // A balance is there, but the customer asked to pay cash first.
+      expect(find.text('Wallet + cash'), findsNothing);
+      expect(find.text('Cash on delivery'), findsOneWidget);
     });
   });
 
@@ -7505,6 +7984,45 @@ void main() {
       })!;
       expect(pick.orderId, 10432);
       expect(pick.title, 'NX10432 · Anjappar');
+      // An offer from before the order fields: a chip, as it always was.
+      expect(pick.isOrderCard, isFalse);
+
+      // The live shape: every fact as its own field, all of them optional.
+      final SupportAction live = SupportAction.fromJson(<String, dynamic>{
+        'code': 'select_order',
+        'order_id': '7',
+        'title': 'kishore food',
+        'detail': 'Ready · 2 Sep, 6:48 pm · NX260902QGN2',
+        'status': 'ready_for_pickup',
+        'status_label': 'Ready',
+        'order_number': 'NX260902QGN2',
+        'amount': '₹219',
+        'placed_at': '2026-09-02T18:48:35+05:30',
+        'label': 'kishore food · Ready · 2 Sep, 6:48 pm · NX260902QGN2',
+      })!;
+      expect(live.isOrderCard, isTrue);
+      expect(live.orderId, 7);
+      expect(live.detail, 'Ready · 2 Sep, 6:48 pm · NX260902QGN2');
+      expect(live.statusLabel, 'Ready');
+      expect(live.amount, '₹219');
+      // Kept with the thread on the phone, and read back the same.
+      final SupportAction kept = SupportAction.fromJson(live.toJson())!;
+      expect(kept.detail, live.detail);
+      expect(kept.status, 'ready_for_pickup');
+      expect(kept.orderNumber, 'NX260902QGN2');
+      // status is null, not "", when the server does not know it.
+      final SupportAction unknown = SupportAction.fromJson(<String, dynamic>{
+        'code': 'select_order',
+        'order_id': '8',
+        'title': 'kishore food',
+        'status': null,
+        'status_label': 'Placed',
+        'amount': null,
+        'label': 'kishore food · Placed',
+      })!;
+      expect(unknown.status, isNull);
+      expect(unknown.amount, isNull);
+      expect(unknown.isOrderCard, isTrue);
 
       // A first name only, and only on a person.
       final SupportMessage agent = SupportMessage.fromJson(<String, dynamic>{
@@ -8048,11 +8566,16 @@ void main() {
       await _askSupport(tester, 'where is my order');
       expect(find.text('You have two orders on the way. Which one?'),
           findsOneWidget);
-      // The label alone: the server's finished, translated text. The bare
-      // restaurant name is not stacked above it as well.
-      expect(find.text('The Anjappar Chettinad order'), findsOneWidget);
-      expect(find.text('The Saravana Bhavan order'), findsOneWidget);
-      expect(find.text('Anjappar Chettinad'), findsNothing);
+      // A card each: the restaurant and amount, then the server's own line,
+      // whole. The one-line label is not shown as well.
+      expect(find.text('Anjappar Chettinad'), findsOneWidget);
+      expect(find.text('₹429'), findsOneWidget);
+      expect(find.text('On the way · 7:12 pm · NX261128V1C6'), findsOneWidget);
+      expect(find.text('Saravana Bhavan'), findsOneWidget);
+      expect(
+        find.text('Anjappar Chettinad · On the way · 7:12 pm · NX261128V1C6'),
+        findsNothing,
+      );
 
       await tester.tap(
         find.byKey(const ValueKey<String>('support-action-select_order-2')),
@@ -8161,6 +8684,67 @@ void main() {
       expect(find.byKey(const ValueKey<String>('support-notice')), findsNothing);
     });
 
+    testWidgets('a long wait changes its words rather than its dots',
+        (WidgetTester tester) async {
+      _useTallPhone(tester);
+      // Seven polls of two seconds: past the ten-second mark.
+      final _RecordingSupport support = _RecordingSupport(pollsBeforeReply: 7);
+      await _pumpApp(
+        tester,
+        seed: _languageChosen,
+        session: _testSession(),
+        supportRepository: support,
+      );
+      await _settleSplash(tester);
+      _nav(tester).pushNamed(AppRoutes.support);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('support-composer')),
+        'hello',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey<String>('support-send')));
+      await tester.pump();
+      expect(find.text('AI assistant is typing…'), findsOneWidget);
+
+      for (int i = 0; i < 5; i++) {
+        await tester.pump(const Duration(seconds: 2));
+      }
+      await tester.pump();
+      // Still the assistant's, in the same place, in other words.
+      expect(find.byKey(const ValueKey<String>('support-typing')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('support-typing-slow')),
+          findsOneWidget);
+      expect(find.text('AI assistant is typing…'), findsNothing);
+
+      for (int i = 0; i < 3; i++) {
+        await tester.pump(const Duration(seconds: 2));
+      }
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey<String>('support-typing')),
+          findsNothing);
+      expect(find.textContaining('This is a demo answer'), findsOneWidget);
+    });
+
+    test('server speech is off unless the config says so', () {
+      expect(
+        SupportInfo.fromJson(<String, dynamic>{
+          'support': <String, dynamic>{'speech_enabled': true},
+        }).speechEnabled,
+        isTrue,
+      );
+      expect(
+        SupportInfo.fromJson(<String, dynamic>{
+          'support': <String, dynamic>{'speech_enabled': false},
+        }).speechEnabled,
+        isFalse,
+      );
+      // Missing is false, a normal state.
+      expect(SupportInfo.fromJson(<String, dynamic>{}).speechEnabled, isFalse);
+    });
+
     testWidgets('a thread closed in the meantime shows as closed',
         (WidgetTester tester) async {
       await askWhichOrder(tester, <int>[409]);
@@ -8189,20 +8773,23 @@ void main() {
           find.byKey(const ValueKey<String>('support-action-select_order-2'));
       final Finder first =
           find.byKey(const ValueKey<String>('support-action-select_order-1'));
-      OutlinedButton button(Finder f) => tester.widget<OutlinedButton>(
-            find.descendant(of: f, matching: find.byType(OutlinedButton)),
+      InkWell button(Finder f) => tester.widget<InkWell>(
+            find.descendant(of: f, matching: find.byType(InkWell)),
           );
-      expect(button(first).onPressed, isNotNull);
+      expect(button(first).onTap, isNotNull);
 
       await tester.tap(second);
       await tester.pump();
       // The tap registered, visibly: a tick on it, and no second pick.
       expect(
-        find.descendant(of: second, matching: find.byIcon(Icons.check_rounded)),
+        find.descendant(
+          of: second,
+          matching: find.byIcon(Icons.check_circle_rounded),
+        ),
         findsOneWidget,
       );
-      expect(button(first).onPressed, isNull);
-      expect(button(second).onPressed, isNull);
+      expect(button(first).onTap, isNull);
+      expect(button(second).onTap, isNull);
       await tester.tap(first, warnIfMissed: false);
       await tester.pump();
       expect(support.selected, <int>[2]);
@@ -8234,13 +8821,13 @@ void main() {
       await tester.pumpAndSettle();
       // Not this customer's order: the note says so, and the other order
       // can still be picked.
-      final OutlinedButton first = tester.widget<OutlinedButton>(
+      final InkWell first = tester.widget<InkWell>(
         find.descendant(
           of: find.byKey(const ValueKey<String>('support-action-select_order-1')),
-          matching: find.byType(OutlinedButton),
+          matching: find.byType(InkWell),
         ),
       );
-      expect(first.onPressed, isNotNull);
+      expect(first.onTap, isNotNull);
     });
 
     Future<void> openChatAbout(

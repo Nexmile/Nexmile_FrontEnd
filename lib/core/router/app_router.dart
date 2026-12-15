@@ -23,6 +23,7 @@ import '../../features/language/language_screen.dart';
 import '../../features/permissions/permission_onboarding.dart';
 import '../../features/permissions/permissions_screen.dart';
 import '../../features/profile/devices_screen.dart';
+import '../../features/wallet/presentation/payment_settings_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/rider_chat/presentation/rider_chat_screen.dart';
 import '../../features/shell/app_shell.dart';
@@ -60,6 +61,7 @@ class AppRoutes {
 
   /// Balance, add money, and history.
   static const String wallet = '/wallet';
+  static const String paymentSettings = '/payment-settings';
 
   /// Pushed from the header search field rather than living in the tab bar.
   static const String search = '/search';
@@ -326,6 +328,8 @@ class AppRouter {
 
       case AppRoutes.devices:
         return _slideRoute(const DevicesScreen(), settings);
+      case AppRoutes.paymentSettings:
+        return _slideRoute(const PaymentSettingsScreen(), settings);
 
       case AppRoutes.coupons:
         return _slideRoute(const CouponsScreen(), settings);

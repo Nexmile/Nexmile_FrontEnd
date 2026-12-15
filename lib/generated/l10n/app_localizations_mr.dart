@@ -2473,4 +2473,57 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'कायद्यानुसार आम्ही हे ठेवतो:';
+
+  @override
+  String get sponsoredLabel => 'जाहिरात';
+
+  @override
+  String get paymentSettingsTitle => 'पेमेंट सेटिंग्ज';
+
+  @override
+  String get paymentPreferredHeading => 'पसंतीची पेमेंट पद्धत';
+
+  @override
+  String get paymentPreferredHint =>
+      'चेकआउटमध्ये हीच पद्धत आधीच निवडलेली असेल. कोणत्याही ऑर्डरवर तुम्ही ती बदलू शकता.';
+
+  @override
+  String get savedCardsHeading => 'जतन केलेली कार्ड्स';
+
+  @override
+  String get savedCardsEmpty =>
+      'पेमेंट करताना तुम्ही जतन केलेली कार्ड्स इथे दिसतील.';
+
+  @override
+  String get savedCardsUnreachable =>
+      'तुमची जतन केलेली कार्ड्स आत्ता लोड होऊ शकली नाहीत.';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network कार्ड, शेवटचे अंक $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'कार्ड, शेवटचे अंक $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return '$date पर्यंत वैध';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'हे कार्ड काढायचे?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'पुढच्या वेळी पेमेंट करताना हे दिसणार नाही. तेव्हा तुम्ही ते पुन्हा जतन करू शकता.';
+
+  @override
+  String get savedCardRemoved => 'कार्ड काढले';
+
+  @override
+  String get supportTypingSlow =>
+      'उत्तर अजून तयार होत आहे. आणखी काही सेकंद लागू शकतात.';
 }

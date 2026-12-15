@@ -840,5 +840,19 @@
   "deleteAccountPermanent": "ഇത് പഴയപടിയാക്കാനാകില്ല. എല്ലാ ഫോണുകളിൽ നിന്നും നിങ്ങൾ സൈൻ ഔട്ട് ആകും, നിങ്ങളുടെ പേര്, മൊബൈൽ നമ്പർ, ഇമെയിൽ, വിലാസങ്ങൾ, മുൻഗണനകൾ എന്നിവ ഇല്ലാതാക്കും.",
   "deleteAccountForfeit": "നിങ്ങളുടെ Nexmile വാലറ്റിലുള്ള {amount} നഷ്ടമാകും. വാലറ്റിലെ പണം ബാങ്കിലേക്ക് മാറ്റാനാകില്ല.",
   "deleteAccountForfeitConfirm": "{amount} എനിക്ക് നഷ്ടമാകുമെന്ന് ഞാൻ മനസ്സിലാക്കുന്നു",
-  "deleteAccountKept": "നിയമപ്രകാരം ഞങ്ങൾ ഇവ സൂക്ഷിക്കുന്നു:"
+  "deleteAccountKept": "നിയമപ്രകാരം ഞങ്ങൾ ഇവ സൂക്ഷിക്കുന്നു:",
+  "sponsoredLabel": "പരസ്യം",
+  "paymentSettingsTitle": "പേയ്‌മെന്റ് ക്രമീകരണങ്ങൾ",
+  "paymentPreferredHeading": "ഇഷ്ടപ്പെട്ട പേയ്‌മെന്റ് രീതി",
+  "paymentPreferredHint": "ചെക്ക്ഔട്ടിൽ ഇതായിരിക്കും ആദ്യം തിരഞ്ഞെടുത്തിരിക്കുക. ഏത് ഓർഡറിലും നിങ്ങൾക്ക് ഇത് മാറ്റാം.",
+  "savedCardsHeading": "സൂക്ഷിച്ച കാർഡുകൾ",
+  "savedCardsEmpty": "പണമടയ്ക്കുമ്പോൾ നിങ്ങൾ സൂക്ഷിക്കുന്ന കാർഡുകൾ ഇവിടെ കാണാം.",
+  "savedCardsUnreachable": "നിങ്ങളുടെ സൂക്ഷിച്ച കാർഡുകൾ ഇപ്പോൾ ലോഡ് ചെയ്യാനായില്ല.",
+  "savedCardEnding": "{network} കാർഡ്, അവസാന അക്കങ്ങൾ {last4}",
+  "savedCardEndingPlain": "കാർഡ്, അവസാന അക്കങ്ങൾ {last4}",
+  "savedCardExpiry": "കാലാവധി {date}",
+  "savedCardRemoveTitle": "ഈ കാർഡ് നീക്കണോ?",
+  "savedCardRemoveMessage": "അടുത്ത തവണ പണമടയ്ക്കുമ്പോൾ ഇത് കാണിക്കില്ല. അപ്പോൾ വീണ്ടും സൂക്ഷിക്കാം.",
+  "savedCardRemoved": "കാർഡ് നീക്കി",
+  "supportTypingSlow": "മറുപടി തയ്യാറാകുന്നു. കുറച്ച് സെക്കൻഡ് കൂടി എടുത്തേക്കാം."
 }

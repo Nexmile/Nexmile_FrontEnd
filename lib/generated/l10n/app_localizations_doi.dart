@@ -2479,4 +2479,57 @@ class AppLocalizationsDoi extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'कानून मताबक अस एह् रक्खने आं:';
+
+  @override
+  String get sponsoredLabel => 'विज्ञापन';
+
+  @override
+  String get paymentSettingsTitle => 'भुगतान सेटिंग्स';
+
+  @override
+  String get paymentPreferredHeading => 'भुगतान दा पसंदीदा तरीका';
+
+  @override
+  String get paymentPreferredHint =>
+      'चेकआउट पर एह् तरीका पैह्लें गै चुनेआ होग। तुस कुसै बी ऑर्डर पर इसगी बदली सकदे ओ।';
+
+  @override
+  String get savedCardsHeading => 'संभाले दे कार्ड';
+
+  @override
+  String get savedCardsEmpty =>
+      'भुगतान करदे बेल्लै तुस जेह्ड़े कार्ड संभालगे, ओह् इत्थै दिक्खने गी मिलङन।';
+
+  @override
+  String get savedCardsUnreachable =>
+      'तुंदे संभाले दे कार्ड हुनै लोड नेईं होई सके।';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network कार्ड, आखरी अंक $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'कार्ड, आखरी अंक $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return '$date तगर मान्य';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'एह् कार्ड हटाना ऐ?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'अगली बारी भुगतान करदे बेल्लै एह् नेईं दस्सेआ जाग। उसलै तुस इसगी फ्ही संभाली सकदे ओ।';
+
+  @override
+  String get savedCardRemoved => 'कार्ड हटाई गेआ';
+
+  @override
+  String get supportTypingSlow =>
+      'जवाब हाल्ली त्यार होआ करदा ऐ। किश सैकिंड होर लग्गी सकदे न।';
 }

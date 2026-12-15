@@ -2475,4 +2475,57 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'ଆଇନ ଅନୁସାରେ ଆମେ ଏସବୁ ରଖୁ:';
+
+  @override
+  String get sponsoredLabel => 'ବିଜ୍ଞାପନ';
+
+  @override
+  String get paymentSettingsTitle => 'ଦେୟ ସେଟିଂସ';
+
+  @override
+  String get paymentPreferredHeading => 'ପସନ୍ଦର ଦେୟ ମାଧ୍ୟମ';
+
+  @override
+  String get paymentPreferredHint =>
+      'ଚେକଆଉଟରେ ଏହା ହିଁ ପୂର୍ବରୁ ବଛା ହୋଇଥିବ। ଯେକୌଣସି ଅର୍ଡରରେ ଆପଣ ଏହାକୁ ବଦଳାଇପାରିବେ।';
+
+  @override
+  String get savedCardsHeading => 'ସଞ୍ଚିତ କାର୍ଡ';
+
+  @override
+  String get savedCardsEmpty =>
+      'ଦେୟ ଦେବା ସମୟରେ ଆପଣ ସଞ୍ଚୟ କରୁଥିବା କାର୍ଡ ଏଠାରେ ଦେଖାଯିବ।';
+
+  @override
+  String get savedCardsUnreachable =>
+      'ଆପଣଙ୍କ ସଞ୍ଚିତ କାର୍ଡ ବର୍ତ୍ତମାନ ଲୋଡ ହୋଇପାରିଲା ନାହିଁ।';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network କାର୍ଡ, ଶେଷ ଅଙ୍କ $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'କାର୍ଡ, ଶେଷ ଅଙ୍କ $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return '$date ପର୍ଯ୍ୟନ୍ତ ବୈଧ';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'ଏହି କାର୍ଡ ହଟାଇବେ?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'ପରବର୍ତ୍ତୀ ଥର ଦେୟ ଦେବା ସମୟରେ ଏହା ଦେଖାଯିବ ନାହିଁ। ସେତେବେଳେ ଆପଣ ଏହାକୁ ପୁଣି ସଞ୍ଚୟ କରିପାରିବେ।';
+
+  @override
+  String get savedCardRemoved => 'କାର୍ଡ ହଟାଗଲା';
+
+  @override
+  String get supportTypingSlow =>
+      'ଉତ୍ତର ଏବେ ବି ପ୍ରସ୍ତୁତ ହେଉଛି। ଆଉ କିଛି ସେକେଣ୍ଡ ଲାଗିପାରେ।';
 }

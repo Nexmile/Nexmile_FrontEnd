@@ -2478,4 +2478,57 @@ class AppLocalizationsKok extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'कायद्या प्रमाण आमी हें दवरतात:';
+
+  @override
+  String get sponsoredLabel => 'जायरात';
+
+  @override
+  String get paymentSettingsTitle => 'पेमेंट सेटिंग्ज';
+
+  @override
+  String get paymentPreferredHeading => 'पेमेंटाची आवडीची पद्दत';
+
+  @override
+  String get paymentPreferredHint =>
+      'चेकआउटाचेर हीच पद्दत आदींच वेंचून दवरिल्ली आसतली. खंयच्याय ऑर्डराचेर तुमी ती बदलूं येता.';
+
+  @override
+  String get savedCardsHeading => 'जतनाय केल्लीं कार्डां';
+
+  @override
+  String get savedCardsEmpty =>
+      'पेमेंट करतना तुमी जतनाय करतलीं कार्डां हांगा दिसतलीं.';
+
+  @override
+  String get savedCardsUnreachable =>
+      'तुमचीं जतनाय केल्लीं कार्डां आतां लोड जावंक ना.';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network कार्ड, निमणे आंकडे $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'कार्ड, निमणे आंकडे $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return '$date मेरेन वैध';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'हें कार्ड काडचें?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'फुडल्या फावटीं पेमेंट करतना हें कार्ड दिसचें ना. तेन्ना तुमी तें परत जतनाय करूंक शकतात.';
+
+  @override
+  String get savedCardRemoved => 'कार्ड काडलें';
+
+  @override
+  String get supportTypingSlow =>
+      'जाप अजून तयार जाता. आनीक कांय सेकंद लागूं येतात.';
 }

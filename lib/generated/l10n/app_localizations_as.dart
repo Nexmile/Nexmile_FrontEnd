@@ -2476,4 +2476,57 @@ class AppLocalizationsAs extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'আইন অনুসৰি আমি এইবোৰ ৰাখোঁ:';
+
+  @override
+  String get sponsoredLabel => 'বিজ্ঞাপন';
+
+  @override
+  String get paymentSettingsTitle => 'পৰিশোধৰ ছেটিংছ';
+
+  @override
+  String get paymentPreferredHeading => 'পছন্দৰ পৰিশোধৰ মাধ্যম';
+
+  @override
+  String get paymentPreferredHint =>
+      'চেকআউটত এইটোৱেই আগতে বাছি থোৱা থাকিব। যিকোনো অৰ্ডাৰত আপুনি ইয়াক সলনি কৰিব পাৰে।';
+
+  @override
+  String get savedCardsHeading => 'সাঁচি থোৱা কাৰ্ড';
+
+  @override
+  String get savedCardsEmpty =>
+      'পৰিশোধ কৰোঁতে আপুনি সাঁচি থোৱা কাৰ্ডবোৰ ইয়াত দেখা যাব।';
+
+  @override
+  String get savedCardsUnreachable =>
+      'আপোনাৰ সাঁচি থোৱা কাৰ্ডবোৰ এই মুহূৰ্তত ল\'ড কৰিব পৰা নগ\'ল।';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network কাৰ্ড, শেষৰ সংখ্যা $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'কাৰ্ড, শেষৰ সংখ্যা $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return 'ম্যাদ $date লৈকে';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'এই কাৰ্ডখন আঁতৰাব?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'পিছৰবাৰ পৰিশোধ কৰোঁতে এইখন দেখুওৱা নহ\'ব। তেতিয়া আপুনি ইয়াক পুনৰ সাঁচি থ\'ব পাৰিব।';
+
+  @override
+  String get savedCardRemoved => 'কাৰ্ড আঁতৰোৱা হ\'ল';
+
+  @override
+  String get supportTypingSlow =>
+      'উত্তৰ এতিয়াও প্ৰস্তুত হৈ আছে। আৰু কেইছেকেণ্ডমান লাগিব পাৰে।';
 }

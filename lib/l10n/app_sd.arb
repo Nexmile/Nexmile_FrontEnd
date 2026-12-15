@@ -840,5 +840,19 @@
   "deleteAccountPermanent": "هي واپس نٿو ٿي سگهي. توهان هر فون تان سائن آئوٽ ٿي ويندؤ، ۽ توهان جو نالو، موبائل نمبر، اي ميل، پتا ۽ ترجيحون سڀ ختم ڪيا ويندا.",
   "deleteAccountForfeit": "توهان جي Nexmile والٽ ۾ بچيل {amount} واپس نه ملندا. والٽ جا پئسا بينڪ ۾ نٿا موڪلي سگهجن.",
   "deleteAccountForfeitConfirm": "مون کي خبر آهي ته {amount} مون کي واپس نه ملندا",
-  "deleteAccountKept": "قانون مطابق اسان هي رکون ٿا:"
+  "deleteAccountKept": "قانون مطابق اسان هي رکون ٿا:",
+  "sponsoredLabel": "اشتهار",
+  "paymentSettingsTitle": "ادائيگي سيٽنگون",
+  "paymentPreferredHeading": "ادائيگي جو پسنديده طريقو",
+  "paymentPreferredHint": "چيڪ آئوٽ تي اهو ئي طريقو اڳ ۾ چونڊيل هوندو. توهان ڪنهن به آرڊر تي ان کي بدلائي سگهو ٿا.",
+  "savedCardsHeading": "محفوظ ٿيل ڪارڊ",
+  "savedCardsEmpty": "ادائيگي ڪندي جيڪي ڪارڊ توهان محفوظ ڪندا، اهي هتي نظر ايندا.",
+  "savedCardsUnreachable": "توهان جا محفوظ ٿيل ڪارڊ هن وقت لوڊ نه ٿي سگهيا.",
+  "savedCardEnding": "{network} ڪارڊ، آخري انگ {last4}",
+  "savedCardEndingPlain": "ڪارڊ، آخري انگ {last4}",
+  "savedCardExpiry": "مدت {date} تائين",
+  "savedCardRemoveTitle": "هي ڪارڊ هٽائجي؟",
+  "savedCardRemoveMessage": "ايندڙ ڀيري ادائيگي ڪندي اهو نه ڏيکاريو ويندو. تڏهن توهان ان کي ٻيهر محفوظ ڪري سگهو ٿا.",
+  "savedCardRemoved": "ڪارڊ هٽايو ويو",
+  "supportTypingSlow": "جواب اڃا تيار ٿي رهيو آهي. ڪجهه سيڪنڊ وڌيڪ لڳي سگهن ٿا."
 }

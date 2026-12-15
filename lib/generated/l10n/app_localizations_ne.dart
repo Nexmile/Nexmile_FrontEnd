@@ -2480,4 +2480,57 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'कानुनअनुसार हामी यी कुरा राख्छौं:';
+
+  @override
+  String get sponsoredLabel => 'विज्ञापन';
+
+  @override
+  String get paymentSettingsTitle => 'भुक्तानी सेटिङ';
+
+  @override
+  String get paymentPreferredHeading => 'रोजाइको भुक्तानी माध्यम';
+
+  @override
+  String get paymentPreferredHint =>
+      'चेकआउटमा यही माध्यम पहिल्यै छानिएको हुन्छ। तपाईं जुनसुकै अर्डरमा यसलाई बदल्न सक्नुहुन्छ।';
+
+  @override
+  String get savedCardsHeading => 'सुरक्षित कार्डहरू';
+
+  @override
+  String get savedCardsEmpty =>
+      'भुक्तानी गर्दा तपाईंले सुरक्षित गर्ने कार्डहरू यहाँ देखिनेछन्।';
+
+  @override
+  String get savedCardsUnreachable =>
+      'तपाईंका सुरक्षित कार्डहरू अहिले लोड हुन सकेनन्।';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network कार्ड, अन्तिम अङ्क $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'कार्ड, अन्तिम अङ्क $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return '$date सम्म मान्य';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'यो कार्ड हटाउने?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'अर्को पटक भुक्तानी गर्दा यो देखिने छैन। त्यतिबेला तपाईं यसलाई फेरि सुरक्षित गर्न सक्नुहुन्छ।';
+
+  @override
+  String get savedCardRemoved => 'कार्ड हटाइयो';
+
+  @override
+  String get supportTypingSlow =>
+      'जवाफ तयार हुँदैछ। अझै केही सेकेन्ड लाग्न सक्छ।';
 }

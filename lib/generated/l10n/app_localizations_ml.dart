@@ -2489,4 +2489,57 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'നിയമപ്രകാരം ഞങ്ങൾ ഇവ സൂക്ഷിക്കുന്നു:';
+
+  @override
+  String get sponsoredLabel => 'പരസ്യം';
+
+  @override
+  String get paymentSettingsTitle => 'പേയ്‌മെന്റ് ക്രമീകരണങ്ങൾ';
+
+  @override
+  String get paymentPreferredHeading => 'ഇഷ്ടപ്പെട്ട പേയ്‌മെന്റ് രീതി';
+
+  @override
+  String get paymentPreferredHint =>
+      'ചെക്ക്ഔട്ടിൽ ഇതായിരിക്കും ആദ്യം തിരഞ്ഞെടുത്തിരിക്കുക. ഏത് ഓർഡറിലും നിങ്ങൾക്ക് ഇത് മാറ്റാം.';
+
+  @override
+  String get savedCardsHeading => 'സൂക്ഷിച്ച കാർഡുകൾ';
+
+  @override
+  String get savedCardsEmpty =>
+      'പണമടയ്ക്കുമ്പോൾ നിങ്ങൾ സൂക്ഷിക്കുന്ന കാർഡുകൾ ഇവിടെ കാണാം.';
+
+  @override
+  String get savedCardsUnreachable =>
+      'നിങ്ങളുടെ സൂക്ഷിച്ച കാർഡുകൾ ഇപ്പോൾ ലോഡ് ചെയ്യാനായില്ല.';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network കാർഡ്, അവസാന അക്കങ്ങൾ $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'കാർഡ്, അവസാന അക്കങ്ങൾ $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return 'കാലാവധി $date';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'ഈ കാർഡ് നീക്കണോ?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'അടുത്ത തവണ പണമടയ്ക്കുമ്പോൾ ഇത് കാണിക്കില്ല. അപ്പോൾ വീണ്ടും സൂക്ഷിക്കാം.';
+
+  @override
+  String get savedCardRemoved => 'കാർഡ് നീക്കി';
+
+  @override
+  String get supportTypingSlow =>
+      'മറുപടി തയ്യാറാകുന്നു. കുറച്ച് സെക്കൻഡ് കൂടി എടുത്തേക്കാം.';
 }

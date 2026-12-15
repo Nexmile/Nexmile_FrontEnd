@@ -45,7 +45,7 @@ Dart defines:
 - **Folders:** each feature has `features/<name>/{data,state,presentation}`. `data` holds the models and repositories, `state` the controllers.
 - **Dependency injection:** `lib/app.dart` (`NexmileApp`) takes every repository and service through its constructor, including the push, support, support voice and payment gateway services. `main.dart` passes the real ones and tests pass fakes. A new service follows the same pattern: a constructor parameter, a `Provider`, and a fake in the tests.
 - **`core/`:**
-  - `network` holds `ApiClient`, the error type and a disk image cache;
+  - `network` holds `ApiClient`, the error type and a disk image cache. Image links are opaque, at the backend's request: request them exactly as sent, never rebuild them, never store them. Only the cache key drops signing parameters. For the same reason the saved session leaves out `avatar_url`, and the storefront fetches the profile once per launch;
   - `push` holds FCM and the notification-tap routing (`push_destination.dart`);
   - `theme` and `motion` hold the look and the animations;
   - `localization` holds the language support.
@@ -74,6 +74,13 @@ Dart defines:
   - tokens are kept in `flutter_secure_storage`, never `SharedPreferences`.
 - **Address** (`features/address`): GPS and a draggable map pin, a 1 km delivery radius, and Google Places search. The address picker still uses `flutter_map`.
 - **Catalogue and orders** (`features/catalogue`): home, search (including voice search), restaurant menu with filters, cart, checkout, order status, ratings and reorder.
+- **Promoted banners** (`data/promotions_repository.dart`, `BannerCarousel`):
+  - **"Sponsored" tag (legal requirement):** any banner with `sponsored: true` must show it, and `BannerCarousel` draws it;
+  - **home:** `banner_top` is drawn above everything, with no extra request;
+  - **taps:** `BannerAction.resolve` decides. A restaurant needs a numeric id, a cuisine must be on the home rail, and anything else (collection, url, junk like `"none"`) is drawn but not tappable and counts no click. Alt text with no letter or digit (live banners send `"-"`) is never read out;
+  - **search:** asks `GET /v1/promotions?placement=search` once per open;
+  - **counts:** impressions are sent once per screen through `BannerImpressions`, and a click as the destination opens. Fire-and-forget, never retried;
+  - **not yet built:** the `category` slot. The contract is in `docs/API.md`.
 - **Live tracking** (`live_tracking_screen.dart`, `widgets/rider_map.dart`, `widgets/tracking/route_geometry.dart`):
   - polls `GET /v1/orders/{id}/track` every 8 seconds while the order is moving, the app's biggest load on the server;
   - the server's `route` is an encoded polyline or null;
@@ -89,9 +96,12 @@ Dart defines:
   - **Language:** the thread's language comes from `data.language` or `meta.language`.
   - **Order cards:** `SupportOrderCard` shows an order inside the chat. `restaurant` is a string.
   - **Chips:** a chosen chip turns green with a tick and the others grey out.
+  - **Order choices:** a `select_order` with `detail` or `status_label` is a card (title and amount, then `detail` whole, with an icon from the raw `status`). Without them it stays a chip. Never show `status` as words, never split `detail`, and treat every order field as optional.
+  - **Waiting:** the typing row changes its words after 10 s.
   - **Voice:** `support_voice.dart` uses on-device speech-to-text and `flutter_tts`, with no audio uploaded. Replies are read from the `spoken` field when present.
   - **iPhone audio:** reading aloud uses the playback audio mode, so the silent switch doesn't mute it.
-- **Wallet** (`features/wallet`): Razorpay sits behind the `PaymentGateway` interface.
+- **Wallet** (`features/wallet`): Razorpay sits behind the `PaymentGateway` interface. Orders are paid only by cash on delivery or wallet; Razorpay is used for wallet top-ups alone.
+- **Payment settings** (`wallet/presentation/payment_settings_screen.dart`, from the profile): the default way to pay (`cod` or `wallet` only, which presets the cart's wallet toggle) and saved cards. The cards section is hidden while `saved_cards_available` is false (cash-only, until the Razorpay live keys are in). There is no "add card": cards are saved inside the Razorpay sheet (`customer_id` and `save: 1`), and no card data ever goes to the API. The contract is in `docs/API.md`.
 - **Chat with the delivery partner** (`features/rider_chat`):
   - text and quick replies, with a mic that turns speech into text;
   - opened from the tracking screen's Message button when tracking sends `chat.enabled` (otherwise that button opens SMS), and from an `order.chat` push;
@@ -142,8 +152,12 @@ A fresh clone needs both files recreated by hand. The road route for tracking is
 - **Plugins:** most come through Swift Package Manager. `flutter_tts`, `flutter_secure_storage` and `google_maps_flutter_ios` need CocoaPods, and `Podfile.lock` is committed.
 - **Permission text:** the microphone and speech permission texts in `Info.plist` cover both search and the support assistant. Keep them in step with how the app uses the microphone.
 
-## Open items (as of 2026-12-04)
+## Open items (as of 2026-12-16)
 
 - **User:** rotate the old Maps key. If it is an app key, put the new key in both apps and rebuild before deleting the old one, or maps go blank on installed phones.
 - **On a device:** on an iPhone, check that replies are read aloud with the silent switch on.
 - **Translations:** have a native speaker review the guessed voice strings.
+- **Backend, server speech:** `POST /v1/speech/transcribe` and `/speak` have no request/response shapes yet. `speech_enabled` is parsed but not used. Two briefs disagreed on whether `false` hides the mic; the app keeps the on-device mic.
+- **Backend, saved cards on top-ups:** the app passes `customer_id` (with `save: 1`) to Razorpay only if `POST /v1/wallet/topups` sends one. So far only `POST /v1/orders/{id}/payment` does, and the app doesn't pay orders online.
+- **Support design pass:** Tamil screenshots of the waiting state and the order buttons are in `docs/mockups/`, waiting for approval before the wider visual pass (an always-visible "Talk to a person", the timeout as an escalation, the status colours, dark mode).
+- **Banners:** `/v1/home` caps the carousel at 4 of the 6 banners. The backend will raise the cap if asked.

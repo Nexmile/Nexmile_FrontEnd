@@ -840,5 +840,19 @@
   "deleteAccountPermanent": "దీన్ని తిరిగి మార్చడం సాధ్యం కాదు. ప్రతి ఫోన్ నుండి మీరు సైన్ అవుట్ అవుతారు, మీ పేరు, మొబైల్ నంబర్, ఇమెయిల్, చిరునామాలు, ప్రాధాన్యతలు తొలగించబడతాయి.",
   "deleteAccountForfeit": "మీ Nexmile వాలెట్‌లో ఉన్న {amount} తిరిగి రాదు. వాలెట్ డబ్బును బ్యాంక్‌కు బదిలీ చేయడం సాధ్యం కాదు.",
   "deleteAccountForfeitConfirm": "{amount} నాకు తిరిగి రాదని నాకు అర్థమైంది",
-  "deleteAccountKept": "చట్ట ప్రకారం మేము వీటిని ఉంచుతాము:"
+  "deleteAccountKept": "చట్ట ప్రకారం మేము వీటిని ఉంచుతాము:",
+  "sponsoredLabel": "ప్రకటన",
+  "paymentSettingsTitle": "చెల్లింపు సెట్టింగ్‌లు",
+  "paymentPreferredHeading": "ఇష్టమైన చెల్లింపు విధానం",
+  "paymentPreferredHint": "చెక్అవుట్‌లో ఇదే ముందుగా ఎంచుకుని ఉంటుంది. ఏ ఆర్డర్‌లోనైనా మీరు దీన్ని మార్చవచ్చు.",
+  "savedCardsHeading": "సేవ్ చేసిన కార్డ్‌లు",
+  "savedCardsEmpty": "చెల్లించేటప్పుడు మీరు సేవ్ చేసే కార్డ్‌లు ఇక్కడ కనిపిస్తాయి.",
+  "savedCardsUnreachable": "మీ సేవ్ చేసిన కార్డ్‌లను ప్రస్తుతం లోడ్ చేయలేకపోయాం.",
+  "savedCardEnding": "{network} కార్డ్, చివరి అంకెలు {last4}",
+  "savedCardEndingPlain": "కార్డ్, చివరి అంకెలు {last4}",
+  "savedCardExpiry": "{date} వరకు చెల్లుతుంది",
+  "savedCardRemoveTitle": "ఈ కార్డ్‌ను తొలగించాలా?",
+  "savedCardRemoveMessage": "తదుపరిసారి చెల్లించేటప్పుడు ఇది కనిపించదు. అప్పుడు మీరు దీన్ని మళ్ళీ సేవ్ చేయవచ్చు.",
+  "savedCardRemoved": "కార్డ్ తొలగించబడింది",
+  "supportTypingSlow": "సమాధానం ఇంకా సిద్ధమవుతోంది. మరికొన్ని సెకన్లు పట్టవచ్చు."
 }

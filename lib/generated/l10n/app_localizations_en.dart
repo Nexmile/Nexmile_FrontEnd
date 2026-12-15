@@ -2472,4 +2472,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'We keep, as the law requires:';
+
+  @override
+  String get sponsoredLabel => 'Sponsored';
+
+  @override
+  String get paymentSettingsTitle => 'Payment settings';
+
+  @override
+  String get paymentPreferredHeading => 'Preferred way to pay';
+
+  @override
+  String get paymentPreferredHint =>
+      'Checkout starts with this. You can still change it on any order.';
+
+  @override
+  String get savedCardsHeading => 'Saved cards';
+
+  @override
+  String get savedCardsEmpty =>
+      'Cards you choose to save while paying will appear here.';
+
+  @override
+  String get savedCardsUnreachable =>
+      'Your saved cards couldn\'t be loaded just now.';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network ending in $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'Card ending in $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'Remove this card?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'It won\'t be offered the next time you pay. You can save it again then.';
+
+  @override
+  String get savedCardRemoved => 'Card removed';
+
+  @override
+  String get supportTypingSlow =>
+      'Still working on it. This can take a few more seconds.';
 }

@@ -70,6 +70,7 @@ class SupportInfo {
     this.privacyUrl,
     this.faqs = const <Faq>[],
     this.chatEnabled,
+    this.speechEnabled = false,
   });
 
   /// Null until a real number is set; the call buttons hide rather than
@@ -96,6 +97,13 @@ class SupportInfo {
   /// when the server did not say.
   final bool? chatEnabled;
 
+  /// `support.speech_enabled`: the server's own speech service
+  /// (`POST /v1/speech/transcribe` and `/speak`) is ready. Missing means
+  /// false. Not acted on yet: the request and response shapes are still to
+  /// come, so the chat keeps the phone's own recogniser and voice, as it
+  /// does when this is false.
+  final bool speechEnabled;
+
   bool get hasContact => phone != null || whatsapp != null || email != null;
 
   /// The live shape nests the contacts under `support`
@@ -115,6 +123,7 @@ class SupportInfo {
         safetyPhone: field('safety_phone', 'safety_phone'),
         hours: field('hours', 'support_hours'),
         chatEnabled: chat is bool ? chat : null,
+        speechEnabled: support['speech_enabled'] == true,
         termsUrl: _text(json['terms_url']),
         privacyUrl: _text(json['privacy_url']),
         faqs: <Faq>[

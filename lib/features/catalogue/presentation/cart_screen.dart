@@ -46,9 +46,16 @@ class _CartScreenState extends State<CartScreen> {
   final Set<DeliveryInstruction> _instructions = <DeliveryInstruction>{};
   bool _noCutlery = false;
 
+  /// The customer's pick in "Pay using", once they make one.
+  bool? _walletChoice;
+
   /// On by default whenever there is a balance to spend, the way Swiggy Money
   /// works: money the customer put in the wallet is money they meant to use.
-  bool _useWallet = true;
+  /// Off when their preferred way to pay (Payment settings) is cash on
+  /// delivery, until they pick otherwise here.
+  bool get _useWallet =>
+      _walletChoice ??
+      context.read<WalletController>().paymentSettings?.defaultMethod != 'cod';
 
   bool _billOpen = false;
 
@@ -68,7 +75,9 @@ class _CartScreenState extends State<CartScreen> {
       if (!mounted) return;
       context.read<CartController>().load(widget.args.restaurantId);
       context.read<AddressController>().load();
-      context.read<WalletController>().load();
+      final WalletController wallet = context.read<WalletController>()..load();
+      // The preferred way to pay, read once per run rather than per cart.
+      if (wallet.paymentSettings == null) wallet.loadPaymentSettings();
     });
   }
 
@@ -222,7 +231,7 @@ class _CartScreenState extends State<CartScreen> {
     final bool? useWallet =
         await showPayUsingSheet(context, useWallet: _useWallet, total: total);
     if (useWallet == null || !mounted) return;
-    setState(() => _useWallet = useWallet);
+    setState(() => _walletChoice = useWallet);
   }
 
   Future<void> _placeOrder(Cart cart) async {

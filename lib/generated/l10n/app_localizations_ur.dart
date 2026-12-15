@@ -2472,4 +2472,56 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'قانون کے مطابق ہم یہ رکھتے ہیں:';
+
+  @override
+  String get sponsoredLabel => 'اشتہار';
+
+  @override
+  String get paymentSettingsTitle => 'ادائیگی کی ترتیبات';
+
+  @override
+  String get paymentPreferredHeading => 'ادائیگی کا پسندیدہ طریقہ';
+
+  @override
+  String get paymentPreferredHint =>
+      'چیک آؤٹ پر یہی طریقہ پہلے سے منتخب ہوگا۔ آپ کسی بھی آرڈر پر اسے بدل سکتے ہیں۔';
+
+  @override
+  String get savedCardsHeading => 'محفوظ کارڈ';
+
+  @override
+  String get savedCardsEmpty =>
+      'ادائیگی کرتے وقت آپ جو کارڈ محفوظ کریں گے، وہ یہاں دکھائی دیں گے۔';
+
+  @override
+  String get savedCardsUnreachable => 'آپ کے محفوظ کارڈ ابھی لوڈ نہیں ہو سکے۔';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network کارڈ، آخری ہندسے $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'کارڈ، آخری ہندسے $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return 'میعاد $date تک';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'یہ کارڈ ہٹائیں؟';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'اگلی بار ادائیگی کرتے وقت یہ نہیں دکھایا جائے گا۔ تب آپ اسے دوبارہ محفوظ کر سکتے ہیں۔';
+
+  @override
+  String get savedCardRemoved => 'کارڈ ہٹا دیا گیا';
+
+  @override
+  String get supportTypingSlow =>
+      'جواب ابھی تیار ہو رہا ہے۔ چند سیکنڈ اور لگ سکتے ہیں۔';
 }

@@ -2475,4 +2475,57 @@ class AppLocalizationsBrx extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'आइन बादि जों बेफोरखौ दोनो:';
+
+  @override
+  String get sponsoredLabel => 'बिज्ञापन';
+
+  @override
+  String get paymentSettingsTitle => 'रांहोनायनि सेटिंस';
+
+  @override
+  String get paymentPreferredHeading => 'गोसो जानाय रांहोनायनि राहा';
+
+  @override
+  String get paymentPreferredHint =>
+      'चेकआउटआव बेखौनो सिगाङाव सायख\'नाय थागोन। जायखिजाया अर्डारआव नोंथाङ बेखौ सोलायनो हागोन।';
+
+  @override
+  String get savedCardsHeading => 'थिना दोननाय कार्डफोर';
+
+  @override
+  String get savedCardsEmpty =>
+      'रां होनाय समाव नोंथाङ थिना दोननाय कार्डफोरा बेयाव नुजागोन।';
+
+  @override
+  String get savedCardsUnreachable =>
+      'नोंथांनि थिना दोननाय कार्डफोरखौ दानो लड खालामनो हायाखै।';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network कार्ड, जोबथा अनजिमा $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'कार्ड, जोबथा अनजिमा $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return '$date आव समआ जोबगोन';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'बे कार्डखौ बोखारगोन?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'उननि सोलि रां होनायाव बे कार्डआ नुजाया। बे समाव नोंथाङ बेखौ फिन थिना दोननो हागोन।';
+
+  @override
+  String get savedCardRemoved => 'कार्ड बोखारबाय';
+
+  @override
+  String get supportTypingSlow =>
+      'दासिमबो फिननाय थियारि खालामगासिनो दङ। आरो खायसे सेकेन्ड नांनो हागोन।';
 }

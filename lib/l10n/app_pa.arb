@@ -840,5 +840,19 @@
   "deleteAccountPermanent": "ਇਸ ਨੂੰ ਵਾਪਸ ਨਹੀਂ ਲਿਆ ਜਾ ਸਕਦਾ। ਤੁਸੀਂ ਹਰ ਫ਼ੋਨ ਤੋਂ ਸਾਈਨ ਆਊਟ ਹੋ ਜਾਓਗੇ, ਅਤੇ ਤੁਹਾਡਾ ਨਾਮ, ਮੋਬਾਈਲ ਨੰਬਰ, ਈਮੇਲ, ਪਤੇ ਅਤੇ ਪਸੰਦਾਂ ਸਭ ਮਿਟਾ ਦਿੱਤੇ ਜਾਣਗੇ।",
   "deleteAccountForfeit": "ਤੁਹਾਡੇ Nexmile ਵਾਲਿਟ ਵਿੱਚ ਬਚੇ {amount} ਵਾਪਸ ਨਹੀਂ ਮਿਲਣਗੇ। ਵਾਲਿਟ ਦੇ ਪੈਸੇ ਬੈਂਕ ਵਿੱਚ ਨਹੀਂ ਭੇਜੇ ਜਾ ਸਕਦੇ।",
   "deleteAccountForfeitConfirm": "ਮੈਨੂੰ ਪਤਾ ਹੈ ਕਿ ਮੈਨੂੰ {amount} ਵਾਪਸ ਨਹੀਂ ਮਿਲਣਗੇ",
-  "deleteAccountKept": "ਕਾਨੂੰਨ ਅਨੁਸਾਰ ਅਸੀਂ ਇਹ ਰੱਖਦੇ ਹਾਂ:"
+  "deleteAccountKept": "ਕਾਨੂੰਨ ਅਨੁਸਾਰ ਅਸੀਂ ਇਹ ਰੱਖਦੇ ਹਾਂ:",
+  "sponsoredLabel": "ਇਸ਼ਤਿਹਾਰ",
+  "paymentSettingsTitle": "ਭੁਗਤਾਨ ਸੈਟਿੰਗਾਂ",
+  "paymentPreferredHeading": "ਭੁਗਤਾਨ ਦਾ ਪਸੰਦੀਦਾ ਤਰੀਕਾ",
+  "paymentPreferredHint": "ਚੈੱਕਆਊਟ ਵਿੱਚ ਇਹੀ ਤਰੀਕਾ ਪਹਿਲਾਂ ਤੋਂ ਚੁਣਿਆ ਹੋਵੇਗਾ। ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਆਰਡਰ 'ਤੇ ਇਸਨੂੰ ਬਦਲ ਸਕਦੇ ਹੋ।",
+  "savedCardsHeading": "ਸੰਭਾਲੇ ਕਾਰਡ",
+  "savedCardsEmpty": "ਭੁਗਤਾਨ ਕਰਦੇ ਸਮੇਂ ਤੁਸੀਂ ਜੋ ਕਾਰਡ ਸੰਭਾਲੋਗੇ, ਉਹ ਇੱਥੇ ਦਿਖਣਗੇ।",
+  "savedCardsUnreachable": "ਤੁਹਾਡੇ ਸੰਭਾਲੇ ਕਾਰਡ ਹੁਣੇ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ।",
+  "savedCardEnding": "{network} ਕਾਰਡ, ਆਖਰੀ ਅੰਕ {last4}",
+  "savedCardEndingPlain": "ਕਾਰਡ, ਆਖਰੀ ਅੰਕ {last4}",
+  "savedCardExpiry": "{date} ਤੱਕ ਵੈਧ",
+  "savedCardRemoveTitle": "ਇਹ ਕਾਰਡ ਹਟਾਉਣਾ ਹੈ?",
+  "savedCardRemoveMessage": "ਅਗਲੀ ਵਾਰ ਭੁਗਤਾਨ ਕਰਦੇ ਸਮੇਂ ਇਹ ਨਹੀਂ ਦਿਖੇਗਾ। ਉਦੋਂ ਤੁਸੀਂ ਇਸਨੂੰ ਦੁਬਾਰਾ ਸੰਭਾਲ ਸਕਦੇ ਹੋ।",
+  "savedCardRemoved": "ਕਾਰਡ ਹਟਾ ਦਿੱਤਾ",
+  "supportTypingSlow": "ਜਵਾਬ ਅਜੇ ਤਿਆਰ ਹੋ ਰਿਹਾ ਹੈ। ਕੁਝ ਸਕਿੰਟ ਹੋਰ ਲੱਗ ਸਕਦੇ ਹਨ।"
 }

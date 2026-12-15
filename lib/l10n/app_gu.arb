@@ -840,5 +840,19 @@
   "deleteAccountPermanent": "આ પાછું ફેરવી શકાશે નહીં. તમે દરેક ફોન પરથી સાઇન આઉટ થઈ જશો, અને તમારું નામ, મોબાઇલ નંબર, ઇમેઇલ, સરનામાં અને પસંદગીઓ કાઢી નાખવામાં આવશે.",
   "deleteAccountForfeit": "તમારા Nexmile વૉલેટમાં રહેલા {amount} પાછા નહીં મળે. વૉલેટના પૈસા બેંકમાં ઉપાડી શકાતા નથી.",
   "deleteAccountForfeitConfirm": "હું સમજું છું કે મને {amount} પાછા નહીં મળે",
-  "deleteAccountKept": "કાયદા મુજબ અમે આ રાખીએ છીએ:"
+  "deleteAccountKept": "કાયદા મુજબ અમે આ રાખીએ છીએ:",
+  "sponsoredLabel": "જાહેરાત",
+  "paymentSettingsTitle": "ચુકવણી સેટિંગ્સ",
+  "paymentPreferredHeading": "ચુકવણીની પસંદગીની રીત",
+  "paymentPreferredHint": "ચેકઆઉટમાં આ જ રીત પહેલેથી પસંદ થયેલી રહેશે. તમે કોઈપણ ઓર્ડર પર તેને બદલી શકો છો.",
+  "savedCardsHeading": "સાચવેલા કાર્ડ",
+  "savedCardsEmpty": "ચુકવણી કરતી વખતે તમે જે કાર્ડ સાચવશો તે અહીં દેખાશે.",
+  "savedCardsUnreachable": "તમારા સાચવેલા કાર્ડ હમણાં લોડ થઈ શક્યા નથી.",
+  "savedCardEnding": "{network} કાર્ડ, છેલ્લા અંક {last4}",
+  "savedCardEndingPlain": "કાર્ડ, છેલ્લા અંક {last4}",
+  "savedCardExpiry": "{date} સુધી માન્ય",
+  "savedCardRemoveTitle": "આ કાર્ડ દૂર કરવું?",
+  "savedCardRemoveMessage": "આગલી વાર ચુકવણી કરતી વખતે આ કાર્ડ બતાવાશે નહીં. ત્યારે તમે તેને ફરી સાચવી શકો છો.",
+  "savedCardRemoved": "કાર્ડ દૂર કર્યું",
+  "supportTypingSlow": "જવાબ હજી તૈયાર થઈ રહ્યો છે. થોડી વધુ સેકન્ડ લાગી શકે છે."
 }

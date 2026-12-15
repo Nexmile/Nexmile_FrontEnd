@@ -2477,4 +2477,57 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get deleteAccountKept =>
       'ಕಾನೂನಿನ ಪ್ರಕಾರ ನಾವು ಇವುಗಳನ್ನು ಇರಿಸಿಕೊಳ್ಳುತ್ತೇವೆ:';
+
+  @override
+  String get sponsoredLabel => 'ಜಾಹೀರಾತು';
+
+  @override
+  String get paymentSettingsTitle => 'ಪಾವತಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು';
+
+  @override
+  String get paymentPreferredHeading => 'ಆದ್ಯತೆಯ ಪಾವತಿ ವಿಧಾನ';
+
+  @override
+  String get paymentPreferredHint =>
+      'ಚೆಕ್‌ಔಟ್‌ನಲ್ಲಿ ಇದೇ ಮೊದಲು ಆಯ್ಕೆಯಾಗಿರುತ್ತದೆ. ಯಾವುದೇ ಆರ್ಡರ್‌ನಲ್ಲಿ ನೀವು ಇದನ್ನು ಬದಲಿಸಬಹುದು.';
+
+  @override
+  String get savedCardsHeading => 'ಉಳಿಸಿದ ಕಾರ್ಡ್‌ಗಳು';
+
+  @override
+  String get savedCardsEmpty =>
+      'ಪಾವತಿಸುವಾಗ ನೀವು ಉಳಿಸುವ ಕಾರ್ಡ್‌ಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.';
+
+  @override
+  String get savedCardsUnreachable =>
+      'ನಿಮ್ಮ ಉಳಿಸಿದ ಕಾರ್ಡ್‌ಗಳನ್ನು ಈಗ ಲೋಡ್ ಮಾಡಲು ಆಗಲಿಲ್ಲ.';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network ಕಾರ್ಡ್, ಕೊನೆಯ ಅಂಕಿಗಳು $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'ಕಾರ್ಡ್, ಕೊನೆಯ ಅಂಕಿಗಳು $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return '$date ವರೆಗೆ ಮಾನ್ಯ';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'ಈ ಕಾರ್ಡ್ ತೆಗೆದುಹಾಕಬೇಕೇ?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'ಮುಂದಿನ ಬಾರಿ ಪಾವತಿಸುವಾಗ ಇದು ಕಾಣಿಸುವುದಿಲ್ಲ. ಆಗ ನೀವು ಇದನ್ನು ಮತ್ತೆ ಉಳಿಸಬಹುದು.';
+
+  @override
+  String get savedCardRemoved => 'ಕಾರ್ಡ್ ತೆಗೆದುಹಾಕಲಾಗಿದೆ';
+
+  @override
+  String get supportTypingSlow =>
+      'ಉತ್ತರ ಸಿದ್ಧವಾಗುತ್ತಿದೆ. ಇನ್ನೂ ಕೆಲವು ಸೆಕೆಂಡುಗಳು ಬೇಕಾಗಬಹುದು.';
 }

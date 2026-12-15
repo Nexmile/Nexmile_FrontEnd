@@ -2477,4 +2477,57 @@ class AppLocalizationsSd extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'قانون مطابق اسان هي رکون ٿا:';
+
+  @override
+  String get sponsoredLabel => 'اشتهار';
+
+  @override
+  String get paymentSettingsTitle => 'ادائيگي سيٽنگون';
+
+  @override
+  String get paymentPreferredHeading => 'ادائيگي جو پسنديده طريقو';
+
+  @override
+  String get paymentPreferredHint =>
+      'چيڪ آئوٽ تي اهو ئي طريقو اڳ ۾ چونڊيل هوندو. توهان ڪنهن به آرڊر تي ان کي بدلائي سگهو ٿا.';
+
+  @override
+  String get savedCardsHeading => 'محفوظ ٿيل ڪارڊ';
+
+  @override
+  String get savedCardsEmpty =>
+      'ادائيگي ڪندي جيڪي ڪارڊ توهان محفوظ ڪندا، اهي هتي نظر ايندا.';
+
+  @override
+  String get savedCardsUnreachable =>
+      'توهان جا محفوظ ٿيل ڪارڊ هن وقت لوڊ نه ٿي سگهيا.';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network ڪارڊ، آخري انگ $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'ڪارڊ، آخري انگ $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return 'مدت $date تائين';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'هي ڪارڊ هٽائجي؟';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'ايندڙ ڀيري ادائيگي ڪندي اهو نه ڏيکاريو ويندو. تڏهن توهان ان کي ٻيهر محفوظ ڪري سگهو ٿا.';
+
+  @override
+  String get savedCardRemoved => 'ڪارڊ هٽايو ويو';
+
+  @override
+  String get supportTypingSlow =>
+      'جواب اڃا تيار ٿي رهيو آهي. ڪجهه سيڪنڊ وڌيڪ لڳي سگهن ٿا.';
 }

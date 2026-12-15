@@ -840,5 +840,19 @@
   "deleteAccountPermanent": "ଏହାକୁ ଆଉ ଫେରାଇ ହେବ ନାହିଁ। ପ୍ରତ୍ୟେକ ଫୋନରୁ ଆପଣ ସାଇନ ଆଉଟ ହୋଇଯିବେ, ଏବଂ ଆପଣଙ୍କ ନାମ, ମୋବାଇଲ ନମ୍ବର, ଇମେଲ, ଠିକଣା ଓ ପସନ୍ଦ ବିଲୋପ କରାଯିବ।",
   "deleteAccountForfeit": "ଆପଣଙ୍କ Nexmile ୱାଲେଟରେ ଥିବା {amount} ଆପଣ ଆଉ ଫେରି ପାଇବେ ନାହିଁ। ୱାଲେଟର ଟଙ୍କା ବ୍ୟାଙ୍କକୁ ଉଠାଇ ହେବ ନାହିଁ।",
   "deleteAccountForfeitConfirm": "ମୁଁ ବୁଝିଛି ଯେ {amount} ମୁଁ ଆଉ ଫେରି ପାଇବି ନାହିଁ",
-  "deleteAccountKept": "ଆଇନ ଅନୁସାରେ ଆମେ ଏସବୁ ରଖୁ:"
+  "deleteAccountKept": "ଆଇନ ଅନୁସାରେ ଆମେ ଏସବୁ ରଖୁ:",
+  "sponsoredLabel": "ବିଜ୍ଞାପନ",
+  "paymentSettingsTitle": "ଦେୟ ସେଟିଂସ",
+  "paymentPreferredHeading": "ପସନ୍ଦର ଦେୟ ମାଧ୍ୟମ",
+  "paymentPreferredHint": "ଚେକଆଉଟରେ ଏହା ହିଁ ପୂର୍ବରୁ ବଛା ହୋଇଥିବ। ଯେକୌଣସି ଅର୍ଡରରେ ଆପଣ ଏହାକୁ ବଦଳାଇପାରିବେ।",
+  "savedCardsHeading": "ସଞ୍ଚିତ କାର୍ଡ",
+  "savedCardsEmpty": "ଦେୟ ଦେବା ସମୟରେ ଆପଣ ସଞ୍ଚୟ କରୁଥିବା କାର୍ଡ ଏଠାରେ ଦେଖାଯିବ।",
+  "savedCardsUnreachable": "ଆପଣଙ୍କ ସଞ୍ଚିତ କାର୍ଡ ବର୍ତ୍ତମାନ ଲୋଡ ହୋଇପାରିଲା ନାହିଁ।",
+  "savedCardEnding": "{network} କାର୍ଡ, ଶେଷ ଅଙ୍କ {last4}",
+  "savedCardEndingPlain": "କାର୍ଡ, ଶେଷ ଅଙ୍କ {last4}",
+  "savedCardExpiry": "{date} ପର୍ଯ୍ୟନ୍ତ ବୈଧ",
+  "savedCardRemoveTitle": "ଏହି କାର୍ଡ ହଟାଇବେ?",
+  "savedCardRemoveMessage": "ପରବର୍ତ୍ତୀ ଥର ଦେୟ ଦେବା ସମୟରେ ଏହା ଦେଖାଯିବ ନାହିଁ। ସେତେବେଳେ ଆପଣ ଏହାକୁ ପୁଣି ସଞ୍ଚୟ କରିପାରିବେ।",
+  "savedCardRemoved": "କାର୍ଡ ହଟାଗଲା",
+  "supportTypingSlow": "ଉତ୍ତର ଏବେ ବି ପ୍ରସ୍ତୁତ ହେଉଛି। ଆଉ କିଛି ସେକେଣ୍ଡ ଲାଗିପାରେ।"
 }

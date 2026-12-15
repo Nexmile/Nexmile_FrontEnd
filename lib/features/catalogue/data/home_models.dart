@@ -26,6 +26,47 @@ class BannerAction {
       value: asString(raw['value']),
     );
   }
+
+  /// Where a tap goes, or null when this build cannot open it. The banner is
+  /// then drawn but not tappable, and no click is counted.
+  ///
+  /// The value is checked, not trusted. Banners are typed into an admin form
+  /// by hand, and live ones have arrived with the literal word "none" as
+  /// their value. A restaurant needs a numeric id; a cuisine has to be one
+  /// the storefront lists in [cuisines]. `collection` and `url` have no
+  /// screen in the app yet, and a type this build has never heard of is
+  /// treated the same way.
+  BannerTarget? resolve(List<Cuisine> cuisines) {
+    final String id = value.trim();
+    switch (type) {
+      case 'restaurant':
+        return _restaurantId.hasMatch(id) ? RestaurantTarget(id) : null;
+      case 'cuisine':
+        for (final Cuisine cuisine in cuisines) {
+          if (cuisine.slug == id) return CuisineTarget(cuisine);
+        }
+        return null;
+      default:
+        return null;
+    }
+  }
+
+  static final RegExp _restaurantId = RegExp(r'^[1-9][0-9]*$');
+}
+
+/// A banner action this build can open, from [BannerAction.resolve].
+sealed class BannerTarget {
+  const BannerTarget();
+}
+
+class RestaurantTarget extends BannerTarget {
+  const RestaurantTarget(this.id);
+  final String id;
+}
+
+class CuisineTarget extends BannerTarget {
+  const CuisineTarget(this.cuisine);
+  final Cuisine cuisine;
 }
 
 @immutable
@@ -35,9 +76,16 @@ class HomeBanner {
     required this.imageUrl,
     required this.altText,
     required this.action,
+    this.sponsored = false,
   });
 
   final int id;
+
+  /// A paid placement. The banner must then carry a visible "Sponsored"
+  /// label: undisclosed paid placement is an advertising-standards problem
+  /// in India, and this is the one legally load-bearing part of banners. The
+  /// server sends it on every banner, house ones included.
+  final bool sponsored;
 
   /// Signed and expiring, like every image URL in this API. Cache the bytes,
   /// never the URL.
@@ -46,11 +94,23 @@ class HomeBanner {
   final String altText;
   final BannerAction action;
 
+  /// [altText] when it says something, for the screen reader. Live banners
+  /// have arrived with a bare "-", which is not a label; that and an empty
+  /// one give null, and the carousel says "Offers for you" instead.
+  String? get label {
+    final String text = altText.trim();
+    return _hasWords.hasMatch(text) ? text : null;
+  }
+
+  /// A letter or a digit, in any script.
+  static final RegExp _hasWords = RegExp(r'[\p{L}\p{N}]', unicode: true);
+
   static HomeBanner fromJson(Map<String, dynamic> json) => HomeBanner(
         id: asInt(json['id']),
         imageUrl: json['image_url'] as String?,
         altText: asString(json['alt_text']),
         action: BannerAction.fromJson(json['action']),
+        sponsored: asBool(json['sponsored']),
       );
 }
 
@@ -95,6 +155,12 @@ sealed class HomeSection {
             asMapList(raw['items']).map(HomeBanner.fromJson).toList();
         return items.isEmpty ? null : BannerSection(items);
 
+      // The `home_top` slot: above everything else on home.
+      case 'banner_top':
+        final List<HomeBanner> items =
+            asMapList(raw['items']).map(HomeBanner.fromJson).toList();
+        return items.isEmpty ? null : BannerTopSection(items);
+
       case 'cuisines':
         final List<Cuisine> items =
             asMapList(raw['items']).map(Cuisine.fromJson).toList();
@@ -131,6 +197,12 @@ sealed class HomeSection {
 
 class BannerSection extends HomeSection {
   const BannerSection(this.items);
+  final List<HomeBanner> items;
+}
+
+/// Banners sold for the top of home, drawn above everything else.
+class BannerTopSection extends HomeSection {
+  const BannerTopSection(this.items);
   final List<HomeBanner> items;
 }
 
@@ -187,6 +259,14 @@ class HomeScreen {
   final bool vegOnly;
 
   bool get isEmpty => sections.isEmpty;
+
+  /// The cuisine rail, or none when the server sent no rail.
+  List<Cuisine> get cuisines {
+    for (final HomeSection section in sections) {
+      if (section is CuisineSection) return section.items;
+    }
+    return const <Cuisine>[];
+  }
 
   static HomeScreen fromJson(
     Map<String, dynamic> data,

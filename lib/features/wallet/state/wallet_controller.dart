@@ -4,6 +4,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/services/preferences_service.dart';
 import '../../auth/data/auth_failure.dart';
 import '../data/payment_gateway.dart';
+import '../data/payment_settings.dart';
 import '../data/wallet_models.dart';
 import '../data/wallet_repository.dart';
 
@@ -216,11 +217,86 @@ class WalletController extends ChangeNotifier {
     }
   }
 
+  // --- Payment settings ----------------------------------------------------
+
+  PaymentSettings? _paymentSettings;
+  AuthFailure? _paymentSettingsFailure;
+  bool _paymentSettingsLoading = false;
+
+  /// Null until `GET /v1/payment-methods` has answered once.
+  PaymentSettings? get paymentSettings => _paymentSettings;
+  AuthFailure? get paymentSettingsFailure => _paymentSettingsFailure;
+  bool get isLoadingPaymentSettings => _paymentSettingsLoading;
+
+  /// Read by the settings screen on every open, and by the cart once per run
+  /// for the method checkout starts with.
+  Future<void> loadPaymentSettings() async {
+    if (_paymentSettingsLoading) return;
+    _paymentSettingsLoading = true;
+    notifyListeners();
+    try {
+      _paymentSettings = await _repository.paymentSettings();
+      _paymentSettingsFailure = null;
+    } on ApiException catch (error) {
+      _paymentSettingsFailure =
+          authFailureFrom(error, validationFailure: AuthFailure.unknown);
+    } catch (_) {
+      _paymentSettingsFailure = AuthFailure.unknown;
+    } finally {
+      _paymentSettingsLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Shown at once and put back if the server refuses it.
+  Future<AuthFailure?> setDefaultPaymentMethod(String method) async {
+    final PaymentSettings? before = _paymentSettings;
+    if (before == null || before.defaultMethod == method) return null;
+    _paymentSettings = before.copyWith(defaultMethod: () => method);
+    notifyListeners();
+    try {
+      await _repository.setDefaultPaymentMethod(method);
+      return null;
+    } on ApiException catch (error) {
+      _paymentSettings = before;
+      notifyListeners();
+      return authFailureFrom(error, validationFailure: AuthFailure.unknown);
+    } catch (_) {
+      _paymentSettings = before;
+      notifyListeners();
+      return AuthFailure.unknown;
+    }
+  }
+
+  /// Taken off the list only once the server has forgotten it.
+  Future<AuthFailure?> removeSavedCard(SavedCard card) async {
+    try {
+      await _repository.removeSavedCard(card.id);
+    } on ApiException catch (error) {
+      return authFailureFrom(error, validationFailure: AuthFailure.unknown);
+    } catch (_) {
+      return AuthFailure.unknown;
+    }
+    final PaymentSettings? now = _paymentSettings;
+    if (now != null) {
+      _paymentSettings = now.copyWith(
+        savedCards: <SavedCard>[
+          for (final SavedCard saved in now.savedCards)
+            if (saved.id != card.id) saved,
+        ],
+      );
+      notifyListeners();
+    }
+    return null;
+  }
+
   /// Called on sign-out so the next customer does not see this balance.
   void clear() {
     _wallet = null;
     _readAt = null;
     _failure = null;
+    _paymentSettings = null;
+    _paymentSettingsFailure = null;
     notifyListeners();
   }
 }

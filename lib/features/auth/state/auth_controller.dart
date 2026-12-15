@@ -119,9 +119,13 @@ class AuthController extends ChangeNotifier implements TokenProvider {
     );
   }
 
-  Future<void> _persist(AuthSession session) async {
+  Future<void> _persist(
+    AuthSession session, {
+    bool registerDevice = true,
+  }) async {
     _session = session;
     await _tokenStore.write(session);
+    if (!registerDevice) return;
     // Awaited so the token is on the server before the first order can be
     // placed; the registrar swallows its own failures, so this cannot keep a
     // signed-in customer waiting on a notification token.
@@ -174,7 +178,9 @@ class AuthController extends ChangeNotifier implements TokenProvider {
     if (current == null) return AuthFailure.sessionExpired;
     try {
       final AuthUser user = await _repository.profile();
-      await _persist(current.copyWith(user: user));
+      // Only the customer changed, not the tokens. The device was registered
+      // at sign-in or launch, and this runs on every launch.
+      await _persist(current.copyWith(user: user), registerDevice: false);
       notifyListeners();
       return null;
     } on ApiException catch (error) {

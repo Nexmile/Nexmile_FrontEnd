@@ -94,6 +94,14 @@ class ApiClient {
     return _send('PATCH', path, body: body, authenticated: authenticated);
   }
 
+  Future<Map<String, dynamic>> put(
+    String path, {
+    Map<String, dynamic>? body,
+    bool authenticated = true,
+  }) {
+    return _send('PUT', path, body: body, authenticated: authenticated);
+  }
+
   Future<Map<String, dynamic>> delete(
     String path, {
     // Unusual for a DELETE, and needed by exactly one endpoint: unregistering

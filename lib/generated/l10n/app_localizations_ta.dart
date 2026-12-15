@@ -2501,4 +2501,57 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'சட்டப்படி நாங்கள் வைத்திருப்பவை:';
+
+  @override
+  String get sponsoredLabel => 'விளம்பரம்';
+
+  @override
+  String get paymentSettingsTitle => 'கட்டண அமைப்புகள்';
+
+  @override
+  String get paymentPreferredHeading => 'விருப்பமான செலுத்தும் முறை';
+
+  @override
+  String get paymentPreferredHint =>
+      'செக்அவுட்டில் இதுவே முதலில் தேர்வாகியிருக்கும். எந்த ஆர்டரிலும் இதை மாற்றலாம்.';
+
+  @override
+  String get savedCardsHeading => 'சேமித்த கார்டுகள்';
+
+  @override
+  String get savedCardsEmpty =>
+      'பணம் செலுத்தும்போது நீங்கள் சேமிக்கும் கார்டுகள் இங்கே தோன்றும்.';
+
+  @override
+  String get savedCardsUnreachable =>
+      'உங்கள் சேமித்த கார்டுகளை இப்போது ஏற்ற முடியவில்லை.';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network கார்டு, கடைசி இலக்கங்கள் $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'கார்டு, கடைசி இலக்கங்கள் $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return 'காலாவதி: $date';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'இந்தக் கார்டை நீக்கவா?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'அடுத்த முறை பணம் செலுத்தும்போது இது காட்டப்படாது. அப்போது மீண்டும் சேமிக்கலாம்.';
+
+  @override
+  String get savedCardRemoved => 'கார்டு நீக்கப்பட்டது';
+
+  @override
+  String get supportTypingSlow =>
+      'பதில் தயாராகிக்கொண்டிருக்கிறது. இன்னும் சில நொடிகள் ஆகலாம்.';
 }

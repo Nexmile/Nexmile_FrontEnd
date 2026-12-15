@@ -2468,4 +2468,57 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get deleteAccountKept => 'કાયદા મુજબ અમે આ રાખીએ છીએ:';
+
+  @override
+  String get sponsoredLabel => 'જાહેરાત';
+
+  @override
+  String get paymentSettingsTitle => 'ચુકવણી સેટિંગ્સ';
+
+  @override
+  String get paymentPreferredHeading => 'ચુકવણીની પસંદગીની રીત';
+
+  @override
+  String get paymentPreferredHint =>
+      'ચેકઆઉટમાં આ જ રીત પહેલેથી પસંદ થયેલી રહેશે. તમે કોઈપણ ઓર્ડર પર તેને બદલી શકો છો.';
+
+  @override
+  String get savedCardsHeading => 'સાચવેલા કાર્ડ';
+
+  @override
+  String get savedCardsEmpty =>
+      'ચુકવણી કરતી વખતે તમે જે કાર્ડ સાચવશો તે અહીં દેખાશે.';
+
+  @override
+  String get savedCardsUnreachable =>
+      'તમારા સાચવેલા કાર્ડ હમણાં લોડ થઈ શક્યા નથી.';
+
+  @override
+  String savedCardEnding(String network, String last4) {
+    return '$network કાર્ડ, છેલ્લા અંક $last4';
+  }
+
+  @override
+  String savedCardEndingPlain(String last4) {
+    return 'કાર્ડ, છેલ્લા અંક $last4';
+  }
+
+  @override
+  String savedCardExpiry(String date) {
+    return '$date સુધી માન્ય';
+  }
+
+  @override
+  String get savedCardRemoveTitle => 'આ કાર્ડ દૂર કરવું?';
+
+  @override
+  String get savedCardRemoveMessage =>
+      'આગલી વાર ચુકવણી કરતી વખતે આ કાર્ડ બતાવાશે નહીં. ત્યારે તમે તેને ફરી સાચવી શકો છો.';
+
+  @override
+  String get savedCardRemoved => 'કાર્ડ દૂર કર્યું';
+
+  @override
+  String get supportTypingSlow =>
+      'જવાબ હજી તૈયાર થઈ રહ્યો છે. થોડી વધુ સેકન્ડ લાગી શકે છે.';
 }
