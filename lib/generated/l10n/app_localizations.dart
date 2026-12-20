@@ -4471,6 +4471,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Still working on it. This can take a few more seconds.'**
   String get supportTypingSlow;
+
+  /// Small line under the support chat's title while the AI assistant is answering: how quickly it replies.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies in a few seconds'**
+  String get supportRepliesFast;
+
+  /// In the support chat, after 30 seconds with no reply from the assistant. Followed by a 'Talk to a person' button and a 'Try again' link. Reassuring, not an error.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer yet. Someone from our team can take this over.'**
+  String get supportTimedOutOffer;
+
+  /// In the support chat, a line that appears under the conversation after a short silence, asking whether the customer's problem is solved. Friendly and casual, a question. Followed by two buttons: 'Yes, all done' and 'I still need help'.
+  ///
+  /// In en, this message translates to:
+  /// **'Did that sort it out?'**
+  String get supportSettledAsk;
+
+  /// Button under 'Did that sort it out?' in the support chat: the problem is solved, so the conversation is closed. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, all done'**
+  String get supportSettledYes;
+
+  /// Button under 'Did that sort it out?' in the support chat: the problem is not solved yet, so the conversation stays open. Short, in the customer's own voice.
+  ///
+  /// In en, this message translates to:
+  /// **'I still need help'**
+  String get supportSettledNo;
 }
 
 class _AppLocalizationsDelegate

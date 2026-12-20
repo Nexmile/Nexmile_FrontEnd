@@ -260,6 +260,7 @@ class DemoSupportRepository implements SupportRepository {
             statusLabel: statusLabel,
             orderNumber: number,
             amount: amount,
+            placedAt: _todayAt('19:12'),
           ),
       ];
     } else if (has(<String>['where', 'track', 'late', 'status', 'when'])) {
@@ -318,4 +319,12 @@ class _Queued {
 
   final SupportMessage message;
   int polls = 0;
+}
+
+/// Today at [clock] in India, written the way the server writes
+/// `placed_at` (`2026-11-28T19:12:00+05:30`).
+String _todayAt(String clock) {
+  final DateTime now = DateTime.now();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${now.year}-${two(now.month)}-${two(now.day)}T$clock:00+05:30';
 }

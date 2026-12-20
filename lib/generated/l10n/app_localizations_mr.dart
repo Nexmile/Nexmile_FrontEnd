@@ -2526,4 +2526,20 @@ class AppLocalizationsMr extends AppLocalizations {
   @override
   String get supportTypingSlow =>
       'उत्तर अजून तयार होत आहे. आणखी काही सेकंद लागू शकतात.';
+
+  @override
+  String get supportRepliesFast => 'काही सेकंदांत उत्तर देतो';
+
+  @override
+  String get supportTimedOutOffer =>
+      'अजून उत्तर आलेले नाही. आमच्या टीममधील एखादी व्यक्ती हे पुढे हाताळू शकते.';
+
+  @override
+  String get supportSettledAsk => 'तुमची समस्या सुटली का?';
+
+  @override
+  String get supportSettledYes => 'हो, झाले';
+
+  @override
+  String get supportSettledNo => 'मला अजून मदत हवी आहे';
 }

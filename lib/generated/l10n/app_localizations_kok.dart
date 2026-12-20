@@ -2531,4 +2531,20 @@ class AppLocalizationsKok extends AppLocalizations {
   @override
   String get supportTypingSlow =>
       'जाप अजून तयार जाता. आनीक कांय सेकंद लागूं येतात.';
+
+  @override
+  String get supportRepliesFast => 'कांय सेकंदांनी जाप दिता';
+
+  @override
+  String get supportTimedOutOffer =>
+      'अजून जाप मेळूंक ना. आमच्या पंगडांतलो एक मनीस हें फुडें सांबाळूंक शकता.';
+
+  @override
+  String get supportSettledAsk => 'तुमची समस्या सुटली काय?';
+
+  @override
+  String get supportSettledYes => 'हय, जालें';
+
+  @override
+  String get supportSettledNo => 'म्हाका अजून मदत जाय';
 }

@@ -854,5 +854,10 @@
   "savedCardRemoveTitle": "هي ڪارڊ هٽائجي؟",
   "savedCardRemoveMessage": "ايندڙ ڀيري ادائيگي ڪندي اهو نه ڏيکاريو ويندو. تڏهن توهان ان کي ٻيهر محفوظ ڪري سگهو ٿا.",
   "savedCardRemoved": "ڪارڊ هٽايو ويو",
-  "supportTypingSlow": "جواب اڃا تيار ٿي رهيو آهي. ڪجهه سيڪنڊ وڌيڪ لڳي سگهن ٿا."
+  "supportTypingSlow": "جواب اڃا تيار ٿي رهيو آهي. ڪجهه سيڪنڊ وڌيڪ لڳي سگهن ٿا.",
+  "supportRepliesFast": "ڪجهه سيڪنڊن ۾ جواب ڏئي ٿو",
+  "supportTimedOutOffer": "اڃا جواب نه آيو آهي. اسان جي ٽيم جو ڪو ماڻهو هي ڳالهه سنڀالي سگهي ٿو.",
+  "supportSettledAsk": "ڇا توهان جو مسئلو حل ٿي ويو؟",
+  "supportSettledYes": "ها، ٿي ويو",
+  "supportSettledNo": "مون کي اڃا مدد گهرجي"
 }

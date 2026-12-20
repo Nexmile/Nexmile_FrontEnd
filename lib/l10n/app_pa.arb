@@ -854,5 +854,10 @@
   "savedCardRemoveTitle": "ਇਹ ਕਾਰਡ ਹਟਾਉਣਾ ਹੈ?",
   "savedCardRemoveMessage": "ਅਗਲੀ ਵਾਰ ਭੁਗਤਾਨ ਕਰਦੇ ਸਮੇਂ ਇਹ ਨਹੀਂ ਦਿਖੇਗਾ। ਉਦੋਂ ਤੁਸੀਂ ਇਸਨੂੰ ਦੁਬਾਰਾ ਸੰਭਾਲ ਸਕਦੇ ਹੋ।",
   "savedCardRemoved": "ਕਾਰਡ ਹਟਾ ਦਿੱਤਾ",
-  "supportTypingSlow": "ਜਵਾਬ ਅਜੇ ਤਿਆਰ ਹੋ ਰਿਹਾ ਹੈ। ਕੁਝ ਸਕਿੰਟ ਹੋਰ ਲੱਗ ਸਕਦੇ ਹਨ।"
+  "supportTypingSlow": "ਜਵਾਬ ਅਜੇ ਤਿਆਰ ਹੋ ਰਿਹਾ ਹੈ। ਕੁਝ ਸਕਿੰਟ ਹੋਰ ਲੱਗ ਸਕਦੇ ਹਨ।",
+  "supportRepliesFast": "ਕੁਝ ਸਕਿੰਟਾਂ ਵਿੱਚ ਜਵਾਬ ਦਿੰਦਾ ਹੈ",
+  "supportTimedOutOffer": "ਅਜੇ ਤੱਕ ਜਵਾਬ ਨਹੀਂ ਆਇਆ। ਸਾਡੀ ਟੀਮ ਦਾ ਕੋਈ ਵਿਅਕਤੀ ਇਹ ਗੱਲ ਸੰਭਾਲ ਸਕਦਾ ਹੈ।",
+  "supportSettledAsk": "ਕੀ ਤੁਹਾਡੀ ਸਮੱਸਿਆ ਹੱਲ ਹੋ ਗਈ?",
+  "supportSettledYes": "ਹਾਂ, ਹੋ ਗਿਆ",
+  "supportSettledNo": "ਮੈਨੂੰ ਅਜੇ ਵੀ ਮਦਦ ਚਾਹੀਦੀ ਹੈ"
 }

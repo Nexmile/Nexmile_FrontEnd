@@ -156,7 +156,7 @@ recomputing any of them on the client would only drift.
 | `POST` | `/v1/restaurants/{id}/cart/checkout` | [cart_screen.dart](../lib/features/catalogue/presentation/cart_screen.dart) | `fulfilment_type` (`delivery`/`pickup`), `payment_method` (`cod`, or `wallet` when the balance covers it all), `use_wallet`, `address_id` on delivery only, optional `note` (whole order, up to 500 characters). `delivery_instructions`: codes `leave_at_door`, `no_bell`, `no_call`, `leave_with_security`, `pet_at_home` (at most five, [delivery_instruction.dart](../lib/features/catalogue/data/delivery_instruction.dart)), delivery only, seen by the rider alone after accepting. `no_cutlery: true`, seen by the restaurant alone, kept on pickup. Both are echoed on the order and shown on the order screen. A `422` under `delivery_instructions` is a developer message (a code this server build does not know), never shown: the app places the order again without the chips. |
 | `GET` | `/v1/orders` | [orders_tab.dart](../lib/features/catalogue/presentation/orders_tab.dart) | Optional `active=1`. In-flight orders are lifted above finished ones. |
 | `GET` | `/v1/orders/{id}` | [order_status_screen.dart](../lib/features/catalogue/presentation/order_status_screen.dart) | Full order: items, timeline, bill, pickup code. Also the two fixed ends of the journey — `delivery_address.latitude/longitude` and `restaurant.latitude/longitude` — which the tracking map draws as the home and shop pins. **Either can be null** (a merchant who never set a location, an address saved before coordinates were required) and the map draws what it has. Never geocoded from the address text: it costs per call and puts narrow streets on the wrong side. |
-| `GET` | `/v1/orders/{id}/track` | [order_status_screen.dart](../lib/features/catalogue/presentation/order_status_screen.dart) | Small and cheap, polled every 8 seconds while in flight. Polling stops the moment the order finishes, so a delivered order does not keep a timer alive. Carries the rider's name, phone and live position. `route` is an encoded road polyline or null (never a two-point line), and `route_starts_at` says what it joins: `restaurant` before pickup (the food's journey to the customer, drawn whole with the rider placed beside it) or `rider` after (the rider's own road, used only while they are within 150 m of it). `next_stop` (`restaurant` / `customer`) is what the dotted line points at and what "N km away" is measured to; an older server without it is read from the status. |
+| `GET` | `/v1/orders/{id}/track` | [order_status_screen.dart](../lib/features/catalogue/presentation/order_status_screen.dart) | Small and cheap, polled every 8 seconds while in flight. Polling stops the moment the order finishes, so a delivered order does not keep a timer alive. Carries the rider's name, phone and live position. `route` is an encoded road polyline or null (never a two-point line), and `route_starts_at` says what it joins: `restaurant` before pickup (the food's journey to the customer, drawn whole with the rider placed beside it) or `rider` after (the rider's own road, used only while they are within 150 m of it). `next_stop` (`restaurant` / `customer`) is what the dotted line points at and what "N km away" is measured to; an older server without it is read from the status. `dispatch_status` (`searching`, `no_rider_found`, …) and `dispatch_label` (the server's sentence; a value shaped like a translation key, `portal.dispatch.…`, is dropped for our own words) are read here, over the order's copy; the order sends the same two fields. `no_rider_found` gets its own look on both screens (no spinner, a support icon, the server's label or our own sentence). If `/track` leaves them out, the order (`GET /v1/orders/{id}`) is read again every fourth poll (about 32 s), only while it says the search is on and no rider is named. The camera fits the pins it has (`restaurant`, `destination`, and the rider once there is one), never tighter than about 330 m a side, so a kitchen and a door 140 m apart show with their street around them ([rider_map.dart](../lib/features/catalogue/presentation/widgets/rider_map.dart) `framingBounds`). It goes wherever the coordinates are: the seeded test orders are in Chennai. |
 | `POST` | `/v1/orders/{id}/cancel` | [order_status_screen.dart](../lib/features/catalogue/presentation/order_status_screen.dart) | Body: `reason`. Only allowed while the order is `placed`; after that the API returns 422, so the button is hidden rather than left to fail. |
 | `POST` | `/v1/orders/{id}/review` | [rate_order_screen.dart](../lib/features/catalogue/presentation/rate_order_screen.dart) | `rating` (required), optional `comment`, and an optional `dishes` object keyed by **menu item** id. Only dishes the customer actually rated are sent — an untouched dish is not a one-star dish. Each order line carries `menu_item_id`; a line without one (an old order) offers no stars rather than being rated against whichever dish shares that number. |
 | `GET` | `/v1/orders/{id}/invoice` | [order_status_screen.dart](../lib/features/catalogue/presentation/order_status_screen.dart) | The one non-JSON call: a printable HTML tax invoice, opened in the browser rather than parsed. |
@@ -303,7 +303,7 @@ Screen: [wallet_screen.dart](../lib/features/wallet/presentation/wallet_screen.d
 | Method | Path | Used for |
 |---|---|---|
 | `GET` | `/v1/wallet` | `balance` and the latest 50 `transactions`, newest first: `id`, `type` (`topup`, `order_payment`, `refund`), `amount`, `direction`, `description`, `order_number`, `created_at`. Read on open and on pull. |
-| `POST` | `/v1/wallet/topups` | `{"amount": 500}` (₹10 to ₹10,000; a 422 outside that, or past the ₹10,000 balance ceiling, is shown in the server's words). Answers with the Razorpay `razorpay_order_id`, the public `razorpay_key_id`, `amount_paise`, `currency`, and `customer_id` when the server sends one (passed to the sheet with `save: 1`, so saved cards show and a new one can be saved there). The secret never reaches the app. |
+| `POST` | `/v1/wallet/topups` | `{"amount": 500}` (₹10 to ₹10,000; a 422 outside that, or past the ₹10,000 balance ceiling, is shown in the server's words). Answers with the Razorpay `razorpay_order_id`, the public `razorpay_key_id`, `amount_paise`, `currency`, and `customer_id` (live on production since December 2026; null when the gateway can't hold a customer). When present it is passed to the sheet with `save: 1`, so saved cards show and a new one can be saved there; null opens the sheet without its saved section, which is not an error. The secret never reaches the app. **Before release:** confirm in test mode that the sheet asks consent before saving a card with `save: 1`; the backend added no consent step of its own on that understanding. |
 | `POST` | `/v1/wallet/topups/{id}/verify` | The three `razorpay_*` fields from checkout. The server checks the signature and credits the wallet once, however often it is called; the app moves the balance only on this answer. If it never arrives (a dropped connection after paying), the Razorpay webhook credits it and the app re-reads the wallet and says the payment is being confirmed. |
 
 The app also reads, when sent, on each transaction: `status` (`success` / `pending` / `failed`;
@@ -438,7 +438,11 @@ The backend's own document is `docs/PROMOTIONS.md` in its repo.
   cuisine's name.
 - **`alt_text`:** live banners carry a bare `"-"`. Text with no letter or digit is not read out; the
   screen reader hears "Offers for you" instead, plus "Sponsored" on a paid one.
-- **Count:** `/v1/home` caps the carousel section at 4 banners (December 2026).
+- **Count:** `/v1/home` sends up to 6 carousel banners (raised from 4 in December 2026, server
+  config only); the carousel draws however many come.
+- **Ids:** a `restaurant` action value is a merchant id, always digits (checked against the merchants
+  table when the banner is made). A merchant deleted later can leave a stale id: it stays a silent
+  no-op. `collection` exists server-side and is not built in the app.
 
 | Method | Path | Used for |
 |---|---|---|
@@ -461,38 +465,49 @@ banner saying the answers are samples; `NEXMILE_SUPPORT=off` hides the chat.
 
 | Method | Path | Used for |
 |---|---|---|
-| `GET` | `/v1/app/config` | No token. `{"data": {"support": {"phone", "email", "chat_enabled"}, "locales": […]}}` ([account_models.dart](../lib/features/account/data/account_models.dart), which still reads the older flat `support_phone` style). `phone` is null until a real number is set, and every call button hides on null. **`chat_enabled: false` is the chat's deliberate off switch: the bubble, "Need help?", the History menu item and "Chat with us" all hide** (not the same as `available: false`, which keeps the bubble for the phone number). Read at launch by the bubble. |
+| `GET` | `/v1/app/config` | No token. `{"data": {"support": {"phone", "email", "chat_enabled"}, "locales": […]}}` ([account_models.dart](../lib/features/account/data/account_models.dart), which still reads the older flat `support_phone` style). `phone` is null until a real number is set, and every call button hides on null. **`chat_enabled: false` is the chat's deliberate off switch: the bubble, "Need help?", the History menu item and "Chat with us" all hide** (not the same as `available: false`, which keeps the bubble for the phone number). Read at launch by the bubble. **`idle_prompt_seconds`** (live, 30 in December 2026) is how long a thread sits silent before the chat asks "Did that sort it out?" (below); missing, zero or not a number means never ask. The app keeps no number of its own. |
 | `GET` | `/v1/support/entry` | Reads without creating a thread: a customer who never asked for help gets `unread: 0, has_open_thread: false, available: true`. The home bubble: `label` (server wording), `unread` (badge), `available` (false when the platform cannot be reached: the bubble still shows, and the chat leads with a person and the phone number). |
 | `POST` | `/v1/support/conversations` | `order_id` (optional) and `language`. Answers with the open thread if there is one; a different `order_id` moves that thread to the new order, with a system line saying so. **Marks the thread read**, so opening the chat is one call and clears the badge. |
 | `GET` | `/v1/support/conversations/{id}` | The thread and `pending_reply`, which brings back the typing indicator after an app restart. Fetching it marks it read. |
-| `GET` | `/v1/support/conversations/{id}/messages?after_id=` | Polled every 2 s while a reply is outstanding, for at most 30 s; never while idle. `meta.pending_reply` keeps the typing dots for a second question; `false` with nothing new ends the wait quietly, with no failure shown. |
+| `GET` | `/v1/support/conversations/{id}/messages?after_id=` | Polled every 2 s while a reply is outstanding, for at most 30 s; never while idle. Since December 2026 a reply can take up to about 26 s (6 s for the order lookup, 20 s for the model), so a reply at second 24 is normal: the 30 s stays. `meta.pending_reply` keeps the typing dots for a second question; `false` with nothing new ends the wait quietly, with no failure shown. |
 | `POST` | `/v1/support/conversations/{id}/messages` | `content` and `client_id` (a UUID made per message, sent again unchanged on retry). `202` with the saved message and `meta.pending_reply`: `true` starts the typing dots and the poll; `false` means no automated reply is queued, so there are no dots, no poll and no "took too long". Once the thread's `status` is `handed_over`, a person owns it: never dots or a timeout, only a quiet "A member of the team will reply" note, and the customer keeps writing. |
 | `POST` | `/v1/support/conversations/{id}/order` | `{"order_id": 10432}` (a number, though the `select_order` action carries it as a string): the customer picked one of several live orders. Answers with `meta.pending_reply: true`, and the reply is polled for exactly as after a message. Refusals: `404` (not this customer's order) is a small note in the chat; `409` (thread closed) shows the chat as closed with "Start a new chat"; `503` (platform or order system unreachable) is tried once more after 2 s, then left as a small note while the customer keeps typing. None of them closes the chat. |
 | `POST` | `/v1/support/conversations/{id}/handover` | `system_message` is shown exactly as sent; the app writes no promise of its own. |
-| `POST` | `/v1/support/conversations/{id}/close` | The composer becomes "Start a new chat". |
+| `POST` | `/v1/support/conversations/{id}/close` | From "Yes, all done" under "Did that sort it out?", "Mark as solved" in the ⋮ menu, and "Start a new chat" on a handed-over thread. The composer becomes "Start a new chat". |
 | `POST` | `/v1/support/messages/{id}/feedback` | `{"value": "up"}` or `{"value": "down"}` (confirmed). |
 
 - Senders `customer`, `ai`, `agent`, `system` are drawn four ways. Every AI message carries the
   "AI assistant" label; a person shows a first name, an initial and a bordered bubble, never the AI's
-  style. `system` is centred text, not a bubble.
+  style. `system` is a small grey line with an info icon, lined up with the replies: not a bubble,
+  not centred italics. The thread's `status` is `open`, `handed_over` (also read from `with_agent`,
+  the name the December 2026 idle-prompt brief used) or `closed` (also `resolved`); anything else
+  is read as `open`.
 - Action codes `track_order`, `view_order`, `call_rider`, `reorder`, `leave_review`, `talk_to_person`,
   `close_thread`, and `select_order` (one button per live order when there are several). Since
   December 2026 a `select_order` also carries `title` (restaurant), `detail` ("Delivered · 28 Nov,
   7:12 pm · NX261128V1C6", already in the thread's language), `status`, `status_label`,
   `order_number`, `amount` ("₹429") and `placed_at` (ISO, already IST), every one optional and
-  `status` null when unknown. With `detail` or `status_label` the button is a card: `title` and
-  `amount` on top, `detail` whole underneath (never split, never re-formatted), and an icon picked
-  from `status` (never its words). Without them, as on offers saved before the fields existed, it is
-  a chip showing the translated `label` alone. `placed_at` is not used. A finished order gets `view_order` (order details) rather than `track_order`. Unknown
+  `status` null when unknown. With `detail`, `status_label` or `placed_at` the button is a card, each fact in its
+  own place: `title` and `amount` (tabular figures) on top; then `status_label` as a pill coloured
+  from the raw `status` (never its words) beside the time from `placed_at`; then `order_number`. The
+  time is `placed_at`'s own clock, read and never converted to the phone's zone, shown in the chat's
+  time format (the date too when it is not today). With neither `status_label` nor `placed_at`, the
+  card shows `detail` whole under the title instead (never split). Without `detail`, `status_label`
+  and `placed_at`, as on offers saved before the fields existed, it is a chip showing the translated
+  `label` alone. Since December 2026 the assistant's reply no longer names the orders: the cards are
+  the only place they appear. A finished order gets `view_order` (order details) rather than `track_order`. Unknown
   codes are skipped silently. Order destinations fetch fresh data on arrival
   (the rider's number comes from `/track`), so nothing shown is read out of the AI's words.
 - The thread and the draft live on the phone (shared preferences) so the chat opens before the network
   answers and works read-only offline. Both are wiped on sign-out and account deletion.
 - Failures: a message that does not send stays on screen as "Not sent · Try again"; a reply that has
-  not come in 30 s while the server still says one is being written shows "That took too long"
-  with "Try again", which **asks again**: the last unanswered question is sent again with its own
+  not come in 30 s while the server still says one is being written is treated as the moment to
+  offer a person, not as a failure: "No answer yet. Someone from our team can take this over.",
+  a filled **Talk to a person** (the handover) and then "Try again", which **asks again**: the last unanswered question is sent again with its own
   `client_id`, which the server does not store twice but answers again when nothing is in flight (a
-  worker that died mid-job). `429` asks the customer to slow down and is never retried automatically.
+  worker that died mid-job). A resend while a job is still running queues no second model call
+  (the server checks `pending_reply_at`). The app keeps the `client_id` it sent a message under even
+  when the server's copy of that message leaves it out, so the resend always carries the same one. `429` asks the customer to slow down and is never retried automatically.
 - `503` means the support platform itself cannot be reached, so nothing sent is saved anywhere: the
   chat offers the phone number and "Try again", not a person (that would not get through either), and
   a message that fails shows "Not sent". An AI that is merely down is handled on the server: it still
@@ -504,9 +519,11 @@ banner saying the answers are samples; `NEXMILE_SUPPORT=off` hides the chat.
 - **Order card.** A reply about a settled order may carry `card` beside `content`: `order_id`,
   `order_number`, `restaurant` (a plain string), `status` (raw, for the icon only),
   `status_label` (the server's translated words), `eta_minutes`, `distance_metres` (only while the
-  rider carries it), `rider_name` and `tracking_stale`. Drawn under the reply as a heading and
-  labelled rows; a field that is absent gets no row at all, never a dash. Headings are the app's
-  (Status, Arriving in, Delivery partner). `tracking_stale: true` greys the rider's distance.
+  rider carries it), `rider_name` and `tracking_stale`. Drawn under the reply on a faint fill with
+  no outline and no divider: `restaurant` with `order_number` beside it (smallest, grey, never first
+  in a line), then `status_label` as a plain sentence (never bold) after a dot coloured from the raw
+  `status`, then "Arriving in" and "Delivery partner" as small labelled facts. A field that is
+  absent gets no row at all, never a dash. `tracking_stale: true` greys the rider's distance.
 - **Language.** The thread's `language` is read from every response and never fixed at open:
   `data.language` on the thread, `meta.language` on the poll (beside `meta.pending_reply`, since the
   poll is the only call made while the customer is typing): writing in Tamil script switches
@@ -520,11 +537,52 @@ banner saying the answers are samples; `NEXMILE_SUPPORT=off` hides the chat.
   reply has a read-aloud / stop button. Nothing heard offers typing instead, with the cursor in the
   box. No audio leaves the phone and the API is unchanged.
   `support.speech_enabled` in `/v1/app/config` (missing means false) will switch the chat to the
-  server's `POST /v1/speech/transcribe` and `/speak`. It is parsed but not acted on: their request and
-  response shapes have not been sent yet, so the phone's own recogniser and voice stay in use, which
-  is also the behaviour for `false`.
+  server's speech calls below. It is parsed but not acted on yet. `false` means the phone's own
+  recogniser and voice, **never** a hidden mic (settled December 2026; an earlier brief said
+  otherwise and was withdrawn).
+- **Server speech (contract received, not built).** The provider is unset on the server, so both
+  calls answer `503 {"error": {"code": "SPEECH_UNAVAILABLE"}}` and no audio leaves any phone. The
+  backend will give notice before switching it on, with the provider's retention policy, so the
+  client, the iOS permission texts, the Play Data safety form and the privacy policy change in one
+  release. Until then the privacy texts stay as they are.
+  - `POST /v1/speech/transcribe`, multipart: `audio` (file, at most 512 KB; WAV, 16 kHz, mono,
+    16-bit PCM, to be pinned server-side) and an optional `language` hint (`en`|`ta`|`hi`).
+    `200 {"data": {"text", "language"}}`, where `language` is what was **heard**, which may differ
+    from the hint: use it for the message and the `/speak` call. Nothing recognised is still `200`,
+    with `text: null` and a `message` to show.
+  - `POST /v1/speech/speak`, JSON: `text` (at most 600 characters; the reply's `spoken`, not
+    `content`) and `language` (`en`|`ta`|`hi`). `200 {"data": {"audio": "<base64>", "encoding":
+    "base64", "format": "wav"}}`: bytes, played once, never cached.
+  - Neither talks to the assistant: transcribe, send the text to `/messages` as if typed, and read
+    the reply's `spoken` back through `/speak`. Rate limit 20 a minute per user; the server gives up
+    at 8 s, so allow about 10 s. A `503` is not a failure: fall back to the phone, as today.
 - While a reply is outstanding the assistant's typing row says "AI assistant is typing…"; after
   10 s it changes to "Still working on it. This can take a few more seconds.", in the same place.
+- **Layout (December 2026 redesign and design pass).** "Talk to a person" sits above the composer
+  for as long as the assistant has the thread (not in the ⋮ menu), and the title says "Replies in a
+  few seconds" meanwhile. **One filled button per reply**: the first place to go (`track_order`,
+  `view_order`, `call_rider`, `reorder`, `leave_review`, `close_thread`), whatever order the server
+  lists the actions in, with every other action as plain text beside it, `talk_to_person`
+  included. With nowhere to go, `talk_to_person` is the filled one, as wide as the order cards above
+  it. Filled means primary, never "tapped": a one-time choice gets a tick and keeps its look, and
+  the others on that reply fade. Order choices without a card are tonal chips with no outline. The
+  name and avatar head a run of messages from one voice, the time closes it; "Today" or the date
+  heads each day, and the time heads a message more than an hour after the one before (which also
+  starts a new run). Spacing is on an 8 grid: 8 inside a run, 24 between runs, 16 under a
+  separator. The mic sits inside the box, neutral, with send beside it. Text on green uses
+  `AppColors.greenInk` and a person's name `orangeInk` (both 5:1 on white). Status colours are on
+  the dot alone (amber at the restaurant, blue on the way, green delivered, grey for cancelled and
+  anything new), never brand green and never on the words, in
+  [status_tone.dart](../lib/features/support/presentation/status_tone.dart).
+- **"Did that sort it out?"** Threads never close themselves, so after `support.idle_prompt_seconds`
+  of silence the chat asks, in a row at the foot of the thread (never a dialog): **Yes, all done**
+  posts `/close`; **I still need help** takes the row away. The silence is counted from the last
+  message either way, not from when the screen opened: a message that arrives while the app runs
+  starts it then, and one read with the thread starts it at its `created_at`. Never asked while the
+  thread is `handed_over`, while a reply is outstanding or timed out, offline, or before anything
+  has been answered. Asked once per silence: ignored, it stays put; answered "still need help", it
+  is not asked again about that silence, even after a restart; the next message from either side
+  starts a new one. A push version waits for the `support.notify` scope (after launch).
 - Push `support.reply` (`type` and `conversation_id` only; no preview, by design, since a lock screen
   is read by whoever holds the phone) opens the chat
   ([push_destination.dart](../lib/core/push/push_destination.dart)).

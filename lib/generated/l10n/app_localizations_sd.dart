@@ -2530,4 +2530,20 @@ class AppLocalizationsSd extends AppLocalizations {
   @override
   String get supportTypingSlow =>
       'جواب اڃا تيار ٿي رهيو آهي. ڪجهه سيڪنڊ وڌيڪ لڳي سگهن ٿا.';
+
+  @override
+  String get supportRepliesFast => 'ڪجهه سيڪنڊن ۾ جواب ڏئي ٿو';
+
+  @override
+  String get supportTimedOutOffer =>
+      'اڃا جواب نه آيو آهي. اسان جي ٽيم جو ڪو ماڻهو هي ڳالهه سنڀالي سگهي ٿو.';
+
+  @override
+  String get supportSettledAsk => 'ڇا توهان جو مسئلو حل ٿي ويو؟';
+
+  @override
+  String get supportSettledYes => 'ها، ٿي ويو';
+
+  @override
+  String get supportSettledNo => 'مون کي اڃا مدد گهرجي';
 }

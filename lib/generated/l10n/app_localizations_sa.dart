@@ -2530,4 +2530,20 @@ class AppLocalizationsSa extends AppLocalizations {
   @override
   String get supportTypingSlow =>
       'उत्तरम् अद्यापि सज्जीक्रियते। कतिपयक्षणाः अधिकाः भवितुम् अर्हन्ति।';
+
+  @override
+  String get supportRepliesFast => 'कतिपयक्षणेषु उत्तरं ददाति';
+
+  @override
+  String get supportTimedOutOffer =>
+      'अद्यापि उत्तरं न प्राप्तम्। अस्माकं दलस्य कश्चन जनः एतस्य उत्तरदायित्वं स्वीकर्तुं शक्नोति।';
+
+  @override
+  String get supportSettledAsk => 'किं भवतः समस्यायाः समाधानं जातम्?';
+
+  @override
+  String get supportSettledYes => 'आम्, सम्पन्नम्';
+
+  @override
+  String get supportSettledNo => 'मम अद्यापि सहायता अपेक्षिता';
 }

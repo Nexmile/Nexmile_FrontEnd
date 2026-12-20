@@ -2378,5 +2378,15 @@
   "savedCardRemoved": "Card removed",
   "@savedCardRemoved": {"description": "Snackbar after a saved card was forgotten."},
   "supportTypingSlow": "Still working on it. This can take a few more seconds.",
-  "@supportTypingSlow": {"description": "Replaces the 'typing' line in the support chat after about 10 seconds of waiting for the assistant's reply, so a long wait does not look broken."}
+  "@supportTypingSlow": {"description": "Replaces the 'typing' line in the support chat after about 10 seconds of waiting for the assistant's reply, so a long wait does not look broken."},
+  "supportRepliesFast": "Replies in a few seconds",
+  "@supportRepliesFast": {"description": "Small line under the support chat's title while the AI assistant is answering: how quickly it replies."},
+  "supportTimedOutOffer": "No answer yet. Someone from our team can take this over.",
+  "@supportTimedOutOffer": {"description": "In the support chat, after 30 seconds with no reply from the assistant. Followed by a 'Talk to a person' button and a 'Try again' link. Reassuring, not an error."},
+  "supportSettledAsk": "Did that sort it out?",
+  "@supportSettledAsk": {"description": "In the support chat, a line that appears under the conversation after a short silence, asking whether the customer's problem is solved. Friendly and casual, a question. Followed by two buttons: 'Yes, all done' and 'I still need help'."},
+  "supportSettledYes": "Yes, all done",
+  "@supportSettledYes": {"description": "Button under 'Did that sort it out?' in the support chat: the problem is solved, so the conversation is closed. Short."},
+  "supportSettledNo": "I still need help",
+  "@supportSettledNo": {"description": "Button under 'Did that sort it out?' in the support chat: the problem is not solved yet, so the conversation stays open. Short, in the customer's own voice."}
 }

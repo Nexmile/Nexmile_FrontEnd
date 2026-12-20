@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../catalogue/data/storefront_models.dart'
-    show asBool, asDouble, asString, asMapList, asDate;
+    show asBool, asDouble, asInt, asString, asMapList, asDate;
 
 /// The customer's settings that follow them from phone to phone, as
 /// `GET /v1/profile/preferences`.
@@ -71,6 +71,7 @@ class SupportInfo {
     this.faqs = const <Faq>[],
     this.chatEnabled,
     this.speechEnabled = false,
+    this.idlePrompt,
   });
 
   /// Null until a real number is set; the call buttons hide rather than
@@ -104,6 +105,13 @@ class SupportInfo {
   /// does when this is false.
   final bool speechEnabled;
 
+  /// `support.idle_prompt_seconds`: how long a support thread may sit silent
+  /// before the chat asks whether it is settled. Counted from the last
+  /// message either way, never from when the screen opened. Null (missing,
+  /// zero or not a number) means the chat never asks: the server sets the
+  /// time, so the app has none of its own.
+  final Duration? idlePrompt;
+
   bool get hasContact => phone != null || whatsapp != null || email != null;
 
   /// The live shape nests the contacts under `support`
@@ -124,6 +132,10 @@ class SupportInfo {
         hours: field('hours', 'support_hours'),
         chatEnabled: chat is bool ? chat : null,
         speechEnabled: support['speech_enabled'] == true,
+        idlePrompt: switch (asInt(support['idle_prompt_seconds'])) {
+          final int seconds when seconds > 0 => Duration(seconds: seconds),
+          _ => null,
+        },
         termsUrl: _text(json['terms_url']),
         privacyUrl: _text(json['privacy_url']),
         faqs: <Faq>[

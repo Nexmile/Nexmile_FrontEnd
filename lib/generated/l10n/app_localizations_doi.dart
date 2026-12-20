@@ -2532,4 +2532,20 @@ class AppLocalizationsDoi extends AppLocalizations {
   @override
   String get supportTypingSlow =>
       'जवाब हाल्ली त्यार होआ करदा ऐ। किश सैकिंड होर लग्गी सकदे न।';
+
+  @override
+  String get supportRepliesFast => 'किश सैकिंडें च जवाब दिंदा ऐ';
+
+  @override
+  String get supportTimedOutOffer =>
+      'हाल्ली जवाब नेईं आया। साढ़ी टीम दा कोई माह्नू एह् गल्ल संभाली सकदा ऐ।';
+
+  @override
+  String get supportSettledAsk => 'के तुंदी समस्या हल होई गेई?';
+
+  @override
+  String get supportSettledYes => 'हां, होई गेआ';
+
+  @override
+  String get supportSettledNo => 'मिगी हाल्ली बी मदद लोड़दी ऐ';
 }

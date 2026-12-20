@@ -15,6 +15,7 @@ class PreferencesService {
   static const String _walletHiddenKey = 'nexmile.wallet_hidden';
   static const String _supportThreadKey = 'nexmile.support_thread';
   static const String _supportDraftKey = 'nexmile.support_draft';
+  static const String _supportKeptOpenKey = 'nexmile.support_kept_open';
 
   final SharedPreferences _prefs;
 
@@ -109,10 +110,19 @@ class PreferencesService {
 
   Future<void> forgetSupportThread() => _prefs.remove(_supportThreadKey);
 
+  /// The message after which the customer answered "I still need help" to
+  /// "Did that sort it out?", so the same silence is not asked about twice,
+  /// not even after the app restarts.
+  String? get supportKeptOpenAfter => _prefs.getString(_supportKeptOpenKey);
+
+  Future<void> saveSupportKeptOpenAfter(String messageKey) =>
+      _prefs.setString(_supportKeptOpenKey, messageKey);
+
   /// A conversation about someone's orders is theirs alone: gone from the
   /// phone when they sign out or delete the account.
   Future<void> clearSupport() async {
     await _prefs.remove(_supportThreadKey);
     await _prefs.remove(_supportDraftKey);
+    await _prefs.remove(_supportKeptOpenKey);
   }
 }

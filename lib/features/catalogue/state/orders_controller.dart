@@ -18,6 +18,12 @@ class OrdersController extends ChangeNotifier {
 
   static const Duration _pollInterval = Duration(seconds: 8);
 
+  /// While a rider is being looked for and `/track` does not say how that
+  /// is going, the order is read again every this many polls (about half a
+  /// minute), so "no one has taken it" reaches the screen without reopening
+  /// it.
+  static const int _dispatchReadEvery = 4;
+
   final StorefrontRepository _repository;
 
   List<Order> _orders = <Order>[];
@@ -41,6 +47,18 @@ class OrdersController extends ChangeNotifier {
   Order? get current => _current;
 
   OrderTracking? get tracking => _tracking;
+
+  /// Where finding a rider has got to: tracking's word when it sends one,
+  /// the order's otherwise.
+  DispatchStatus get dispatchStatus =>
+      _tracking?.dispatchStatus ??
+      _current?.dispatchStatus ??
+      DispatchStatus.unknown;
+
+  /// The server's sentence for [dispatchStatus], from the same source.
+  String? get dispatchLabel => _tracking?.dispatchStatus != null
+      ? _tracking!.dispatchLabel
+      : _current?.dispatchLabel;
 
   /// The tip on the order on screen: tracking's copy while it polls, the
   /// order's once it stops, and one just paid until the server's copy says
@@ -101,6 +119,13 @@ class OrdersController extends ChangeNotifier {
     if (!(_current?.status.isActive ?? false)) return;
     _poll = Timer.periodic(_pollInterval, (Timer timer) async {
       await _refreshTracking(orderId);
+      if (timer.tick % _dispatchReadEvery == 0 && _dispatchNeedsOrder) {
+        try {
+          _current = await _repository.order(orderId);
+        } on ApiException {
+          // The next read tries again.
+        }
+      }
       if (_tracking?.status.isFinished ?? false) {
         timer.cancel();
         // Re-read the full order so the timeline and totals settle.
@@ -112,6 +137,16 @@ class OrdersController extends ChangeNotifier {
       }
       notifyListeners();
     });
+  }
+
+  /// True while the only word on finding a rider is the order's, it says the
+  /// search is still on, and no rider has been named.
+  bool get _dispatchNeedsOrder {
+    final OrderTracking? t = _tracking;
+    if (t?.dispatchStatus != null) return false;
+    if ((t?.riderName?.trim() ?? '').isNotEmpty) return false;
+    return (_current?.status.isActive ?? false) &&
+        (_current?.dispatchStatus.isNews ?? false);
   }
 
   Future<void> _refreshTracking(int orderId) async {

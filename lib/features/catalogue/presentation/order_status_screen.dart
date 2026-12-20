@@ -267,14 +267,26 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
           ],
           // Finding a rider runs alongside the kitchen, so it gets its own
           // line rather than a status: an order can be cooking and still
-          // looking for someone to carry it.
-          if (status.isActive && order.dispatchStatus.isNews) ...<Widget>[
+          // looking for someone to carry it. Gone once a rider is named,
+          // whatever an older copy of the order still says.
+          if (status.isActive &&
+              controller.dispatchStatus.isNews &&
+              (tracking?.riderName?.trim() ?? '').isEmpty) ...<Widget>[
             const SizedBox(height: 12),
             _Highlight(
-              icon: Icons.delivery_dining_rounded,
+              key: ValueKey<DispatchStatus>(controller.dispatchStatus),
+              // Still looking breathes; nobody took it is a person's job now,
+              // and says so without a spinner pretending otherwise.
+              icon: controller.dispatchStatus == DispatchStatus.noRiderFound
+                  ? Icons.support_agent_rounded
+                  : Icons.delivery_dining_rounded,
               title: l10n.riderLabel,
-              value: dispatchMessage(order, l10n),
-              pulse: order.dispatchStatus == DispatchStatus.searching,
+              value: dispatchMessage(
+                controller.dispatchStatus,
+                controller.dispatchLabel,
+                l10n,
+              ),
+              pulse: controller.dispatchStatus == DispatchStatus.searching,
             ),
           ],
           if (pickupCode != null && pickupCode.isNotEmpty) ...<Widget>[
@@ -373,6 +385,7 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
 
 class _Highlight extends StatefulWidget {
   const _Highlight({
+    super.key,
     required this.icon,
     required this.title,
     required this.value,
@@ -820,8 +833,12 @@ class _OrderBill extends StatelessWidget {
 
 /// What to tell the customer about finding a rider: the server's translated
 /// sentence when it sends one, our own otherwise.
-String dispatchMessage(Order order, AppLocalizations l10n) =>
-    order.dispatchLabel ??
-    (order.dispatchStatus == DispatchStatus.noRiderFound
+String dispatchMessage(
+  DispatchStatus status,
+  String? label,
+  AppLocalizations l10n,
+) =>
+    label ??
+    (status == DispatchStatus.noRiderFound
         ? l10n.dispatchNoRider
         : l10n.dispatchSearching);

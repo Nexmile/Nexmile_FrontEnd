@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' as gm;
 import 'package:latlong2/latlong.dart';
+import 'package:nexmile/features/catalogue/presentation/widgets/rider_map.dart';
 import 'package:nexmile/features/catalogue/presentation/widgets/tracking/route_geometry.dart';
 
 void main() {
@@ -71,5 +73,41 @@ void main() {
     final LatLng middle = arc[arc.length ~/ 2];
     final LatLng chordMiddle = lerpLatLng(start, end, 0.5);
     expect(distanceMetres(middle, chordMiddle), greaterThan(100));
+  });
+
+  group('framing the two pins', () {
+    gm.LatLng g(LatLng p) => gm.LatLng(p.latitude, p.longitude);
+
+    test('a kitchen and a door 140 m apart show with their street', () {
+      // The backend's own check: the Durga Bhavan pair in the seeded test
+      // data, which is in Chennai.
+      const LatLng shop = LatLng(13.0809, 80.2704);
+      const LatLng door = LatLng(13.0821, 80.2709);
+      expect(distanceMetres(shop, door), inInclusiveRange(130, 150));
+      final gm.LatLngBounds box = framingBounds(<LatLng>[shop, door]);
+      expect(box.contains(g(shop)), isTrue);
+      expect(box.contains(g(door)), isTrue);
+      // About 330 m a side, centred between the two: neither rooftops nor
+      // the whole city.
+      expect(box.northeast.latitude - box.southwest.latitude,
+          closeTo(0.003, 1e-9));
+      expect(box.northeast.longitude - box.southwest.longitude,
+          closeTo(0.003, 1e-9));
+      expect((box.northeast.latitude + box.southwest.latitude) / 2,
+          closeTo(13.0815, 1e-9));
+      expect((box.northeast.longitude + box.southwest.longitude) / 2,
+          closeTo(80.27065, 1e-9));
+    });
+
+    test('pins a kilometre apart are framed edge to edge', () {
+      const LatLng shop = LatLng(13.0300, 80.1700);
+      const LatLng door = LatLng(13.0390, 80.1760);
+      expect(distanceMetres(shop, door), greaterThan(1000));
+      final gm.LatLngBounds box = framingBounds(<LatLng>[shop, door]);
+      expect(box.southwest.latitude, 13.0300);
+      expect(box.southwest.longitude, 80.1700);
+      expect(box.northeast.latitude, 13.0390);
+      expect(box.northeast.longitude, 80.1760);
+    });
   });
 }

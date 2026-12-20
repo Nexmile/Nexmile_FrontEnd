@@ -59,7 +59,8 @@ class SupportController extends ChangeNotifier {
     SupportRepository? repository,
     this.isDemo = false,
   })  : _preferences = preferences,
-        _repository = repository {
+        _repository = repository,
+        _keptOpenAfter = preferences.supportKeptOpenAfter {
     _restore();
   }
 
@@ -255,6 +256,7 @@ class SupportController extends ChangeNotifier {
     _thread = null;
     _notice = null;
     _timedOut = false;
+    _noteLastMessage(live: true);
     await _persist();
     await open(orderId: orderId, language: language);
   }
@@ -297,9 +299,15 @@ class SupportController extends ChangeNotifier {
         content: local.content,
         clientId: local.clientId!,
       );
+      // Our `client_id` stays on the saved copy even if the server's echo
+      // leaves it out: "Try again" must resend under the same one, so the
+      // server can tell a retry from a second question.
       _replace(
         local.clientId,
-        sent.message.copyWith(state: DeliveryState.sent),
+        sent.message.copyWith(
+          state: DeliveryState.sent,
+          clientId: local.clientId,
+        ),
       );
       _takeLanguage(sent.language);
       _offline = false;
@@ -520,6 +528,8 @@ class SupportController extends ChangeNotifier {
   Future<void> clear() async {
     _stopWaiting();
     _thread = null;
+    _keptOpenAfter = null;
+    _noteLastMessage(live: true);
     _chosen.clear();
     _entry = const SupportEntry();
     _offline = false;
@@ -615,6 +625,113 @@ class SupportController extends ChangeNotifier {
   }
 
   // ---------------------------------------------------------------------------
+  // "Did that sort it out?"
+  //
+  // Threads never close themselves: a customer whose order turned up just
+  // stops writing, and the thread waits in the agents' queue looking like
+  // someone still in need. After a silence the chat asks, in a row in the
+  // thread, and "Yes" closes it.
+
+  /// `support.idle_prompt_seconds` from the app config, handed over by the
+  /// screen. Null: never ask. The app keeps no number of its own.
+  Duration? _idleAfter;
+
+  /// The last message, by [_messageKey]: the silence is counted from it,
+  /// whoever wrote it.
+  String? _silenceAfter;
+
+  /// When that silence began, on this phone's clock: when the message
+  /// arrived or was sent, or for one read with the thread, when it was
+  /// written.
+  DateTime? _silentSince;
+
+  /// The silence after this message has run its full length.
+  String? _settledDueAfter;
+
+  /// The customer answered "I still need help" after this message, so this
+  /// silence is not asked about again.
+  String? _keptOpenAfter;
+
+  Timer? _idleTimer;
+
+  /// Sets how long a silence lasts before the chat asks whether the thread
+  /// is settled. Never notifies on its own, so it is safe to call while
+  /// the screen is being built.
+  void askAfterSilence(Duration? after) {
+    if (after == _idleAfter) return;
+    _idleAfter = after;
+    _settledDueAfter = null;
+    _armIdle();
+  }
+
+  /// "Did that sort it out?" is showing. Asked once per silence and left in
+  /// place if ignored, until either side next writes. Never on a thread a
+  /// person owns: they were just promised a reply. Never while a question
+  /// is unanswered either; that is the timeout's business.
+  bool get asksIfSettled {
+    final SupportConversation? thread = _thread;
+    final String? last = _silenceAfter;
+    if (_idleAfter == null || thread == null || last == null) return false;
+    if (_settledDueAfter != last || _keptOpenAfter == last) return false;
+    if (thread.status != ConversationStatus.open) return false;
+    if (_waiting || _timedOut || _offline || isUnavailable) return false;
+    final List<SupportMessage> all = messages;
+    if (all.last.state != DeliveryState.sent) return false;
+    // Something has been answered: there is something to have sorted out.
+    return all.any((SupportMessage m) => m.isReply);
+  }
+
+  /// "I still need help": the row goes, and this silence is not asked about
+  /// again, even after a restart. The next message starts a new one.
+  Future<void> keepOpen() async {
+    final String? last = _silenceAfter;
+    if (last == null) return;
+    _keptOpenAfter = last;
+    notifyListeners();
+    await _preferences.saveSupportKeptOpenAfter(last);
+  }
+
+  /// A customer's message keeps its `client_id` once the server has saved
+  /// it, so being saved is not counted as a new message.
+  static String _messageKey(SupportMessage message) =>
+      message.clientId ?? message.id;
+
+  /// Called after every change to the thread. A new last message, from
+  /// either side, starts the silence again.
+  void _noteLastMessage({required bool live}) {
+    final List<SupportMessage> all = messages;
+    final String? key = all.isEmpty ? null : _messageKey(all.last);
+    if (key == _silenceAfter) return;
+    _silenceAfter = key;
+    _settledDueAfter = null;
+    final DateTime now = DateTime.now();
+    if (key == null) {
+      _silentSince = null;
+    } else if (live || all.last.createdAt.isAfter(now)) {
+      _silentSince = now;
+    } else {
+      _silentSince = all.last.createdAt;
+    }
+    _armIdle();
+  }
+
+  void _armIdle() {
+    _idleTimer?.cancel();
+    _idleTimer = null;
+    final Duration? after = _idleAfter;
+    final String? key = _silenceAfter;
+    final DateTime? since = _silentSince;
+    if (after == null || key == null || since == null) return;
+    final Duration left = since.add(after).difference(DateTime.now());
+    _idleTimer = Timer(left.isNegative ? Duration.zero : left, () {
+      _idleTimer = null;
+      if (_disposed || _silenceAfter != key) return;
+      _settledDueAfter = key;
+      notifyListeners();
+    });
+  }
+
+  // ---------------------------------------------------------------------------
   // Keeping the thread
 
   String? _lastServerId() {
@@ -640,10 +757,21 @@ class SupportController extends ChangeNotifier {
         for (final SupportMessage m in messages)
           if (m.state != DeliveryState.sent && !saved.contains(m.clientId)) m,
     ];
+    // The `client_id` each of ours was sent under, for a server copy that
+    // leaves it out.
+    final Map<String, String> sentAs = <String, String>{
+      if (_thread?.id == fresh.id)
+        for (final SupportMessage m in messages)
+          if (m.clientId case final String clientId) m.id: clientId,
+    };
     _thread = fresh.copyWith(messages: <SupportMessage>[
-      ...fresh.messages,
+      for (final SupportMessage m in fresh.messages)
+        m.clientId == null && sentAs[m.id] != null
+            ? m.copyWith(clientId: sentAs[m.id])
+            : m,
       ...unsent,
     ]);
+    _noteLastMessage(live: false);
     _persist();
   }
 
@@ -655,7 +783,8 @@ class SupportController extends ChangeNotifier {
           ? -1
           : next.indexWhere((SupportMessage m) => m.clientId == message.clientId);
       if (sameId >= 0) {
-        next[sameId] = message;
+        // The server's copy, keeping the `client_id` we sent it under.
+        next[sameId] = message.copyWith(clientId: next[sameId].clientId);
       } else if (sameClient >= 0) {
         next[sameClient] = message;
       } else {
@@ -690,6 +819,7 @@ class SupportController extends ChangeNotifier {
           ? next.sublist(next.length - keepMessages)
           : next,
     );
+    _noteLastMessage(live: true);
     _persist();
     notifyListeners();
   }
@@ -701,6 +831,7 @@ class SupportController extends ChangeNotifier {
       final Object? json = jsonDecode(raw);
       if (json is Map<String, dynamic>) {
         _thread = SupportConversation.fromJson(json);
+        _noteLastMessage(live: false);
       }
     } on FormatException {
       // A corrupt copy is no thread at all; the server has the real one.
@@ -720,6 +851,7 @@ class SupportController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _stopWaiting();
+    _idleTimer?.cancel();
     super.dispose();
   }
 }

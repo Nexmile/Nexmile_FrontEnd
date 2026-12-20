@@ -45,6 +45,19 @@ class AppColors {
   /// Selected-tile wash in the light theme.
   static const Color greenWash = Color(0xFFEDF7E0);
 
+  // --- For text -------------------------------------------------------------
+  /// [greenDeep] darkened just enough to carry white text at normal size:
+  /// 5.0:1 against white, where [greenDeep] gives 4.37:1 and fails WCAG AA.
+  /// For a filled surface with white words on it (a chat bubble, a button
+  /// label), and for green words on the light theme. The brand colour
+  /// itself is unchanged; [greenLight] needs dark text, never white (1.87:1).
+  static const Color greenInk = Color(0xFF28800C);
+
+  /// [orangeDeep] darkened for words on the light theme: 5.0:1 against
+  /// white, where [orangeDeep] gives 3.22:1. On the dark theme
+  /// [orangeDeep] itself is fine (5.6:1).
+  static const Color orangeInk = Color(0xFFC74200);
+
   // --- Gradients ------------------------------------------------------------
   /// The "N" mark gradient.
   static const LinearGradient greenGradient = LinearGradient(

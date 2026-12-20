@@ -2540,4 +2540,20 @@ class AppLocalizationsSat extends AppLocalizations {
   @override
   String get supportTypingSlow =>
       'ᱛᱮᱞᱟ ᱱᱤᱛᱚᱜ ᱦᱚᱸ ᱛᱮᱭᱟᱨ ᱦᱩᱭ ᱠᱟᱱᱟ᱾ ᱟᱨ ᱛᱤᱱᱟᱹᱜ ᱜᱟᱱ ᱥᱮᱠᱮᱱᱰ ᱛᱟᱸᱜᱤ ᱢᱮ᱾';
+
+  @override
+  String get supportRepliesFast => 'ᱛᱤᱱᱟᱹᱜ ᱜᱟᱱ ᱥᱮᱠᱮᱱᱰ ᱨᱮ ᱛᱮᱞᱟ ᱮᱢᱟ';
+
+  @override
+  String get supportTimedOutOffer =>
+      'ᱱᱤᱛ ᱦᱟᱹᱵᱤᱡ ᱛᱮᱞᱟ ᱵᱟᱝ ᱦᱮᱡ ᱟᱠᱟᱱᱟ᱾ ᱟᱞᱮᱭᱟᱜ ᱴᱤᱢ ᱨᱮᱭᱟᱜ ᱢᱤᱫᱦᱚᱲ ᱦᱚᱲ ᱱᱚᱶᱟ ᱥᱟᱢᱵᱷᱟᱞ ᱫᱟᱲᱮᱭᱟᱜ-ᱟᱭ᱾';
+
+  @override
+  String get supportSettledAsk => 'ᱟᱢᱟᱜ ᱥᱚᱢᱚᱥᱭᱟ ᱥᱚᱢᱟᱫᱷᱟᱱ ᱮᱱᱟ?';
+
+  @override
+  String get supportSettledYes => 'ᱦᱮᱸ, ᱦᱩᱭᱮᱱᱟ';
+
+  @override
+  String get supportSettledNo => 'ᱤᱧᱟᱜ ᱱᱤᱛᱚᱜ ᱦᱚᱸ ᱜᱚᱲᱚ ᱞᱟᱹᱠᱛᱤ ᱢᱮᱱᱟᱜ-ᱟ';
 }

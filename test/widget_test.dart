@@ -22,6 +22,7 @@ import 'package:nexmile/core/network/api_exception.dart';
 import 'package:nexmile/core/network/image_disk_cache.dart';
 import 'package:nexmile/core/motion/skeleton.dart';
 import 'package:nexmile/core/widgets/empty_illustration.dart';
+import 'package:nexmile/core/theme/app_colors.dart';
 import 'package:nexmile/core/theme/app_theme.dart';
 import 'package:nexmile/core/push/device_registrar.dart';
 import 'package:nexmile/core/push/push_destination.dart';
@@ -96,6 +97,7 @@ import 'package:nexmile/features/rider_chat/presentation/rider_chat_screen.dart'
 import 'package:nexmile/features/support/data/demo_support_repository.dart';
 import 'package:nexmile/features/support/data/support_models.dart';
 import 'package:nexmile/features/support/data/support_repository.dart';
+import 'package:nexmile/features/support/presentation/status_tone.dart';
 import 'package:nexmile/features/support/presentation/support_screen.dart';
 import 'package:nexmile/features/support/presentation/support_voice.dart';
 import 'package:nexmile/features/catalogue/presentation/widgets/rider_map.dart';
@@ -831,8 +833,26 @@ class _FakeVoice implements SupportVoice {
 
 /// The demo support server, with a record of what was asked of it and a
 /// switch to fail the next send the way a dropped connection does.
+/// A thread already under way when the chat opens, as the server has it.
+class _ThreadAsSaved extends _RecordingSupport {
+  _ThreadAsSaved(this.thread);
+
+  final SupportConversation thread;
+
+  @override
+  Future<SupportConversation> start({int? orderId, String? language}) async =>
+      thread;
+
+  @override
+  Future<SupportConversation> conversation(String id) async => thread;
+}
+
 class _RecordingSupport extends DemoSupportRepository {
-  _RecordingSupport({super.pollsBeforeReply});
+  _RecordingSupport({super.pollsBeforeReply, this.echoClientId = true});
+
+  /// False: the saved message comes back without the `client_id` it was
+  /// sent under, as a server that does not echo it would answer.
+  final bool echoClientId;
 
   int? startedWithOrder;
   String? startedInLanguage;
@@ -899,7 +919,20 @@ class _RecordingSupport extends DemoSupportRepository {
       failNextSend = null;
       throw failure;
     }
-    return super.send(id, content: content, clientId: clientId);
+    return super.send(id, content: content, clientId: clientId).then(
+          (SupportSent sent) => echoClientId
+              ? sent
+              : SupportSent(
+                  message: SupportMessage(
+                    id: sent.message.id,
+                    sender: sent.message.sender,
+                    content: sent.message.content,
+                    createdAt: sent.message.createdAt,
+                  ),
+                  pendingReply: sent.pendingReply,
+                  language: sent.language,
+                ),
+        );
   }
 }
 
@@ -4165,6 +4198,103 @@ void main() {
       expect(find.text('Assigning a delivery partner…'), findsOneWidget);
     });
 
+    testWidgets('the sheet names the order before anything else',
+        (WidgetTester tester) async {
+      final OrdersController orders = await openTracking(
+        tester,
+        <String, dynamic>{'status': 'preparing', 'rider': null},
+        order: <String, dynamic>{
+          'restaurant': <String, dynamic>{'name': 'Amma Mess'},
+        },
+      );
+      addTearDown(orders.stopPolling);
+
+      final Finder identity =
+          find.byKey(const ValueKey<String>('tracking-order-identity'));
+      expect(
+        find.descendant(of: identity, matching: find.text('Amma Mess')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: identity, matching: find.text('#NX1001')),
+        findsOneWidget,
+      );
+      // Above the estimate, so it is on screen with the sheet at rest.
+      expect(
+        tester.getTopLeft(identity).dy,
+        lessThan(
+          tester
+              .getTopLeft(find.byKey(const ValueKey<String>('tracking-finding')))
+              .dy,
+        ),
+      );
+    });
+
+    testWidgets('nobody taking the order is said plainly, with no spinner',
+        (WidgetTester tester) async {
+      final OrdersController orders = await openTracking(
+        tester,
+        <String, dynamic>{
+          'status': 'preparing',
+          'rider': null,
+          'dispatch_status': 'no_rider_found',
+        },
+      );
+      addTearDown(orders.stopPolling);
+
+      expect(
+        find.byKey(const ValueKey<String>('tracking-no-rider')),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'No delivery partner has taken it yet. Our team is assigning one now.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('tracking-hand-over')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey<String>('tracking-finding')), findsNothing);
+      expect(find.byKey(const ValueKey<String>('tracking-searching')), findsNothing);
+    });
+
+    testWidgets('a search that runs out reaches a screen already open',
+        (WidgetTester tester) async {
+      // This server sends dispatch on the order alone, not on /track.
+      final FakeStorefrontRepository repo = FakeStorefrontRepository();
+      final OrdersController orders = await openTracking(
+        tester,
+        <String, dynamic>{'status': 'preparing', 'rider': null},
+        order: <String, dynamic>{'dispatch_status': 'searching'},
+        repository: repo,
+      );
+      addTearDown(orders.stopPolling);
+
+      expect(
+        find.text('Finding a delivery partner near the restaurant…'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey<String>('tracking-no-rider')), findsNothing);
+
+      repo.orderExtra = <String, dynamic>{
+        ...repo.orderExtra,
+        'dispatch_status': 'no_rider_found',
+      };
+      // The order is read again about every half minute while it searches.
+      for (int i = 0; i < 4; i++) {
+        await tester.pump(const Duration(seconds: 8));
+      }
+      await _pumpFrames(tester);
+
+      expect(
+        find.byKey(const ValueKey<String>('tracking-no-rider')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey<String>('tracking-searching')), findsNothing);
+    });
+
     // --- Tips ---------------------------------------------------------------
     Map<String, dynamic> openTip() => <String, dynamic>{
           'amount': 0,
@@ -6114,6 +6244,51 @@ void main() {
       expect(find.textContaining('Expected by'), findsOneWidget);
     });
 
+    testWidgets('the order screen takes the search from tracking, and drops it '
+        'once a rider is named', (WidgetTester tester) async {
+      _useTallPhone(tester);
+      // The order was read while searching; tracking already knows better.
+      final FakeStorefrontRepository repo = FakeStorefrontRepository()
+        ..orderStatus = 'preparing'
+        ..orderExtra = <String, dynamic>{'dispatch_status': 'searching'}
+        ..trackExtra = <String, dynamic>{
+          'dispatch_status': 'no_rider_found',
+          'dispatch_label': 'Our team is finding you a partner',
+        };
+      await _pumpApp(
+        tester,
+        seed: _languageChosen,
+        session: _testSession(),
+        storefrontRepository: repo,
+      );
+      await _settleSplash(tester);
+      _nav(tester).pushNamed(
+        AppRoutes.orderStatus,
+        arguments: const OrderArgs(orderId: 1),
+      );
+      await _pumpFrames(tester, 12);
+
+      expect(find.text('Our team is finding you a partner'), findsOneWidget);
+      expect(find.byIcon(Icons.support_agent_rounded), findsOneWidget);
+      expect(
+        find.text('Finding a delivery partner near the restaurant…'),
+        findsNothing,
+      );
+
+      // A rider takes it; the order's old "searching" must not come back.
+      repo.trackExtra = <String, dynamic>{
+        'rider': <String, dynamic>{'name': 'Suresh K'},
+      };
+      await tester.pump(const Duration(seconds: 8));
+      await _pumpFrames(tester, 12);
+
+      expect(find.text('Our team is finding you a partner'), findsNothing);
+      expect(
+        find.text('Finding a delivery partner near the restaurant…'),
+        findsNothing,
+      );
+    });
+
     test('the API can light up delivery time, the rider photo and reorder', () {
       final Restaurant timed = Restaurant.fromJson(<String, dynamic>{
         'id': 'r1',
@@ -8010,6 +8185,40 @@ void main() {
       expect(kept.detail, live.detail);
       expect(kept.status, 'ready_for_pickup');
       expect(kept.orderNumber, 'NX260902QGN2');
+      expect(kept.placedAt, '2026-09-02T18:48:35+05:30');
+      // The time as the server wrote it, India time, never converted to
+      // the phone's zone: 6:48 pm, whatever zone the phone is in.
+      expect(live.placedClock, DateTime(2026, 9, 2, 18, 48));
+      expect(
+        SupportAction.fromJson(<String, dynamic>{
+          'code': 'select_order',
+          'order_id': '9',
+          'label': 'x',
+          'placed_at': 'yesterday',
+        })!.placedClock,
+        isNull,
+      );
+      // A time alone is enough for a card; one it cannot read is not.
+      expect(
+        SupportAction.fromJson(<String, dynamic>{
+          'code': 'select_order',
+          'order_id': '9',
+          'label': 'x',
+          'title': 'kishore food',
+          'placed_at': '2026-09-02T18:48:35+05:30',
+        })!.isOrderCard,
+        isTrue,
+      );
+      expect(
+        SupportAction.fromJson(<String, dynamic>{
+          'code': 'select_order',
+          'order_id': '9',
+          'label': 'x',
+          'title': 'kishore food',
+          'placed_at': 'yesterday',
+        })!.isOrderCard,
+        isFalse,
+      );
       // status is null, not "", when the server does not know it.
       final SupportAction unknown = SupportAction.fromJson(<String, dynamic>{
         'code': 'select_order',
@@ -8350,7 +8559,8 @@ void main() {
       expect((await support.conversation('x')).messages.last.feedback, 'up');
     });
 
-    testWidgets('an answer that never comes stops at 30 seconds, with a retry',
+    testWidgets('an answer that never comes stops at 30 seconds, offering a '
+        'person first and a retry', 
         (WidgetTester tester) async {
       _useTallPhone(tester);
       final _RecordingSupport support = _RecordingSupport(pollsBeforeReply: 1000);
@@ -8377,7 +8587,14 @@ void main() {
       }
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey<String>('support-typing')), findsNothing);
-      expect(find.text('That took too long.'), findsOneWidget);
+      expect(
+        find.text('No answer yet. Someone from our team can take this over.'),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('support-timeout-person')),
+        findsOneWidget,
+      );
       // The question stays.
       expect(find.text('hello'), findsOneWidget);
 
@@ -8392,6 +8609,121 @@ void main() {
         await tester.pump(const Duration(seconds: 2));
       }
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('"Try again" resends under the same client_id even when the '
+        'server\'s copy leaves it out', (WidgetTester tester) async {
+      _useTallPhone(tester);
+      final _RecordingSupport support =
+          _RecordingSupport(pollsBeforeReply: 1000, echoClientId: false);
+      await _pumpApp(
+        tester,
+        seed: _languageChosen,
+        session: _testSession(),
+        supportRepository: support,
+      );
+      await _settleSplash(tester);
+      _nav(tester).pushNamed(AppRoutes.support);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('support-composer')),
+        'where is my order',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey<String>('support-send')));
+      await tester.pump();
+      // A reply at second 24 is normal now: still waiting, no timeout yet.
+      for (int i = 0; i < 12; i++) {
+        await tester.pump(const Duration(seconds: 2));
+      }
+      expect(find.byKey(const ValueKey<String>('support-typing')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('support-timed-out')), findsNothing);
+      for (int i = 0; i < 3; i++) {
+        await tester.pump(const Duration(seconds: 2));
+      }
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey<String>('support-timed-out')), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Try again'));
+      await tester.pump();
+      expect(support.clientIds, hasLength(2));
+      expect(support.clientIds.toSet(), hasLength(1));
+      for (int i = 0; i < 15; i++) {
+        await tester.pump(const Duration(seconds: 2));
+      }
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('half a minute with no answer: a person in one tap',
+        (WidgetTester tester) async {
+      _useTallPhone(tester);
+      final _RecordingSupport support = _RecordingSupport(pollsBeforeReply: 1000);
+      await _pumpApp(
+        tester,
+        seed: _languageChosen,
+        session: _testSession(),
+        supportRepository: support,
+      );
+      await _settleSplash(tester);
+      _nav(tester).pushNamed(AppRoutes.support);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('support-composer')),
+        'hello',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey<String>('support-send')));
+      await tester.pump();
+      for (int i = 0; i < 15; i++) {
+        await tester.pump(const Duration(seconds: 2));
+      }
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('support-timeout-person')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('support-handed-over')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey<String>('support-timed-out')), findsNothing);
+    });
+
+    testWidgets('a person is in view the whole time the assistant has the '
+        'thread, and the day heads the messages', (WidgetTester tester) async {
+      _useTallPhone(tester);
+      await _pumpApp(
+        tester,
+        seed: _languageChosen,
+        session: _testSession(),
+        supportRepository: _RecordingSupport(),
+      );
+      await _settleSplash(tester);
+      _nav(tester).pushNamed(AppRoutes.support);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey<String>('support-person')), findsOneWidget);
+      expect(find.text('Replies in a few seconds'), findsOneWidget);
+      // Not tucked away in the menu as well.
+      await tester.tap(find.byKey(const ValueKey<String>('support-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Talk to a person'), findsOneWidget);
+      expect(find.text('Mark as solved'), findsOneWidget);
+      await tester.tapAt(const Offset(10, 300));
+      await tester.pumpAndSettle();
+
+      await _askSupport(tester, 'where is my order');
+      expect(find.text('Today'), findsOneWidget);
+      // Still there with the conversation under way.
+      expect(find.byKey(const ValueKey<String>('support-person')), findsOneWidget);
+
+      // Once a person has it, the button has done its job.
+      await tester.tap(find.byKey(const ValueKey<String>('support-person')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey<String>('support-person')), findsNothing);
+      expect(find.text('Replies in a few seconds'), findsNothing);
     });
 
     testWidgets('with no reply queued the chat waits quietly: no dots, and '
@@ -8424,7 +8756,7 @@ void main() {
         await tester.pump(const Duration(seconds: 2));
       }
       await tester.pumpAndSettle();
-      expect(find.text('That took too long.'), findsNothing);
+      expect(find.byKey(const ValueKey<String>('support-timed-out')), findsNothing);
       expect(find.text('hello'), findsOneWidget);
     });
 
@@ -8442,9 +8774,8 @@ void main() {
       _nav(tester).pushNamed(AppRoutes.support);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey<String>('support-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Talk to a person'));
+      // Always in view above the composer, never in a menu.
+      await tester.tap(find.byKey(const ValueKey<String>('support-person')));
       await tester.pumpAndSettle();
       final Finder note =
           find.byKey(const ValueKey<String>('support-handed-over'));
@@ -8466,7 +8797,7 @@ void main() {
         await tester.pump(const Duration(seconds: 2));
       }
       await tester.pumpAndSettle();
-      expect(find.text('That took too long.'), findsNothing);
+      expect(find.byKey(const ValueKey<String>('support-timed-out')), findsNothing);
       expect(note, findsOneWidget);
     });
 
@@ -8566,12 +8897,41 @@ void main() {
       await _askSupport(tester, 'where is my order');
       expect(find.text('You have two orders on the way. Which one?'),
           findsOneWidget);
-      // A card each: the restaurant and amount, then the server's own line,
-      // whole. The one-line label is not shown as well.
-      expect(find.text('Anjappar Chettinad'), findsOneWidget);
-      expect(find.text('₹429'), findsOneWidget);
-      expect(find.text('On the way · 7:12 pm · NX261128V1C6'), findsOneWidget);
+      // A card each, every fact in its place: the restaurant and amount,
+      // the state in the server's words with the time it was placed, then
+      // the order number. The one-line label is not shown as well.
+      final Finder first = find.byKey(
+        const ValueKey<String>('support-action-select_order-1'),
+      );
+      for (final String fact in <String>[
+        'Anjappar Chettinad',
+        '₹429',
+        'On the way · 7:12 PM',
+        'NX261128V1C6',
+      ]) {
+        expect(
+          find.descendant(of: first, matching: find.text(fact)),
+          findsOneWidget,
+          reason: fact,
+        );
+      }
+      // The state's colour is on its dot alone, never brand green, and the
+      // card has no outline.
+      expect(find.byType(StatusLine), findsNWidgets(2));
+      final Container dot = tester.widget<Container>(find.descendant(
+        of: first,
+        matching: find.byKey(const ValueKey<String>('status-dot')),
+      ));
+      final Color dotColour = (dot.decoration! as BoxDecoration).color!;
+      expect(dotColour, const Color(0xFF2F6FD0));
+      expect(dotColour, isNot(AppColors.greenInk));
+      final Material fill = tester.widget<Material>(
+        find.descendant(of: first, matching: find.byType(Material)).first,
+      );
+      expect(fill.shape, isNull);
       expect(find.text('Saravana Bhavan'), findsOneWidget);
+      // Never the sentence as well as its parts.
+      expect(find.text('On the way · 7:12 pm · NX261128V1C6'), findsNothing);
       expect(
         find.text('Anjappar Chettinad · On the way · 7:12 pm · NX261128V1C6'),
         findsNothing,
@@ -8728,6 +9088,307 @@ void main() {
       expect(find.textContaining('This is a demo answer'), findsOneWidget);
     });
 
+    // "Did that sort it out?": opens the chat with the config's silence,
+    // asks one question and waits for the answer.
+    Future<_RecordingSupport> answered(
+      WidgetTester tester, {
+      Duration? idle = const Duration(seconds: 30),
+      _RecordingSupport? repository,
+    }) async {
+      _useTallPhone(tester);
+      final _RecordingSupport support = repository ?? _RecordingSupport();
+      await _pumpApp(
+        tester,
+        seed: _languageChosen,
+        session: _testSession(),
+        supportRepository: support,
+        accountRepository: FakeAccountRepository(
+          supportInfo: SupportInfo(idlePrompt: idle),
+        ),
+      );
+      await _settleSplash(tester);
+      _nav(tester).pushNamed(AppRoutes.support);
+      await tester.pumpAndSettle();
+      if (repository != null) return support;
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('support-composer')),
+        'where is my order',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey<String>('support-send')));
+      await tester.pump();
+      for (int i = 0; i < 3; i++) {
+        await tester.pump(const Duration(seconds: 2));
+      }
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey<String>('support-typing')), findsNothing);
+      return support;
+    }
+
+    const Key settledAsk = ValueKey<String>('support-settled-ask');
+
+    testWidgets('after a silence the chat asks once whether that sorted it, '
+        'and yes closes the thread', (WidgetTester tester) async {
+      final _RecordingSupport support = await answered(tester);
+      // Counted from the answer, which came 2 s before [answered] returned,
+      // not from when the screen opened.
+      await tester.pump(const Duration(seconds: 26));
+      expect(find.byKey(settledAsk), findsNothing);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(find.byKey(settledAsk), findsOneWidget);
+      expect(find.text('Did that sort it out?'), findsOneWidget);
+      // A row in the thread, never a dialog over someone mid-sentence.
+      expect(find.byType(Dialog), findsNothing);
+      expect(find.byType(BottomSheet), findsNothing);
+      // Ignored, it is left as it is: not taken away, not asked again.
+      await tester.pump(const Duration(minutes: 5));
+      await tester.pumpAndSettle();
+      expect(find.byKey(settledAsk), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey<String>('support-settled-yes')));
+      await tester.pumpAndSettle();
+      expect(support.closes, 1);
+      expect(find.byKey(settledAsk), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('support-start-new')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('"I still need help" puts the question away until somebody '
+        'writes again', (WidgetTester tester) async {
+      final _RecordingSupport support = await answered(tester);
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('support-settled-no')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(settledAsk), findsNothing);
+      expect(support.closes, 0);
+      // Kept, so a restart does not ask about the same silence.
+      expect(
+        (await SharedPreferences.getInstance())
+            .getString('nexmile.support_kept_open'),
+        isNotNull,
+      );
+      await tester.pump(const Duration(minutes: 5));
+      await tester.pumpAndSettle();
+      expect(find.byKey(settledAsk), findsNothing);
+
+      // Either side writing starts the count again.
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('support-composer')),
+        'one more thing',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey<String>('support-send')));
+      await tester.pump();
+      for (int i = 0; i < 3; i++) {
+        await tester.pump(const Duration(seconds: 2));
+      }
+      await tester.pumpAndSettle();
+      expect(find.byKey(settledAsk), findsNothing);
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(find.byKey(settledAsk), findsOneWidget);
+    });
+
+    testWidgets('a thread a person has is never asked', (WidgetTester tester) async {
+      await answered(tester);
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(find.byKey(settledAsk), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey<String>('support-person')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('support-handed-over')),
+        findsOneWidget,
+      );
+      expect(find.byKey(settledAsk), findsNothing);
+      await tester.pump(const Duration(minutes: 10));
+      await tester.pumpAndSettle();
+      expect(find.byKey(settledAsk), findsNothing);
+    });
+
+    testWidgets('no time from the server, no question', (WidgetTester tester) async {
+      await answered(tester, idle: null);
+      await tester.pump(const Duration(minutes: 10));
+      await tester.pumpAndSettle();
+      expect(find.byKey(settledAsk), findsNothing);
+    });
+
+    testWidgets('silence already under way when the chat opens counts',
+        (WidgetTester tester) async {
+      final DateTime now = DateTime.now();
+      await answered(
+        tester,
+        repository: _ThreadAsSaved(SupportConversation(
+          id: 't9',
+          status: ConversationStatus.open,
+          messages: <SupportMessage>[
+            SupportMessage(
+              id: '1',
+              sender: SupportSender.customer,
+              content: 'where is my order',
+              createdAt: now.subtract(const Duration(seconds: 24)),
+            ),
+            SupportMessage(
+              id: '2',
+              sender: SupportSender.ai,
+              content: 'It is on the way.',
+              createdAt: now.subtract(const Duration(seconds: 20)),
+            ),
+          ],
+        )),
+      );
+      // Twenty of the thirty seconds had passed before the screen opened.
+      expect(find.byKey(settledAsk), findsNothing);
+      await tester.pump(const Duration(seconds: 8));
+      expect(find.byKey(settledAsk), findsNothing);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(find.byKey(settledAsk), findsOneWidget);
+    });
+
+    testWidgets('one filled button per reply: the next step, with the way '
+        'to a person as plain text beside it', (WidgetTester tester) async {
+      await answered(
+        tester,
+        idle: null,
+        repository: _ThreadAsSaved(SupportConversation(
+          id: 't10',
+          status: ConversationStatus.open,
+          messages: <SupportMessage>[
+            SupportMessage(
+              id: '1',
+              sender: SupportSender.ai,
+              content: 'It is with the rider.',
+              createdAt: DateTime.now(),
+              // The server's order puts the person first; the next step is
+              // still the filled one.
+              actions: const <SupportAction>[
+                SupportAction(code: 'talk_to_person', label: 'Talk to someone'),
+                SupportAction(code: 'track_order', label: 'Track it', orderId: 7),
+              ],
+            ),
+          ],
+        )),
+      );
+      final Finder track =
+          find.byKey(const ValueKey<String>('support-action-track_order'));
+      final Finder person =
+          find.byKey(const ValueKey<String>('support-action-talk_to_person'));
+      expect(find.descendant(of: track, matching: find.byType(FilledButton)),
+          findsOneWidget);
+      expect(find.descendant(of: person, matching: find.byType(TextButton)),
+          findsOneWidget);
+      expect(find.byType(FilledButton), findsOneWidget,
+          reason: 'one filled button on the reply');
+      expect(find.byType(OutlinedButton), findsNothing);
+      // First in reading order, whatever the server's order. (The test
+      // font's square letters can push the second onto a line of its own.)
+      final Offset a = tester.getTopLeft(track);
+      final Offset b = tester.getTopLeft(person);
+      expect(a.dy < b.dy || (a.dy == b.dy && a.dx < b.dx), isTrue);
+    });
+
+    testWidgets('with nowhere to go, reaching a person is the filled button',
+        (WidgetTester tester) async {
+      await answered(
+        tester,
+        idle: null,
+        repository: _ThreadAsSaved(SupportConversation(
+          id: 't11',
+          status: ConversationStatus.open,
+          messages: <SupportMessage>[
+            SupportMessage(
+              id: '1',
+              sender: SupportSender.ai,
+              content: 'I cannot see a refund on this order.',
+              createdAt: DateTime.now(),
+              actions: const <SupportAction>[
+                SupportAction(code: 'talk_to_person', label: 'Talk to someone'),
+              ],
+            ),
+          ],
+        )),
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(
+            const ValueKey<String>('support-action-talk_to_person'),
+          ),
+          matching: find.byType(FilledButton),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('an hour of quiet is marked by its time, and starts a new run',
+        (WidgetTester tester) async {
+      await answered(
+        tester,
+        idle: null,
+        repository: _ThreadAsSaved(SupportConversation(
+          id: 't12',
+          status: ConversationStatus.open,
+          messages: <SupportMessage>[
+            SupportMessage(
+              id: '1',
+              sender: SupportSender.ai,
+              content: 'Your order is ready.',
+              createdAt: DateTime(2026, 12, 1, 13, 58),
+            ),
+            SupportMessage(
+              id: '2',
+              sender: SupportSender.ai,
+              content: 'Your order was delivered.',
+              createdAt: DateTime(2026, 12, 1, 19, 32),
+            ),
+            SupportMessage(
+              id: '3',
+              sender: SupportSender.ai,
+              content: 'Enjoy your meal.',
+              createdAt: DateTime(2026, 12, 1, 19, 33),
+            ),
+          ],
+        )),
+      );
+      expect(
+        find.byKey(const ValueKey<String>('support-gap-2026-12-1-19-32')),
+        findsOneWidget,
+      );
+      expect(find.text('7:32 PM'), findsWidgets);
+      // The name heads each run: after the gap, again; a minute later, not.
+      expect(find.byKey(const ValueKey<String>('support-sender-1')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('support-sender-2')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('support-sender-3')),
+          findsNothing);
+    });
+
+    test('the silence comes from the config, and a person\'s thread is '
+        'known by either name', () {
+      Duration? idle(Object? raw) => SupportInfo.fromJson(<String, dynamic>{
+            'support': <String, dynamic>{'idle_prompt_seconds': raw},
+          }).idlePrompt;
+      expect(idle(30), const Duration(seconds: 30));
+      expect(idle('45'), const Duration(seconds: 45));
+      expect(idle(0), isNull);
+      expect(idle(null), isNull);
+      expect(idle('soon'), isNull);
+      expect(SupportInfo.fromJson(<String, dynamic>{}).idlePrompt, isNull);
+      expect(
+        ConversationStatus.fromJson('with_agent'),
+        ConversationStatus.handedOver,
+      );
+      expect(
+        ConversationStatus.fromJson('handed_over'),
+        ConversationStatus.handedOver,
+      );
+    });
+
     test('server speech is off unless the config says so', () {
       expect(
         SupportInfo.fromJson(<String, dynamic>{
@@ -8874,10 +9535,16 @@ void main() {
       Finder inCard(String text) =>
           find.descendant(of: card, matching: find.text(text));
       expect(inCard('Anjappar Chettinad'), findsOneWidget);
-      expect(inCard('#NX7'), findsOneWidget);
-      // Our headings, the server's words.
-      expect(inCard('Status'), findsOneWidget);
+      // The reference beside the restaurant, plain: it is for copying into
+      // a complaint, not for reading.
+      expect(inCard('NX7'), findsOneWidget);
+      // The server's words after the state's dot, with no heading of ours.
+      expect(inCard('Status'), findsNothing);
       expect(inCard('On the way'), findsOneWidget);
+      expect(
+        find.descendant(of: card, matching: find.byType(Divider)),
+        findsNothing,
+      );
       expect(inCard('Arriving in'), findsOneWidget);
       expect(inCard('12 min'), findsOneWidget);
       expect(inCard('Delivery partner'), findsOneWidget);
@@ -8926,9 +9593,8 @@ void main() {
         (WidgetTester tester) async {
       final _RecordingSupport support = _RecordingSupport();
       await openChatAbout(tester, support);
-      await tester.tap(find.byKey(const ValueKey<String>('support-menu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Talk to a person'));
+      // Always in view above the composer, never in a menu.
+      await tester.tap(find.byKey(const ValueKey<String>('support-person')));
       await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey<String>('support-handed-over')),
@@ -8956,8 +9622,16 @@ void main() {
       final _FakeVoice voice = _FakeVoice();
       await openChatAbout(tester, support, voice: voice);
 
-      // An empty box offers the microphone rather than send.
-      expect(find.byKey(const ValueKey<String>('support-send')), findsNothing);
+      // An empty box: send is there but off, and the microphone is in the
+      // box.
+      expect(
+        tester
+            .widget<IconButton>(
+              find.byKey(const ValueKey<String>('support-send')),
+            )
+            .onPressed,
+        isNull,
+      );
       await tester.tap(find.byKey(const ValueKey<String>('support-mic')));
       await awaitReply(tester);
 

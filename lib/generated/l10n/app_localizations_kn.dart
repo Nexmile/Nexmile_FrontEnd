@@ -2530,4 +2530,20 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get supportTypingSlow =>
       'ಉತ್ತರ ಸಿದ್ಧವಾಗುತ್ತಿದೆ. ಇನ್ನೂ ಕೆಲವು ಸೆಕೆಂಡುಗಳು ಬೇಕಾಗಬಹುದು.';
+
+  @override
+  String get supportRepliesFast => 'ಕೆಲವೇ ಸೆಕೆಂಡುಗಳಲ್ಲಿ ಉತ್ತರಿಸುತ್ತದೆ';
+
+  @override
+  String get supportTimedOutOffer =>
+      'ಇನ್ನೂ ಉತ್ತರ ಬಂದಿಲ್ಲ. ನಮ್ಮ ತಂಡದ ಒಬ್ಬರು ಇದನ್ನು ಮುಂದುವರಿಸಬಹುದು.';
+
+  @override
+  String get supportSettledAsk => 'ನಿಮ್ಮ ಸಮಸ್ಯೆ ಪರಿಹಾರವಾಯಿತೇ?';
+
+  @override
+  String get supportSettledYes => 'ಹೌದು, ಆಯಿತು';
+
+  @override
+  String get supportSettledNo => 'ನನಗೆ ಇನ್ನೂ ಸಹಾಯ ಬೇಕು';
 }

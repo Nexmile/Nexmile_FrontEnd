@@ -207,6 +207,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                 tracking: tracking,
                 order: order,
                 tip: controller.tip,
+                dispatch: controller.dispatchStatus,
+                dispatchLabel: controller.dispatchLabel,
                 distanceToGo: _distanceToGo(rider, nextStop, route),
                 onCall: (String phone) =>
                     _launch(Uri(scheme: 'tel', path: phone)),
@@ -366,6 +368,8 @@ class _TrackingSheet extends StatelessWidget {
     required this.tracking,
     required this.order,
     required this.tip,
+    required this.dispatch,
+    required this.dispatchLabel,
     required this.distanceToGo,
     required this.onCall,
     required this.onMessage,
@@ -377,6 +381,10 @@ class _TrackingSheet extends StatelessWidget {
 
   /// Null when the server has tipping off.
   final OrderTip? tip;
+
+  /// Where finding a rider has got to, and the server's words for it.
+  final DispatchStatus dispatch;
+  final String? dispatchLabel;
   final double? distanceToGo;
   final ValueChanged<String> onCall;
   final ValueChanged<String> onMessage;
@@ -391,6 +399,8 @@ class _TrackingSheet extends StatelessWidget {
     final bool hasRider = t?.riderName?.trim().isNotEmpty ?? false;
     // No rider yet on an order still in flight: a partner is being found.
     final bool finding = !hasRider && status.isActive;
+    final String? shop = (t?.restaurantName ?? o?.restaurantName)?.trim();
+    final String? number = o?.orderNumber.trim();
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -423,13 +433,21 @@ class _TrackingSheet extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
+          // Which order this is, before anything else: two orders from one
+          // kitchen look the same on a map.
+          if ((shop?.isNotEmpty ?? false) ||
+              (number?.isNotEmpty ?? false)) ...<Widget>[
+            _OrderIdentity(shop: shop, number: number),
+            const SizedBox(height: 10),
+          ],
           _EtaCard(
             tracking: t,
             distanceToGo: distanceToGo,
             finding: finding,
-            waiting: o != null && o.dispatchStatus.isNews
-                ? dispatchMessage(o, l10n)
+            stuck: finding && dispatch == DispatchStatus.noRiderFound,
+            waiting: dispatch.isNews
+                ? dispatchMessage(dispatch, dispatchLabel, l10n)
                 : null,
           ),
           const SizedBox(height: 18),
@@ -470,6 +488,7 @@ class _EtaCard extends StatelessWidget {
     required this.tracking,
     required this.distanceToGo,
     this.finding = false,
+    this.stuck = false,
     this.waiting,
   });
 
@@ -479,6 +498,10 @@ class _EtaCard extends StatelessWidget {
   /// No rider assigned yet: the card says a partner is being found, with
   /// a searching mark, instead of a rider line it has nothing to fill with.
   final bool finding;
+
+  /// Every rider offered it said no, and a person is assigning one. Said
+  /// plainly, with no spinner: the one wait the customer should hear about.
+  final bool stuck;
 
   /// The server's own words about the search, when it has news.
   final String? waiting;
@@ -529,19 +552,22 @@ class _EtaCard extends StatelessWidget {
             ? null
             : t?.statusLabel;
 
+    // Orange only for the wait a person is now handling; green otherwise.
+    final Color wash = stuck ? AppColors.orangeDeep : AppColors.greenDeep;
+
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: AppColors.greenDeep.withValues(alpha: dark ? 0.35 : 0.18),
+          color: wash.withValues(alpha: dark ? 0.35 : 0.18),
         ),
         gradient: LinearGradient(
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
           colors: <Color>[
             theme.colorScheme.surface,
-            AppColors.greenDeep.withValues(alpha: dark ? 0.22 : 0.10),
+            wash.withValues(alpha: dark ? 0.22 : 0.10),
           ],
         ),
       ),
@@ -583,7 +609,39 @@ class _EtaCard extends StatelessWidget {
                     ),
                   ),
                 ],
-                if (finding) ...<Widget>[
+                if (stuck) ...<Widget>[
+                  const SizedBox(height: 6),
+                  // Announced when it appears: it replaces a wait the
+                  // customer may have stopped watching.
+                  Semantics(
+                    liveRegion: true,
+                    child: Row(
+                      key: const ValueKey<String>('tracking-no-rider'),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        const Padding(
+                          padding: EdgeInsets.only(top: 1),
+                          child: Icon(
+                            Icons.support_agent_rounded,
+                            size: 18,
+                            color: AppColors.orangeDeep,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            waiting ?? l10n.dispatchNoRider,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurface,
+                              fontWeight: FontWeight.w700,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ] else if (finding) ...<Widget>[
                   const SizedBox(height: 6),
                   Row(
                     key: const ValueKey<String>('tracking-finding'),
@@ -634,7 +692,9 @@ class _EtaCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          finding
+          stuck
+              ? const _HandOverMark()
+              : finding
               ? const _SearchingMark()
               : Container(
                   width: 64,
@@ -1026,6 +1086,79 @@ class _PlaceRow extends StatelessWidget {
             ],
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// A person at a headset, still: nobody took the order, and the team is
+/// assigning a partner by hand. No rings, because nothing is being searched.
+class _HandOverMark extends StatelessWidget {
+  const _HandOverMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey<String>('tracking-hand-over'),
+      width: 64,
+      height: 64,
+      decoration: BoxDecoration(
+        color: AppColors.orangeDeep.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: const Icon(
+        Icons.support_agent_rounded,
+        size: 36,
+        color: AppColors.orangeDeep,
+      ),
+    );
+  }
+}
+
+/// Which order this is: the restaurant, then the order number. The number
+/// is never shortened, since it is what tells two orders from one kitchen
+/// apart; a long name gives way to it.
+class _OrderIdentity extends StatelessWidget {
+  const _OrderIdentity({this.shop, this.number});
+
+  final String? shop;
+  final String? number;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final TextStyle? style = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+      fontWeight: FontWeight.w600,
+      height: 1.3,
+    );
+    final String? name = shop;
+    final String? ref = number;
+    return Row(
+      key: const ValueKey<String>('tracking-order-identity'),
+      children: <Widget>[
+        Icon(
+          Icons.storefront_rounded,
+          size: 16,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(width: 6),
+        if (name != null && name.isNotEmpty)
+          Flexible(
+            child: Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: style?.copyWith(color: theme.colorScheme.onSurface),
+            ),
+          ),
+        if (name != null &&
+            name.isNotEmpty &&
+            ref != null &&
+            ref.isNotEmpty)
+          Text('  ·  ', style: style),
+        if (ref != null && ref.isNotEmpty)
+          Text('#$ref', textDirection: TextDirection.ltr, style: style),
       ],
     );
   }

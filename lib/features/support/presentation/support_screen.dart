@@ -15,6 +15,7 @@ import '../../catalogue/data/storefront_repository.dart';
 import '../../catalogue/presentation/reorder_flow.dart';
 import '../data/support_models.dart';
 import '../state/support_controller.dart';
+import 'status_tone.dart';
 import 'support_voice.dart';
 
 /// The support chat. The assistant answers first and says it is the
@@ -38,6 +39,10 @@ class _SupportScreenState extends State<SupportScreen> {
   final FocusNode _composerFocus = FocusNode();
 
   late final SupportController _chat = context.read<SupportController>();
+
+  /// The app config, for how long a silence lasts before the chat asks
+  /// whether the thread is settled.
+  late final AccountController _account = context.read<AccountController>();
   /// Looked up when the screen opens: it is still needed in [dispose], to
   /// stop a reply mid-sentence, when looking anything up is too late.
   late final SupportVoice _voice;
@@ -51,6 +56,8 @@ class _SupportScreenState extends State<SupportScreen> {
     super.initState();
     _voice = context.read<SupportVoice>();
     _chat.addListener(_onChat);
+    _account.addListener(_takeIdlePrompt);
+    _takeIdlePrompt();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<SupportController>().open(
@@ -69,11 +76,24 @@ class _SupportScreenState extends State<SupportScreen> {
   @override
   void dispose() {
     _chat.removeListener(_onChat);
+    _account.removeListener(_takeIdlePrompt);
     // Leaving the chat stops a reply mid-sentence, as closing a call would.
     _voice.stop();
     _composerFocus.dispose();
     _composer.dispose();
     super.dispose();
+  }
+
+  /// `support.idle_prompt_seconds`, as the config has it now. The server
+  /// sets the time; until the config is read, nothing is asked.
+  void _takeIdlePrompt() =>
+      _chat.askAfterSilence(_account.support?.idlePrompt);
+
+  /// "I still need help": the question goes, not to come back until either
+  /// side writes again.
+  void _keepOpen() {
+    Haptics.select();
+    _chat.keepOpen();
   }
 
   /// The language to listen and speak in: the thread's, as the server has it
@@ -245,22 +265,51 @@ class _SupportScreenState extends State<SupportScreen> {
     final bool closed = thread?.isClosed ?? false;
     final List<SupportMessage> messages = chat.messages;
 
+    // The assistant has the thread: it answers in seconds, and a person is
+    // one tap away at all times.
+    final bool withAssistant = thread != null &&
+        thread.status == ConversationStatus.open &&
+        !chat.isOffline &&
+        !chat.isUnavailable;
+
     final List<Widget> rows = <Widget>[
-      for (final SupportMessage message in messages)
+      for (int i = 0; i < messages.length; i++) ...<Widget>[
+        // A day's first message is headed by the day; one after more than
+        // an hour's quiet on the same day, by its time.
+        if (i == 0 || !_sameDay(messages[i - 1].createdAt, messages[i].createdAt))
+          _DayDivider(day: messages[i].createdAt)
+        else if (_longGap(messages[i - 1].createdAt, messages[i].createdAt))
+          _DayDivider(day: messages[i].createdAt, timeOnly: true),
         _MessageRow(
-          message: message,
-          chosen: chat.chosenOn(message.id),
-          onRetry: () => chat.retry(message),
-          onRate: (String value) => chat.rate(message, value),
-          onAction: (SupportAction action) => _onChip(message, action),
+          message: messages[i],
+          // A run is one voice on one day: its name and avatar open it, and
+          // its time closes it, rather than every message saying both.
+          opensRun: i == 0 || !_sameRun(messages[i - 1], messages[i]),
+          closesRun: i == messages.length - 1 ||
+              !_sameRun(messages[i], messages[i + 1]),
+          chosen: chat.chosenOn(messages[i].id),
+          onRetry: () => chat.retry(messages[i]),
+          onRate: (String value) => chat.rate(messages[i], value),
+          onAction: (SupportAction action) => _onChip(messages[i], action),
           onRead: _readAloud,
         ),
+      ],
       if (chat.isWaiting) const _TypingRow(),
+      // Half a minute with no answer is when people give up: a person is
+      // offered first, asking again second.
       if (chat.replyTimedOut)
-        _NoticeRow(
-          text: l10n.supportTookTooLong,
-          action: l10n.retry,
-          onAction: chat.askAgain,
+        _TimedOut(
+          onPerson: thread?.status == ConversationStatus.open && !chat.isBusy
+              ? _handover
+              : null,
+          onRetry: chat.askAgain,
+        ),
+      // A silence after an answer: asked once, in the thread, never as a
+      // dialog over someone mid-sentence.
+      if (chat.asksIfSettled)
+        _SettledAsk(
+          onYes: chat.isBusy ? null : _close,
+          onNo: chat.isBusy ? null : _keepOpen,
         ),
       // A person owns the thread: no dots, no timeout, just the promise.
       // The composer stays open; what the customer writes reaches them.
@@ -284,7 +333,24 @@ class _SupportScreenState extends State<SupportScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.supportTitle),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(l10n.supportTitle),
+            if (withAssistant)
+              Text(
+                l10n.supportRepliesFast,
+                key: const ValueKey<String>('support-subtitle'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  height: 1.3,
+                ),
+              ),
+          ],
+        ),
         actions: <Widget>[
           if (phone != null)
             IconButton(
@@ -293,18 +359,13 @@ class _SupportScreenState extends State<SupportScreen> {
               icon: const Icon(Icons.call_rounded),
               onPressed: () => openLink(context, Uri(scheme: 'tel', path: phone)),
             ),
+          // "Talk to a person" is not in here: it sits above the composer,
+          // always in view.
           if (thread != null && !closed)
             PopupMenuButton<String>(
               key: const ValueKey<String>('support-menu'),
-              onSelected: (String choice) => choice == 'person'
-                  ? _handover()
-                  : _close(),
+              onSelected: (_) => _close(),
               itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                if (thread.status == ConversationStatus.open)
-                  PopupMenuItem<String>(
-                    value: 'person',
-                    child: Text(l10n.supportTalkToPerson),
-                  ),
                 PopupMenuItem<String>(
                   value: 'close',
                   child: Text(l10n.supportMarkSolved),
@@ -400,6 +461,8 @@ class _SupportScreenState extends State<SupportScreen> {
               enabled: thread != null && !chat.isOffline,
               onChanged: chat.saveDraft,
               onSend: _send,
+              showPerson: withAssistant,
+              onPerson: chat.isBusy ? null : _handover,
             ),
         ],
       ),
@@ -411,6 +474,8 @@ class _SupportScreenState extends State<SupportScreen> {
 class _MessageRow extends StatelessWidget {
   const _MessageRow({
     required this.message,
+    required this.opensRun,
+    required this.closesRun,
     required this.chosen,
     required this.onRetry,
     required this.onRate,
@@ -419,6 +484,12 @@ class _MessageRow extends StatelessWidget {
   });
 
   final SupportMessage message;
+
+  /// First of its run: carries the name and avatar.
+  final bool opensRun;
+
+  /// Last of its run: carries the time.
+  final bool closesRun;
 
   /// The chip tapped on this message, if any: see [chipId].
   final String? chosen;
@@ -430,10 +501,16 @@ class _MessageRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return switch (message.sender) {
-      SupportSender.customer => _Mine(message: message, onRetry: onRetry),
+      SupportSender.customer => _Mine(
+          message: message,
+          closesRun: closesRun,
+          onRetry: onRetry,
+        ),
       SupportSender.system => _NoticeRow(text: message.content),
       SupportSender.ai || SupportSender.agent => _Theirs(
           message: message,
+          opensRun: opensRun,
+          closesRun: closesRun,
           chosen: chosen,
           onRate: onRate,
           onAction: onAction,
@@ -444,9 +521,16 @@ class _MessageRow extends StatelessWidget {
 }
 
 class _Mine extends StatelessWidget {
-  const _Mine({required this.message, required this.onRetry});
+  const _Mine({
+    required this.message,
+    required this.closesRun,
+    required this.onRetry,
+  });
 
   final SupportMessage message;
+
+  /// Last of the customer's run: the time goes under this one.
+  final bool closesRun;
   final VoidCallback onRetry;
 
   @override
@@ -457,7 +541,8 @@ class _Mine extends StatelessWidget {
     final bool sending = message.state == DeliveryState.sending;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      // On an 8 grid: 8 inside a run, 24 between runs.
+      padding: EdgeInsets.only(bottom: closesRun || failed ? 24 : 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: <Widget>[
@@ -469,8 +554,10 @@ class _Mine extends StatelessWidget {
               opacity: sending ? 0.7 : 1,
               child: Container(
                 padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                // The text-safe green: white on the brand green is 4.37:1,
+                // under AA for words this size.
                 decoration: const BoxDecoration(
-                  color: AppColors.greenDeep,
+                  color: AppColors.greenInk,
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(18),
                     topRight: Radius.circular(18),
@@ -486,7 +573,7 @@ class _Mine extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 3),
+          if (failed || sending || closesRun) const SizedBox(height: 4),
           if (failed)
             InkWell(
               key: ValueKey<String>('support-retry-${message.clientId}'),
@@ -516,7 +603,7 @@ class _Mine extends StatelessWidget {
                 ),
               ),
             )
-          else
+          else if (sending || closesRun)
             Text(
               sending ? '…' : _time(context, message.createdAt),
               style: theme.textTheme.labelSmall
@@ -528,12 +615,15 @@ class _Mine extends StatelessWidget {
   }
 }
 
-/// The assistant or a person. Never alike: the assistant has its spark and
-/// its label on every message, a person their first name and a plain
-/// bubble with a border.
+/// The assistant or a person. Never alike: the assistant has its spark, its
+/// label and a filled bubble; a person their initial, their first name in
+/// orange and a bubble with a border. Both are said once at the head of a
+/// run of messages, not on every one.
 class _Theirs extends StatelessWidget {
   const _Theirs({
     required this.message,
+    required this.opensRun,
+    required this.closesRun,
     required this.chosen,
     required this.onRate,
     required this.onAction,
@@ -541,6 +631,12 @@ class _Theirs extends StatelessWidget {
   });
 
   final SupportMessage message;
+
+  /// First of the run: the avatar and the name go here.
+  final bool opensRun;
+
+  /// Last of the run: the time goes here.
+  final bool closesRun;
   final String? chosen;
   final ValueChanged<String> onRate;
   final ValueChanged<SupportAction> onAction;
@@ -554,7 +650,10 @@ class _Theirs extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool isAi = message.sender == SupportSender.ai;
     final bool isDark = theme.brightness == Brightness.dark;
-    final Color green = isDark ? AppColors.greenLight : AppColors.greenDeep;
+    final Color green = isDark ? AppColors.greenLight : AppColors.greenInk;
+    // A person's name in orange: darkened on the light theme, where the
+    // brand orange is 3.2:1 against white.
+    final Color personColour = isDark ? AppColors.orangeDeep : AppColors.orangeInk;
     final List<SupportAction> actions = <SupportAction>[
       for (final SupportAction action in message.actions)
         // A destination needs its order; without one there is nowhere to go.
@@ -575,7 +674,7 @@ class _Theirs extends StatelessWidget {
           )
         : CircleAvatar(
             radius: 15,
-            backgroundColor: AppColors.orangeDeep,
+            backgroundColor: AppColors.orangeInk,
             child: Text(
               (message.agentName ?? '?').characters.first.toUpperCase(),
               style: theme.textTheme.labelLarge?.copyWith(
@@ -585,12 +684,58 @@ class _Theirs extends StatelessWidget {
             ),
           );
 
+    bool enabledFor(SupportAction action) =>
+        chosen == null ||
+        (chosen == chipId(action) && reopenableChips.contains(action.code));
+
+    // Under the order cards, one button is filled and the rest are text: the
+    // filled one is the obvious next step, the first place to go ("Track
+    // it"); with nowhere to go, it is the way to a person. Order choices
+    // with no card are tonal chips, all of one weight.
+    final List<SupportAction> rest = <SupportAction>[
+      for (final SupportAction action in actions)
+        if (!action.isOrderCard) action,
+    ];
+    final SupportAction? primary = rest
+            .where((SupportAction a) =>
+                a.code != 'select_order' && a.code != 'talk_to_person')
+            .firstOrNull ??
+        rest.where((SupportAction a) => a.code == 'talk_to_person').firstOrNull;
+    final List<SupportAction> choices = <SupportAction>[
+      for (final SupportAction action in rest)
+        if (action.code == 'select_order') action,
+    ];
+    final List<SupportAction> others = <SupportAction>[
+      for (final SupportAction action in rest)
+        if (action != primary && action.code != 'select_order') action,
+    ];
+    // Reaching a person under a row of order cards is as wide as they are.
+    final bool personLast = primary?.code == 'talk_to_person';
+    Key keyFor(SupportAction action) => ValueKey<String>(
+          action.code == 'select_order'
+              ? 'support-action-select_order-${action.orderId}'
+              : 'support-action-${action.code}',
+        );
+    Widget filled(SupportAction action, {required bool wide}) => _PrimaryAction(
+          key: keyFor(action),
+          label: action.label,
+          icon: action.code == 'talk_to_person'
+              ? Icons.support_agent_rounded
+              : null,
+          wide: wide,
+          chosen: chosen == chipId(action),
+          enabled: enabledFor(action),
+          onPressed: () => onAction(action),
+        );
+
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      // On an 8 grid: 8 inside a run, 24 between runs.
+      padding: EdgeInsets.only(bottom: closesRun ? 24 : 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          avatar,
+          // The avatar heads the run; the rest of it lines up under it.
+          if (opensRun) avatar else const SizedBox(width: 30),
           const SizedBox(width: 8),
           Flexible(
             child: ConstrainedBox(
@@ -600,15 +745,21 @@ class _Theirs extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
-                    name,
-                    key: ValueKey<String>('support-sender-${message.id}'),
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: isAi ? green : AppColors.orangeDeep,
-                      fontWeight: FontWeight.w800,
+                  if (opensRun) ...<Widget>[
+                    Text(
+                      name,
+                      key: ValueKey<String>('support-sender-${message.id}'),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        // The assistant's label is plain; green is kept for
+                        // the customer's own words and the one action.
+                        color: isAi
+                            ? theme.colorScheme.onSurfaceVariant
+                            : personColour,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 3),
+                    const SizedBox(height: 3),
+                  ],
                   Container(
                     padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
                     decoration: BoxDecoration(
@@ -621,11 +772,11 @@ class _Theirs extends StatelessWidget {
                               color: AppColors.orangeDeep.withValues(alpha: 0.5),
                               width: 1.4,
                             ),
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(4),
-                        topRight: Radius.circular(18),
-                        bottomLeft: Radius.circular(18),
-                        bottomRight: Radius.circular(18),
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(opensRun ? 4 : 18),
+                        topRight: const Radius.circular(18),
+                        bottomLeft: const Radius.circular(18),
+                        bottomRight: const Radius.circular(18),
                       ),
                     ),
                     child: Text(
@@ -656,44 +807,67 @@ class _Theirs extends StatelessWidget {
                         onPressed: () => onAction(action),
                       ),
                     ],
-                  if (actions.any((SupportAction a) => !a.isOrderCard)) ...<Widget>[
+                  if (choices.isNotEmpty) ...<Widget>[
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: <Widget>[
-                        for (final SupportAction action in actions)
-                          if (!action.isOrderCard)
+                        for (final SupportAction action in choices)
                           _Chip(
-                            key: ValueKey<String>(
-                              action.code == 'select_order'
-                                  ? 'support-action-select_order-'
-                                      '${action.orderId}'
-                                  : 'support-action-${action.code}',
-                            ),
+                            key: keyFor(action),
                             action: action,
-                            colour: green,
                             selected: chosen == chipId(action),
                             // Once one is chosen, the others are off.
-                            enabled: chosen == null ||
-                                (chosen == chipId(action) &&
-                                    reopenableChips.contains(action.code)),
+                            enabled: enabledFor(action),
                             onPressed: () => onAction(action),
                           ),
                       ],
                     ),
                   ],
+                  if ((primary != null && !personLast) || others.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 4,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: <Widget>[
+                        if (primary != null && !personLast)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(end: 4),
+                            child: filled(primary, wide: false),
+                          ),
+                        for (final SupportAction action in others)
+                          _TextAction(
+                            key: keyFor(action),
+                            label: action.label,
+                            icon: action.code == 'talk_to_person'
+                                ? Icons.support_agent_rounded
+                                : null,
+                            chosen: chosen == chipId(action),
+                            enabled: enabledFor(action),
+                            onPressed: () => onAction(action),
+                          ),
+                      ],
+                    ),
+                  ],
+                  if (primary != null && personLast) ...<Widget>[
+                    const SizedBox(height: 8),
+                    filled(primary, wide: true),
+                  ],
                   const SizedBox(height: 2),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text(
-                        _time(context, message.createdAt),
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                      if (closesRun) ...<Widget>[
+                        Text(
+                          _time(context, message.createdAt),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 2),
+                        const SizedBox(width: 2),
+                      ],
                       // Read aloud, or stop: the playback control for a
                       // reply, the assistant's or a person's.
                       ValueListenableBuilder<String?>(
@@ -712,9 +886,7 @@ class _Theirs extends StatelessWidget {
                               playing
                                   ? Icons.stop_circle_rounded
                                   : Icons.volume_up_outlined,
-                              color: playing
-                                  ? green
-                                  : theme.colorScheme.onSurfaceVariant,
+                              color: playing ? green : _quiet(theme),
                             ),
                           );
                         },
@@ -748,6 +920,119 @@ class _Theirs extends StatelessWidget {
   }
 }
 
+/// The controls under a reply that are there if wanted (read aloud, was
+/// this helpful): present, and quiet beside the answer itself.
+Color _quiet(ThemeData theme) =>
+    theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6);
+
+/// The one filled button on a reply: the next step, or the way to a person
+/// when there is nowhere to go. Filled because it is the primary action, not
+/// because it was tapped: a choice made once gets a tick and keeps its look.
+/// Faded when another choice on the same reply was taken.
+class _PrimaryAction extends StatelessWidget {
+  const _PrimaryAction({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.wide,
+    required this.chosen,
+    required this.enabled,
+    required this.onPressed,
+  });
+
+  /// The server's words, shown as given.
+  final String label;
+  final IconData? icon;
+
+  /// As wide as the reply, under a column of order cards.
+  final bool wide;
+  final bool chosen;
+  final bool enabled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final IconData? shown = chosen && !enabled ? Icons.check_rounded : icon;
+    final ButtonStyle style = FilledButton.styleFrom(
+      backgroundColor: AppColors.greenInk,
+      foregroundColor: Colors.white,
+      disabledBackgroundColor: AppColors.greenInk,
+      disabledForegroundColor: Colors.white,
+      minimumSize: Size(wide ? double.infinity : 0, 44),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    );
+    final Widget text = Text(
+      label,
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontWeight: FontWeight.w700, height: 1.3),
+    );
+    return Opacity(
+      opacity: enabled || chosen ? 1 : 0.5,
+      child: shown == null
+          ? FilledButton(
+              onPressed: enabled ? onPressed : null,
+              style: style,
+              child: text,
+            )
+          : FilledButton.icon(
+              onPressed: enabled ? onPressed : null,
+              style: style,
+              icon: Icon(shown, size: 20),
+              label: text,
+            ),
+    );
+  }
+}
+
+/// A secondary action on a reply: plain text, no outline, no green, so
+/// the one filled button is the only thing asking to be pressed.
+class _TextAction extends StatelessWidget {
+  const _TextAction({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.chosen,
+    required this.enabled,
+    required this.onPressed,
+  });
+
+  final String label;
+  final IconData? icon;
+  final bool chosen;
+  final bool enabled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final IconData? shown = chosen && !enabled ? Icons.check_rounded : icon;
+    return TextButton(
+      onPressed: enabled ? onPressed : null,
+      style: TextButton.styleFrom(
+        foregroundColor: theme.colorScheme.onSurface,
+        disabledForegroundColor: chosen
+            ? theme.colorScheme.onSurface
+            : theme.colorScheme.onSurface.withValues(alpha: 0.38),
+        minimumSize: const Size(0, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        textStyle: theme.textTheme.labelLarge
+            ?.copyWith(fontWeight: FontWeight.w700, height: 1.3),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (shown != null) ...<Widget>[
+            Icon(shown, size: 18),
+            const SizedBox(width: 6),
+          ],
+          Flexible(child: Text(label)),
+        ],
+      ),
+    );
+  }
+}
+
 /// What identifies a chip on its message: the action, and the order it is
 /// for when there is one (several "select_order" chips share a code).
 String chipId(SupportAction action) => action.orderId == null
@@ -764,20 +1049,20 @@ const Set<String> reopenableChips = <String>{
   'leave_review',
 };
 
-/// A chip under an answer: outlined; filled with a tick once chosen; greyed
-/// when another chip on the same answer was chosen.
+/// An order choice that has no card (an offer from before the order
+/// fields): a tonal chip with the server's label. All of one weight, no
+/// outline. Chosen, it gets a tick and keeps its look, since filling on a
+/// tap would read as "switched on"; the others on the same answer fade.
 class _Chip extends StatelessWidget {
   const _Chip({
     super.key,
     required this.action,
-    required this.colour,
     required this.selected,
     required this.enabled,
     required this.onPressed,
   });
 
   final SupportAction action;
-  final Color colour;
   final bool selected;
   final bool enabled;
   final VoidCallback onPressed;
@@ -785,29 +1070,18 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final Color onColour = theme.brightness == Brightness.dark
-        ? Colors.black
-        : Colors.white;
-    return OutlinedButton(
+    final Color ink = theme.colorScheme.onSurface;
+    return TextButton(
       onPressed: enabled ? onPressed : null,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: selected ? onColour : colour,
-        backgroundColor: selected ? colour : null,
-        // Chosen and done stays chosen-looking, not greyed like the rest.
-        disabledForegroundColor: selected
-            ? onColour
-            : theme.colorScheme.onSurface.withValues(alpha: 0.38),
-        disabledBackgroundColor: selected ? colour : null,
-        side: BorderSide(
-          color: selected
-              ? colour
-              : enabled
-                  ? colour.withValues(alpha: 0.6)
-                  : theme.colorScheme.outlineVariant,
-        ),
-        minimumSize: const Size(0, 38),
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+      style: TextButton.styleFrom(
+        foregroundColor: ink,
+        backgroundColor: theme.colorScheme.surfaceContainerLow,
+        disabledForegroundColor: selected ? ink : ink.withValues(alpha: 0.38),
+        disabledBackgroundColor: theme.colorScheme.surfaceContainerLow,
+        minimumSize: const Size(0, 40),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
+        textStyle: theme.textTheme.labelLarge?.copyWith(height: 1.3),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -817,8 +1091,7 @@ class _Chip extends StatelessWidget {
             const SizedBox(width: 6),
           ],
           // The label alone: it is the server's finished, translated text,
-          // and already names the order. The title is only for building
-          // one's own.
+          // and already names the order.
           Flexible(child: Text(action.label)),
         ],
       ),
@@ -826,11 +1099,21 @@ class _Chip extends StatelessWidget {
   }
 }
 
-/// A "Which order?" choice drawn as a card: the restaurant and the amount,
-/// then the server's own line under it (state, time and order number,
-/// already in the customer's language, shown whole and never split). The
-/// icon comes from the raw status; the words never do. Chosen, it fills and
-/// ticks like a chip; once another is chosen, it fades.
+/// A "Which order?" choice drawn as a card, each fact in its own place so
+/// three orders from one kitchen are told apart at a glance:
+///
+///     kishore food                ₹302.50
+///     ● Ready · 4:10 pm
+///     NX261128V1C6
+///
+/// The restaurant at body size and the amount (figures aligned, since price
+/// and time are what tell them apart), then the state with the time it was
+/// placed, its dot coloured from the raw status, then the order number,
+/// smallest and grey. The time is `placed_at` as the server wrote it, read
+/// and never converted. A card from a server that sends only `detail` shows
+/// that sentence whole under the restaurant instead, never split. A faint
+/// fill, no outline. Chosen, it takes a tick and a green tint; once another
+/// is chosen, it fades.
 class _OrderChoice extends StatelessWidget {
   const _OrderChoice({
     super.key,
@@ -851,66 +1134,98 @@ class _OrderChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final Color muted = theme.colorScheme.onSurfaceVariant;
-    final String? line = action.detail ?? action.statusLabel;
-    final TextStyle? strong = theme.textTheme.titleSmall
-        ?.copyWith(fontWeight: FontWeight.w700, height: 1.3);
+    // The restaurant and amount in the main ink: they lead the card.
+    final TextStyle? head = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurface,
+      fontWeight: FontWeight.w600,
+      height: 1.3,
+    );
+    final TextStyle? quiet =
+        theme.textTheme.bodySmall?.copyWith(color: muted, height: 1.35);
+    final String? statusLabel = action.statusLabel;
+    final String? number = action.orderNumber;
+    final DateTime? placed = action.placedClock;
+    final String? when = placed == null ? null : _placedText(context, placed);
+    // Laid out from its parts when there are parts; the server's sentence
+    // otherwise.
+    final bool fromParts = statusLabel != null || placed != null;
+    final String? sentence = fromParts ? null : action.detail;
 
     return Opacity(
       opacity: enabled || selected ? 1 : 0.5,
       child: Material(
         color: selected
             ? colour.withValues(alpha: 0.10)
-            : theme.colorScheme.surfaceContainerLowest,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(
-            color: selected || enabled
-                ? colour.withValues(alpha: selected ? 1 : 0.55)
-                : theme.colorScheme.outlineVariant,
-            width: selected ? 1.6 : 1,
-          ),
-        ),
+            : theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: enabled ? onPressed : null,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
-            child: Row(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Icon(
-                  selected
-                      ? Icons.check_circle_rounded
-                      : supportStatusIcon(action.status),
-                  size: 20,
-                  color: colour,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Expanded(child: Text(action.title!, style: strong)),
-                          if (action.amount case final String amount) ...<Widget>[
-                            const SizedBox(width: 8),
-                            Text(amount, style: strong),
-                          ],
-                        ],
-                      ),
-                      if (line != null) ...<Widget>[
-                        const SizedBox(height: 2),
-                        Text(
-                          line,
-                          style: theme.textTheme.bodySmall
-                              ?.copyWith(color: muted, height: 1.35),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    if (selected) ...<Widget>[
+                      Padding(
+                        padding: const EdgeInsets.only(top: 1),
+                        child: Icon(
+                          Icons.check_circle_rounded,
+                          size: 18,
+                          color: colour,
                         ),
-                      ],
+                      ),
+                      const SizedBox(width: 8),
                     ],
-                  ),
+                    Expanded(
+                      child: Text(
+                        action.title!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: head,
+                      ),
+                    ),
+                    if (action.amount case final String amount) ...<Widget>[
+                      const SizedBox(width: 12),
+                      Text(
+                        amount,
+                        style: head?.copyWith(
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
+                if (fromParts) ...<Widget>[
+                  const SizedBox(height: 4),
+                  if (statusLabel != null)
+                    StatusLine(
+                      label: when == null ? statusLabel : '$statusLabel · $when',
+                      status: action.status,
+                      style: quiet,
+                    )
+                  else
+                    Text(when!, style: quiet),
+                  if (number != null) ...<Widget>[
+                    const SizedBox(height: 4),
+                    Text(
+                      number,
+                      textDirection: TextDirection.ltr,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: muted,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                  ],
+                ] else if (sentence != null) ...<Widget>[
+                  const SizedBox(height: 4),
+                  Text(sentence, style: quiet),
+                ],
               ],
             ),
           ),
@@ -920,50 +1235,43 @@ class _OrderChoice extends StatelessWidget {
   }
 }
 
-/// An order's state as an icon, picked from the raw status, never from the
-/// translated words. A status this build has never heard of gets the plain
-/// receipt.
-IconData supportStatusIcon(String? status) => switch (status) {
-        'delivered' => Icons.check_circle_rounded,
-        'cancelled' || 'rejected' => Icons.cancel_rounded,
-        'picked_up' ||
-        'out_for_delivery' ||
-        'on_the_way' ||
-        'reached_customer' =>
-          Icons.delivery_dining_rounded,
-        'preparing' ||
-        'accepted' ||
-        'ready_for_pickup' ||
-        'rider_assigned' ||
-        'reached_restaurant' =>
-          Icons.soup_kitchen_rounded,
-        _ => Icons.receipt_long_rounded,
-      };
+/// When an order was placed: the clock time for today, the date and time
+/// for any other day, in the chat's own time format.
+String _placedText(BuildContext context, DateTime placed) {
+  final MaterialLocalizations words = MaterialLocalizations.of(context);
+  final String clock = words.formatTimeOfDay(
+    TimeOfDay.fromDateTime(placed),
+    alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+  );
+  return _sameDay(placed, DateTime.now())
+      ? clock
+      : '${words.formatShortMonthDay(placed)} · $clock';
+}
 
-/// The order a reply is about, under the reply: a heading, then a labelled
-/// row for each thing the server knows. A row with nothing to say is not
-/// drawn, so an order still in the kitchen shows its status and nothing
-/// pretending to be an arrival time.
+/// The order a reply is about, under the reply:
+///
+///     kishore food                 NX261128V1C6
+///
+///     ● Ready, waiting for a rider to collect it
+///
+/// The restaurant, with the order number beside it, smallest and grey;
+/// then the state in the server's words, a sentence in plain weight, after
+/// a dot coloured from the raw status; then what else the server knows, a
+/// small labelled fact each. A fact with nothing to say is not drawn, so an
+/// order still in the kitchen shows its state and nothing pretending to be
+/// an arrival time. A faint fill, no outline, no divider: space does that.
 class _OrderCard extends StatelessWidget {
   const _OrderCard({super.key, required this.card});
 
   final SupportOrderCard card;
 
-  IconData get _statusIcon => supportStatusIcon(card.status);
-
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool isDark = theme.brightness == Brightness.dark;
-    final Color green = isDark ? AppColors.greenLight : AppColors.greenDeep;
     final Color muted = theme.colorScheme.onSurfaceVariant;
-
-    final String? heading = card.restaurant ?? card.orderNumber;
-    final String? subheading =
-        card.restaurant != null && card.orderNumber != null
-            ? '#${card.orderNumber}'
-            : null;
+    final String? restaurant = card.restaurant;
+    final String? number = card.orderNumber;
 
     final int? metres = card.distanceMetres;
     final String? distance = metres == null
@@ -974,14 +1282,12 @@ class _OrderCard extends StatelessWidget {
         ? l10n.trackingRiderAway(rider, distance)
         : rider ?? distance;
 
-    final List<(IconData, String, String, bool)> rows =
+    // Icon, label, value, and whether it is stale: greyed when the last
+    // fix is old, where the rider was rather than where they are.
+    final List<(IconData, String, String, bool)> facts =
         <(IconData, String, String, bool)>[
-      if (card.statusLabel case final String status)
-        (_statusIcon, l10n.walletDetailStatus, status, false),
       if (card.etaMinutes case final int eta)
         (Icons.schedule_rounded, l10n.arrivingIn, l10n.minutesAway(eta), false),
-      // Greyed when the last fix is old: where the rider was, not where
-      // they are.
       if (riderLine != null)
         (
           Icons.two_wheeler_rounded,
@@ -991,80 +1297,100 @@ class _OrderCard extends StatelessWidget {
         ),
     ];
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          if (heading != null)
-            Row(
-              children: <Widget>[
-                Icon(Icons.receipt_long_rounded, size: 18, color: green),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        heading,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w800),
+    final List<Widget> parts = <Widget>[
+      if (restaurant != null || number != null)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Expanded(
+              child: restaurant == null
+                  ? const SizedBox.shrink()
+                  : Text(
+                      restaurant,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurface,
+                        fontWeight: FontWeight.w600,
+                        height: 1.3,
                       ),
-                      if (subheading != null)
-                        Text(
-                          subheading,
-                          textDirection: TextDirection.ltr,
-                          style: theme.textTheme.labelSmall
-                              ?.copyWith(color: muted),
-                        ),
-                    ],
+                    ),
+            ),
+            if (number != null) ...<Widget>[
+              const SizedBox(width: 12),
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  number,
+                  textDirection: TextDirection.ltr,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: muted,
+                    letterSpacing: 0.2,
                   ),
                 ),
-              ],
-            ),
-          if (heading != null && rows.isNotEmpty)
-            Divider(height: 18, color: theme.colorScheme.outlineVariant),
-          for (final (IconData icon, String label, String value, bool stale)
-              in rows)
+              ),
+            ],
+          ],
+        ),
+      if (card.statusLabel case final String status)
+        StatusLine(
+          label: status,
+          status: card.status,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurface,
+            height: 1.35,
+          ),
+        ),
+      for (final (IconData icon, String label, String value, bool stale)
+          in facts)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(icon, size: 16, color: muted),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Icon(icon, size: 18, color: stale ? muted : green),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          label,
-                          style: theme.textTheme.labelSmall
-                              ?.copyWith(color: muted),
-                        ),
-                        Text(
-                          value,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: stale
-                                ? muted.withValues(alpha: 0.7)
-                                : theme.colorScheme.onSurface,
-                          ),
-                        ),
-                      ],
+                  Text(
+                    label,
+                    style: theme.textTheme.labelSmall?.copyWith(color: muted),
+                  ),
+                  Text(
+                    value,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      height: 1.35,
+                      color: stale
+                          ? muted.withValues(alpha: 0.7)
+                          : theme.colorScheme.onSurface,
                     ),
                   ),
                 ],
               ),
             ),
+          ],
+        ),
+    ];
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          for (int i = 0; i < parts.length; i++) ...<Widget>[
+            // A little more room under the heading than between facts.
+            if (i > 0) SizedBox(height: i == 1 ? 12 : 8),
+            parts[i],
+          ],
         ],
       ),
     );
@@ -1096,13 +1422,13 @@ class _Thumb extends StatelessWidget {
       onPressed: chosen ? null : onTap,
       icon: Icon(
         up ? Icons.thumb_up_outlined : Icons.thumb_down_outlined,
-        color: theme.colorScheme.onSurfaceVariant,
+        color: _quiet(theme),
       ),
       selectedIcon: Icon(
         up ? Icons.thumb_up_rounded : Icons.thumb_down_rounded,
         color: theme.brightness == Brightness.dark
             ? AppColors.greenLight
-            : AppColors.greenDeep,
+            : AppColors.greenInk,
       ),
     );
   }
@@ -1238,7 +1564,8 @@ class _DotsState extends State<_Dots> with SingleTickerProviderStateMixin {
   }
 }
 
-/// The app talking, not a person: centred and quiet, never a bubble.
+/// The app talking, not a person: a small grey line under the replies,
+/// never a bubble, never centred italics.
 class _NoticeRow extends StatelessWidget {
   const _NoticeRow({
     super.key,
@@ -1258,36 +1585,43 @@ class _NoticeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final TextStyle? style = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-      fontStyle: icon == null ? FontStyle.italic : null,
-    );
+    final Color muted = theme.colorScheme.onSurfaceVariant;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 4, 24, 14),
+      // Lined up with the replies, not centred: a quiet line in the
+      // thread, not a heading over it.
+      padding: const EdgeInsetsDirectional.fromSTEB(38, 0, 16, 16),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          if (icon == null)
-            Text(text, textAlign: TextAlign.center, style: style)
-          else
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Icon(
-                  icon,
-                  size: 16,
-                  color: theme.colorScheme.onSurfaceVariant,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: Icon(
+                  icon ?? Icons.info_outline_rounded,
+                  size: 15,
+                  color: muted,
                 ),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(text, textAlign: TextAlign.center, style: style),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  text,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: muted, height: 1.4),
                 ),
-              ],
-            ),
+              ),
+            ],
+          ),
           if (action != null)
-            TextButton(
-              key: actionKey,
-              onPressed: onAction,
-              child: Text(action!),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 15),
+              child: TextButton(
+                key: actionKey,
+                onPressed: onAction,
+                child: Text(action!),
+              ),
             ),
         ],
       ),
@@ -1379,7 +1713,7 @@ class _Unreachable extends StatelessWidget {
                   onPressed: () =>
                       openLink(context, Uri(scheme: 'tel', path: phone)),
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.greenDeep,
+                    backgroundColor: AppColors.greenInk,
                     foregroundColor: Colors.white,
                   ),
                   icon: const Icon(Icons.call_rounded, size: 18),
@@ -1465,6 +1799,8 @@ class _Composer extends StatelessWidget {
     required this.onChanged,
     required this.onSend,
     required this.onSpeak,
+    this.showPerson = false,
+    this.onPerson,
   });
 
   final TextEditingController controller;
@@ -1476,6 +1812,14 @@ class _Composer extends StatelessWidget {
   /// The microphone: asks the question by voice.
   final VoidCallback onSpeak;
 
+  /// "Talk to a person", above the box, for as long as the assistant has
+  /// the thread: the way out is never more than one tap away, and never
+  /// hidden in a menu.
+  final bool showPerson;
+
+  /// Null while a request is out, which greys the button.
+  final VoidCallback? onPerson;
+
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
@@ -1485,59 +1829,91 @@ class _Composer extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+          padding: EdgeInsets.fromLTRB(12, showPerson ? 2 : 8, 8, 8),
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: theme.colorScheme.outline)),
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Expanded(
-                child: TextField(
-                  key: const ValueKey<String>('support-composer'),
-                  controller: controller,
-                  focusNode: focusNode,
-                  enabled: enabled,
-                  minLines: 1,
-                  maxLines: 5,
-                  textCapitalization: TextCapitalization.sentences,
-                  onChanged: onChanged,
-                  decoration: InputDecoration(
-                    hintText: l10n.supportComposerHint,
-                    isDense: true,
-                    filled: true,
-                    fillColor: theme.colorScheme.surfaceContainerLow,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(24),
-                      borderSide: BorderSide.none,
-                    ),
+              if (showPerson)
+                TextButton.icon(
+                  key: const ValueKey<String>('support-person'),
+                  onPressed: onPerson,
+                  // Always there, never loud: green is kept for the
+                  // customer's words and the one action on a reply.
+                  style: TextButton.styleFrom(
+                    foregroundColor: theme.colorScheme.onSurface,
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                  ),
+                  icon: const Icon(Icons.support_agent_rounded, size: 18),
+                  label: Text(
+                    l10n.supportTalkToPerson,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              // The microphone while the box is empty, send once there is
-              // something to send: the one button is always the next step.
-              ValueListenableBuilder<TextEditingValue>(
-                valueListenable: controller,
-                builder: (BuildContext context, TextEditingValue value, _) {
-                  final bool typed = value.text.trim().isNotEmpty;
-                  return IconButton.filled(
-                    key: ValueKey<String>(
-                      typed ? 'support-send' : 'support-mic',
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: <Widget>[
+                  Expanded(
+                    child: TextField(
+                      key: const ValueKey<String>('support-composer'),
+                      controller: controller,
+                      focusNode: focusNode,
+                      enabled: enabled,
+                      minLines: 1,
+                      maxLines: 5,
+                      textCapitalization: TextCapitalization.sentences,
+                      onChanged: onChanged,
+                      decoration: InputDecoration(
+                        hintText: l10n.supportComposerHint,
+                        isDense: true,
+                        filled: true,
+                        fillColor: theme.colorScheme.surfaceContainerLow,
+                        contentPadding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(24),
+                          borderSide: BorderSide.none,
+                        ),
+                        // The microphone lives in the box, quiet: speaking
+                        // is another way to type, not a second send.
+                        suffixIcon: IconButton(
+                          key: const ValueKey<String>('support-mic'),
+                          tooltip: l10n.supportVoiceSpeak,
+                          onPressed: enabled ? onSpeak : null,
+                          icon: Icon(
+                            Icons.mic_rounded,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
                     ),
-                    tooltip: typed ? l10n.supportSend : l10n.supportVoiceSpeak,
-                    onPressed: enabled ? (typed ? onSend : onSpeak) : null,
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppColors.greenDeep,
-                      foregroundColor: Colors.white,
-                    ),
-                    icon: Icon(typed ? Icons.send_rounded : Icons.mic_rounded),
-                  );
-                },
+                  ),
+                  const SizedBox(width: 6),
+                  // Always there, lit once there is something to send.
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: controller,
+                    builder: (BuildContext context, TextEditingValue value, _) {
+                      final bool typed = value.text.trim().isNotEmpty;
+                      return IconButton.filled(
+                        key: const ValueKey<String>('support-send'),
+                        tooltip: l10n.supportSend,
+                        onPressed: enabled && typed ? onSend : null,
+                        style: IconButton.styleFrom(
+                          backgroundColor: AppColors.greenInk,
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor:
+                              theme.colorScheme.surfaceContainerLow,
+                          disabledForegroundColor:
+                              theme.colorScheme.onSurfaceVariant,
+                        ),
+                        icon: const Icon(Icons.arrow_upward_rounded),
+                      );
+                    },
+                  ),
+                ],
               ),
             ],
           ),
@@ -1577,7 +1953,7 @@ class _ClosedBar extends StatelessWidget {
               key: const ValueKey<String>('support-start-new'),
               onPressed: onStartNew,
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.greenDeep,
+                backgroundColor: AppColors.greenInk,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(46),
               ),
@@ -1595,3 +1971,227 @@ String _time(BuildContext context, DateTime at) =>
       TimeOfDay.fromDateTime(at),
       alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
     );
+
+/// Same calendar day, on the phone's clock.
+bool _sameDay(DateTime a, DateTime b) {
+  final DateTime x = a.toLocal();
+  final DateTime y = b.toLocal();
+  return x.year == y.year && x.month == y.month && x.day == y.day;
+}
+
+/// More than an hour between two messages: marked in the thread, since an
+/// afternoon's quiet between replies otherwise looks like a moment.
+bool _longGap(DateTime earlier, DateTime later) =>
+    later.difference(earlier) > const Duration(hours: 1);
+
+/// Two messages in one run: the same voice (the assistant, the customer, or
+/// one named person) on the same day, with no long gap between them. A note
+/// from the app ends any run.
+bool _sameRun(SupportMessage a, SupportMessage b) {
+  if (a.sender == SupportSender.system || b.sender == SupportSender.system) {
+    return false;
+  }
+  return a.sender == b.sender &&
+      (a.sender != SupportSender.agent || a.agentName == b.agentName) &&
+      _sameDay(a.createdAt, b.createdAt) &&
+      !_longGap(a.createdAt, b.createdAt);
+}
+
+/// "Today", or the date, over the first message of each day; the time over
+/// a message that comes more than an hour after the one before it.
+class _DayDivider extends StatelessWidget {
+  const _DayDivider({required this.day, this.timeOnly = false});
+
+  final DateTime day;
+
+  /// The same day as the message above: the time is what is news.
+  final bool timeOnly;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final DateTime local = day.toLocal();
+    final String label = timeOnly
+        ? _time(context, local)
+        : _sameDay(local, DateTime.now())
+            // The wallet's "Today": the same word, already in every language.
+            ? AppLocalizations.of(context).walletToday
+            : MaterialLocalizations.of(context).formatMediumDate(local);
+    return Center(
+      key: ValueKey<String>(
+        timeOnly
+            ? 'support-gap-${local.year}-${local.month}-${local.day}-'
+                '${local.hour}-${local.minute}'
+            : 'support-day-${local.year}-${local.month}-${local.day}',
+      ),
+      child: Container(
+        margin: const EdgeInsets.only(top: 8, bottom: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(
+          label,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Did that sort it out?", after `support.idle_prompt_seconds` of silence.
+/// A row at the foot of the thread, not a dialog: it interrupts nobody.
+/// "Yes" closes the thread (`POST …/close`); "I still need help" takes the
+/// row away until either side writes again. The two weigh the same, so
+/// neither answer is pushed.
+class _SettledAsk extends StatelessWidget {
+  const _SettledAsk({required this.onYes, required this.onNo});
+
+  /// Null while a request is already out.
+  final VoidCallback? onYes;
+  final VoidCallback? onNo;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final Color line = theme.colorScheme.outlineVariant;
+    final ButtonStyle style = OutlinedButton.styleFrom(
+      foregroundColor: theme.colorScheme.onSurface,
+      side: BorderSide(color: theme.colorScheme.outline),
+      minimumSize: const Size(0, 44),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
+    );
+    return Padding(
+      key: const ValueKey<String>('support-settled-ask'),
+      padding: const EdgeInsets.only(top: 8, bottom: 16),
+      child: Column(
+        children: <Widget>[
+          // The question centred between two rules of equal length; a long
+          // translation wraps rather than pushing the rules off.
+          LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints box) => Row(
+              children: <Widget>[
+                Expanded(child: Divider(color: line)),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth * 0.7),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    // Read out when it appears, since it appears on its own.
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        l10n.supportSettledAsk,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(child: Divider(color: line)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: <Widget>[
+              OutlinedButton.icon(
+                key: const ValueKey<String>('support-settled-yes'),
+                onPressed: onYes,
+                style: style,
+                icon: Icon(
+                  Icons.check_rounded,
+                  size: 18,
+                  color: theme.brightness == Brightness.dark
+                      ? AppColors.greenLight
+                      : AppColors.greenInk,
+                ),
+                label: Text(l10n.supportSettledYes),
+              ),
+              OutlinedButton(
+                key: const ValueKey<String>('support-settled-no'),
+                onPressed: onNo,
+                style: style,
+                child: Text(l10n.supportSettledNo),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// No answer after half a minute. Not shown as a failure: it is the moment
+/// somebody is most likely to give up, so a person is offered first, filled,
+/// and asking the assistant again comes second.
+class _TimedOut extends StatelessWidget {
+  const _TimedOut({required this.onPerson, required this.onRetry});
+
+  /// Null when a person cannot be asked for now (the thread is not with
+  /// the assistant, or a request is already out).
+  final VoidCallback? onPerson;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Padding(
+      key: const ValueKey<String>('support-timed-out'),
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+      child: Column(
+        children: <Widget>[
+          Text(
+            l10n.supportTimedOutOffer,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurface,
+              fontWeight: FontWeight.w600,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (onPerson != null)
+            FilledButton.icon(
+              key: const ValueKey<String>('support-timeout-person'),
+              onPressed: onPerson,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.greenInk,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(0, 46),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              icon: const Icon(Icons.support_agent_rounded, size: 20),
+              label: Text(
+                l10n.supportTalkToPerson,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          // Second, and plain: the filled button is the one to see.
+          TextButton(
+            onPressed: onRetry,
+            style: TextButton.styleFrom(
+              foregroundColor: theme.colorScheme.onSurface,
+            ),
+            child: Text(l10n.retry),
+          ),
+        ],
+      ),
+    );
+  }
+}

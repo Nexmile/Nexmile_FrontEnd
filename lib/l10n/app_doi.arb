@@ -854,5 +854,10 @@
   "savedCardRemoveTitle": "एह् कार्ड हटाना ऐ?",
   "savedCardRemoveMessage": "अगली बारी भुगतान करदे बेल्लै एह् नेईं दस्सेआ जाग। उसलै तुस इसगी फ्ही संभाली सकदे ओ।",
   "savedCardRemoved": "कार्ड हटाई गेआ",
-  "supportTypingSlow": "जवाब हाल्ली त्यार होआ करदा ऐ। किश सैकिंड होर लग्गी सकदे न।"
+  "supportTypingSlow": "जवाब हाल्ली त्यार होआ करदा ऐ। किश सैकिंड होर लग्गी सकदे न।",
+  "supportRepliesFast": "किश सैकिंडें च जवाब दिंदा ऐ",
+  "supportTimedOutOffer": "हाल्ली जवाब नेईं आया। साढ़ी टीम दा कोई माह्नू एह् गल्ल संभाली सकदा ऐ।",
+  "supportSettledAsk": "के तुंदी समस्या हल होई गेई?",
+  "supportSettledYes": "हां, होई गेआ",
+  "supportSettledNo": "मिगी हाल्ली बी मदद लोड़दी ऐ"
 }

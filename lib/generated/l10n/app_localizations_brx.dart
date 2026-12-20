@@ -2528,4 +2528,20 @@ class AppLocalizationsBrx extends AppLocalizations {
   @override
   String get supportTypingSlow =>
       'दासिमबो फिननाय थियारि खालामगासिनो दङ। आरो खायसे सेकेन्ड नांनो हागोन।';
+
+  @override
+  String get supportRepliesFast => 'खायसे सेकेन्डआव फिननाय होयो';
+
+  @override
+  String get supportTimedOutOffer =>
+      'दासिमबो फिननाय मोनाखै। जोंनि दलनि मोनसे सुबुङा नोंथांखौ मदद होनो हागोन।';
+
+  @override
+  String get supportSettledAsk => 'नोंथांनि जेंना समाधान जाबाय ना?';
+
+  @override
+  String get supportSettledYes => 'नंगौ, जोबबाय';
+
+  @override
+  String get supportSettledNo => 'आंनो दासिमबो मदद नांगौ';
 }

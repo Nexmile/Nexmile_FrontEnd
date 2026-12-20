@@ -160,6 +160,9 @@ class _RiderMapState extends State<RiderMap> with TickerProviderStateMixin {
 
   bool _cameraBusy = false;
 
+  /// Framing attempts the map refused in a row. See [_frame].
+  int _frameRefusals = 0;
+
   @override
   void initState() {
     super.initState();
@@ -214,6 +217,13 @@ class _RiderMapState extends State<RiderMap> with TickerProviderStateMixin {
 
     if (widget.follow && !oldWidget.follow) _frame();
     if (widget.padding != oldWidget.padding) _frame();
+    // Before a rider the two pins are all the framing has, so a pin that
+    // arrives or moves (a later poll, an older server's fallback replaced)
+    // reframes; no rider fix is coming to do it.
+    if (widget.destination != oldWidget.destination ||
+        widget.restaurant != oldWidget.restaurant) {
+      _frame();
+    }
   }
 
   @override
@@ -354,12 +364,20 @@ class _RiderMapState extends State<RiderMap> with TickerProviderStateMixin {
         );
       } else {
         await map.animateCamera(
-          gm.CameraUpdate.newLatLngBounds(_bounds(points), 72),
+          gm.CameraUpdate.newLatLngBounds(framingBounds(points), 72),
         );
       }
+      _frameRefusals = 0;
     } catch (_) {
-      // The map can refuse bounds before its first layout; the next fix
-      // frames it again.
+      // The map can refuse bounds before its first layout. With a rider the
+      // next fix frames it again; without one nothing would, and the
+      // restaurant could sit off screen, so try again shortly, a few times.
+      if (widget.rider == null && _frameRefusals < 3) {
+        _frameRefusals++;
+        Future<void>.delayed(const Duration(milliseconds: 400), () {
+          if (mounted) _frame();
+        });
+      }
     } finally {
       _cameraBusy = false;
     }
@@ -373,35 +391,6 @@ class _RiderMapState extends State<RiderMap> with TickerProviderStateMixin {
     if (rider == null || shop == null || home == null) return false;
     return distanceMetres(rider, shop) < distanceMetres(rider, home) &&
         distanceMetres(rider, shop) > 80;
-  }
-
-  static gm.LatLngBounds _bounds(List<LatLng> points) {
-    double south = points.first.latitude;
-    double north = south;
-    double west = points.first.longitude;
-    double east = west;
-    for (final LatLng p in points) {
-      if (p.latitude < south) south = p.latitude;
-      if (p.latitude > north) north = p.latitude;
-      if (p.longitude < west) west = p.longitude;
-      if (p.longitude > east) east = p.longitude;
-    }
-    // Two points a few metres apart would zoom past street level.
-    const double minSpan = 0.003;
-    if (north - south < minSpan) {
-      final double mid = (north + south) / 2;
-      south = mid - minSpan / 2;
-      north = mid + minSpan / 2;
-    }
-    if (east - west < minSpan) {
-      final double mid = (east + west) / 2;
-      west = mid - minSpan / 2;
-      east = mid + minSpan / 2;
-    }
-    return gm.LatLngBounds(
-      southwest: gm.LatLng(south, west),
-      northeast: gm.LatLng(north, east),
-    );
   }
 
   /// The part of the route still ahead of the rider, drawn in from the rider
@@ -446,8 +435,13 @@ class _RiderMapState extends State<RiderMap> with TickerProviderStateMixin {
             }()
             : const <LatLng>[];
 
-    final LatLng initial =
-        rider ?? destination ?? restaurant ?? const LatLng(13.0827, 80.2707);
+    // Before a rider, start between the two pins: inside the 1 km delivery
+    // radius both are on screen at this zoom even before the framing lands.
+    final LatLng initial = rider ??
+        (destination != null && restaurant != null
+            ? lerpLatLng(destination, restaurant, 0.5)
+            : destination ?? restaurant) ??
+        const LatLng(13.0827, 80.2707);
     final double pulse = _pulse.value;
 
     return gm.GoogleMap(
@@ -579,4 +573,38 @@ class _RiderMapState extends State<RiderMap> with TickerProviderStateMixin {
       },
     );
   }
+}
+
+/// The box the camera fits on the tracking map: every point given, and
+/// never less than about 330 m a side, so a kitchen and a door 140 m apart
+/// show with their street around them rather than at rooftop zoom.
+/// Goes wherever the points are, whichever city that is.
+@visibleForTesting
+gm.LatLngBounds framingBounds(List<LatLng> points) {
+  double south = points.first.latitude;
+  double north = south;
+  double west = points.first.longitude;
+  double east = west;
+  for (final LatLng p in points) {
+    if (p.latitude < south) south = p.latitude;
+    if (p.latitude > north) north = p.latitude;
+    if (p.longitude < west) west = p.longitude;
+    if (p.longitude > east) east = p.longitude;
+  }
+  // Two points a few metres apart would zoom past street level.
+  const double minSpan = 0.003;
+  if (north - south < minSpan) {
+    final double mid = (north + south) / 2;
+    south = mid - minSpan / 2;
+    north = mid + minSpan / 2;
+  }
+  if (east - west < minSpan) {
+    final double mid = (east + west) / 2;
+    west = mid - minSpan / 2;
+    east = mid + minSpan / 2;
+  }
+  return gm.LatLngBounds(
+    southwest: gm.LatLng(south, west),
+    northeast: gm.LatLng(north, east),
+  );
 }

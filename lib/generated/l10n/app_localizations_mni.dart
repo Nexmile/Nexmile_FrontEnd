@@ -2523,4 +2523,20 @@ class AppLocalizationsMni extends AppLocalizations {
   @override
   String get supportTypingSlow =>
       'পাউখুম হৌজিকসু শেম্মিন্নরি। সেকেন্দ খরা হেন্না চংবা য়াই।';
+
+  @override
+  String get supportRepliesFast => 'সেকেন্দ খরাগী মনুংদা পাউখুম পী';
+
+  @override
+  String get supportTimedOutOffer =>
+      'হৌজিক ফাওবা পাউখুম লাক্তে। ঐখোয়গী তীমগী মী অমনা মসিগী থৌদাং লৌবা য়াই।';
+
+  @override
+  String get supportSettledAsk => 'নহাক্কী অৱাবা অদু চুমথোক্লবরা?';
+
+  @override
+  String get supportSettledYes => 'হোয়, লোইরে';
+
+  @override
+  String get supportSettledNo => 'ঐহাক্না হৌজিকসু মতেং মথৌ তাই';
 }

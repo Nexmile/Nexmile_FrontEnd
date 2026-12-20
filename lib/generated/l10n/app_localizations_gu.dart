@@ -2521,4 +2521,20 @@ class AppLocalizationsGu extends AppLocalizations {
   @override
   String get supportTypingSlow =>
       'જવાબ હજી તૈયાર થઈ રહ્યો છે. થોડી વધુ સેકન્ડ લાગી શકે છે.';
+
+  @override
+  String get supportRepliesFast => 'થોડી સેકન્ડમાં જવાબ આપે છે';
+
+  @override
+  String get supportTimedOutOffer =>
+      'હજી જવાબ આવ્યો નથી. અમારી ટીમની કોઈ વ્યક્તિ આ વાત આગળ સંભાળી શકે છે.';
+
+  @override
+  String get supportSettledAsk => 'શું તમારી સમસ્યા ઉકેલાઈ ગઈ?';
+
+  @override
+  String get supportSettledYes => 'હા, થઈ ગયું';
+
+  @override
+  String get supportSettledNo => 'મારે હજી મદદ જોઈએ છે';
 }

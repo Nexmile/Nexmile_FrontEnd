@@ -458,7 +458,7 @@ class Order {
       cancelledAt: asDate(json['cancelled_at']),
       cancellationReason: json['cancellation_reason'] as String?,
       dispatchStatus: DispatchStatus.fromWire(json['dispatch_status']),
-      dispatchLabel: _nonEmpty(json['dispatch_status_label']),
+      dispatchLabel: _dispatchLabel(json),
       tip: OrderTip.fromJson(json['tip']),
       items: asMapList(json['items'])
           .map(OrderItem.fromJson)
@@ -498,10 +498,20 @@ class OrderTracking {
     this.cancellationReason,
     this.tip,
     this.chat,
+    this.dispatchStatus,
+    this.dispatchLabel,
   });
 
   final OrderStatus status;
   final String statusLabel;
+
+  /// Where finding a rider has got to, when the tracker sends it: fresher
+  /// than the order's copy, which is read once when the screen opens. Null
+  /// from a server that sends it on the order alone.
+  final DispatchStatus? dispatchStatus;
+
+  /// The server's translated sentence for [dispatchStatus], shown as is.
+  final String? dispatchLabel;
 
   /// The chat with the delivery partner: on, and how much is unread. Null
   /// from a server without the chat.
@@ -640,6 +650,10 @@ class OrderTracking {
       cancellationReason: json['cancellation_reason'] as String?,
       tip: OrderTip.fromJson(json['tip']),
       chat: OrderChatInfo.fromJson(json['chat']),
+      dispatchStatus: json.containsKey('dispatch_status')
+          ? DispatchStatus.fromWire(json['dispatch_status'])
+          : null,
+      dispatchLabel: _dispatchLabel(json),
     );
   }
 }
@@ -698,6 +712,17 @@ String _addressLine(Object? raw) {
       .map((Object? part) => part == null ? '' : '$part'.trim())
       .where((String part) => part.isNotEmpty)
       .join(', ');
+}
+
+/// The server's sentence for the dispatch state. Sent as `dispatch_label`
+/// (`dispatch_status_label` is read too, for an older server). A value shaped
+/// like a translation key (`portal.dispatch.searching`) is a phrase the
+/// server has no translation for, and our own words are better than that.
+String? _dispatchLabel(Map<String, dynamic> json) {
+  final String? label =
+      _nonEmpty(json['dispatch_label'] ?? json['dispatch_status_label']);
+  if (label == null) return null;
+  return RegExp(r'^[a-z0-9_]+(\.[a-z0-9_]+)+$').hasMatch(label) ? null : label;
 }
 
 String? _nonEmpty(Object? raw) {

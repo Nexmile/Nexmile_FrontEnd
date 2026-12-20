@@ -2533,4 +2533,20 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get supportTypingSlow =>
       'जवाफ तयार हुँदैछ। अझै केही सेकेन्ड लाग्न सक्छ।';
+
+  @override
+  String get supportRepliesFast => 'केही सेकेन्डमै जवाफ दिन्छ';
+
+  @override
+  String get supportTimedOutOffer =>
+      'अहिलेसम्म जवाफ आएको छैन। हाम्रो टोलीका एक जना व्यक्तिले यो कुरा सम्हाल्न सक्नुहुन्छ।';
+
+  @override
+  String get supportSettledAsk => 'तपाईंको समस्या समाधान भयो?';
+
+  @override
+  String get supportSettledYes => 'हो, भयो';
+
+  @override
+  String get supportSettledNo => 'मलाई अझै मद्दत चाहियो';
 }

@@ -2517,4 +2517,20 @@ class AppLocalizationsMai extends AppLocalizations {
   @override
   String get supportTypingSlow =>
       'उत्तर एखनो तैयार भऽ रहल अछि। किछु सेकंड आर लागि सकैत अछि।';
+
+  @override
+  String get supportRepliesFast => 'किछु सेकंड मे उत्तर दैत अछि';
+
+  @override
+  String get supportTimedOutOffer =>
+      'अखन धरि उत्तर नहि आयल। हमर टीमक कियो व्यक्ति ई बात आगाँ सम्हारि सकैत छथि।';
+
+  @override
+  String get supportSettledAsk => 'अहाँक समस्याक समाधान भेल?';
+
+  @override
+  String get supportSettledYes => 'हँ, भऽ गेल';
+
+  @override
+  String get supportSettledNo => 'हमरा एखनो मदति चाही';
 }

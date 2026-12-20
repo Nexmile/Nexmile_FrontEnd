@@ -2538,4 +2538,20 @@ class AppLocalizationsKs extends AppLocalizations {
   @override
   String get supportTypingSlow =>
       'جواب چھُ وُنہِ تیار گژھان۔ بێیہِ کینٛہہ سیکنڈ ہیٚکن لگِتھ۔';
+
+  @override
+  String get supportRepliesFast => 'کینٛہہ سیکنڈن منٛز چھُ جواب دِوان';
+
+  @override
+  String get supportTimedOutOffer =>
+      'وُنہِ چھُ نہ جواب آمُت۔ سانِس ٹیمہِ ہُند اکھ انسان ہیٚکہِ یہ کتھ سنبالِتھ۔';
+
+  @override
+  String get supportSettledAsk => 'توہہِ ہُند مسلہٕ گوا حل؟';
+
+  @override
+  String get supportSettledYes => 'آ، حل گو';
+
+  @override
+  String get supportSettledNo => 'مےٚ چھےٚ وُنہِ مددٕچ ضرورت';
 }

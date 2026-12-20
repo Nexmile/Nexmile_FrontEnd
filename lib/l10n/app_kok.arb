@@ -854,5 +854,10 @@
   "savedCardRemoveTitle": "हें कार्ड काडचें?",
   "savedCardRemoveMessage": "फुडल्या फावटीं पेमेंट करतना हें कार्ड दिसचें ना. तेन्ना तुमी तें परत जतनाय करूंक शकतात.",
   "savedCardRemoved": "कार्ड काडलें",
-  "supportTypingSlow": "जाप अजून तयार जाता. आनीक कांय सेकंद लागूं येतात."
+  "supportTypingSlow": "जाप अजून तयार जाता. आनीक कांय सेकंद लागूं येतात.",
+  "supportRepliesFast": "कांय सेकंदांनी जाप दिता",
+  "supportTimedOutOffer": "अजून जाप मेळूंक ना. आमच्या पंगडांतलो एक मनीस हें फुडें सांबाळूंक शकता.",
+  "supportSettledAsk": "तुमची समस्या सुटली काय?",
+  "supportSettledYes": "हय, जालें",
+  "supportSettledNo": "म्हाका अजून मदत जाय"
 }

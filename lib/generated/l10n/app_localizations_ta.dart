@@ -2554,4 +2554,20 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get supportTypingSlow =>
       'பதில் தயாராகிக்கொண்டிருக்கிறது. இன்னும் சில நொடிகள் ஆகலாம்.';
+
+  @override
+  String get supportRepliesFast => 'சில நொடிகளில் பதில் அளிக்கும்';
+
+  @override
+  String get supportTimedOutOffer =>
+      'இன்னும் பதில் வரவில்லை. எங்கள் குழுவைச் சேர்ந்த ஒருவர் இதைக் கவனித்துக்கொள்ளலாம்.';
+
+  @override
+  String get supportSettledAsk => 'பிரச்சினை தீர்ந்ததா?';
+
+  @override
+  String get supportSettledYes => 'ஆம், முடிந்தது';
+
+  @override
+  String get supportSettledNo => 'எனக்கு இன்னும் உதவி வேண்டும்';
 }

@@ -2528,4 +2528,20 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get supportTypingSlow =>
       'উত্তর এখনও তৈরি হচ্ছে। আরও কয়েক সেকেন্ড লাগতে পারে।';
+
+  @override
+  String get supportRepliesFast => 'কয়েক সেকেন্ডেই উত্তর দেয়';
+
+  @override
+  String get supportTimedOutOffer =>
+      'এখনও উত্তর আসেনি। আমাদের টিমের একজন এর দায়িত্ব নিতে পারেন।';
+
+  @override
+  String get supportSettledAsk => 'আপনার সমস্যার সমাধান হয়েছে?';
+
+  @override
+  String get supportSettledYes => 'হ্যাঁ, হয়ে গেছে';
+
+  @override
+  String get supportSettledNo => 'আমার এখনও সাহায্য লাগবে';
 }

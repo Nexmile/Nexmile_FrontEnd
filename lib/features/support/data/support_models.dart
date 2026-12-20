@@ -41,6 +41,7 @@ class SupportAction {
     this.statusLabel,
     this.orderNumber,
     this.amount,
+    this.placedAt,
   });
 
   /// What this build knows how to do. Anything else is skipped without a
@@ -90,6 +91,27 @@ class SupportAction {
   /// Already formatted ("₹429").
   final String? amount;
 
+  /// When it was placed, as the server wrote it
+  /// (`2026-11-28T19:12:00+05:30`, already India time).
+  final String? placedAt;
+
+  /// [placedAt]'s date and clock time exactly as written, with no time-zone
+  /// conversion: the time on the restaurant's clock. Null when absent or
+  /// unreadable.
+  DateTime? get placedClock {
+    final RegExpMatch? m = RegExp(
+      r'^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})',
+    ).firstMatch(placedAt ?? '');
+    if (m == null) return null;
+    return DateTime(
+      int.parse(m[1]!),
+      int.parse(m[2]!),
+      int.parse(m[3]!),
+      int.parse(m[4]!),
+      int.parse(m[5]!),
+    );
+  }
+
   /// A `select_order` the app can draw as a card rather than one long label:
   /// one with something to say beside the restaurant. Offers made before
   /// these fields existed carry at most a bare title, and stay a chip whose
@@ -97,7 +119,7 @@ class SupportAction {
   bool get isOrderCard =>
       code == 'select_order' &&
       title != null &&
-      (detail != null || statusLabel != null);
+      (detail != null || statusLabel != null || placedClock != null);
 
   static SupportAction? fromJson(Map<String, dynamic> json) {
     final String code = asString(json['code']).trim();
@@ -119,6 +141,7 @@ class SupportAction {
       statusLabel: text('status_label'),
       orderNumber: text('order_number'),
       amount: text('amount'),
+      placedAt: text('placed_at'),
     );
   }
 
@@ -132,6 +155,7 @@ class SupportAction {
         if (statusLabel != null) 'status_label': statusLabel,
         if (orderNumber != null) 'order_number': orderNumber,
         if (amount != null) 'amount': amount,
+        if (placedAt != null) 'placed_at': placedAt,
       };
 }
 
@@ -279,6 +303,7 @@ class SupportMessage {
 
   SupportMessage copyWith({
     String? id,
+    String? clientId,
     DeliveryState? state,
     String? feedback,
   }) =>
@@ -287,7 +312,7 @@ class SupportMessage {
         sender: sender,
         content: content,
         createdAt: createdAt,
-        clientId: clientId,
+        clientId: clientId ?? this.clientId,
         agentName: agentName,
         actions: actions,
         card: card,
@@ -364,8 +389,10 @@ enum ConversationStatus {
   handedOver,
   closed;
 
+  /// `with_agent` is read as [handedOver] too: the December 2026 brief on
+  /// asking whether a thread is finished names a person's thread that way.
   static ConversationStatus fromJson(Object? raw) => switch (asString(raw)) {
-        'handed_over' => handedOver,
+        'handed_over' || 'with_agent' => handedOver,
         'closed' || 'resolved' => closed,
         _ => open,
       };

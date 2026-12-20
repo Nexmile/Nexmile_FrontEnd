@@ -2525,4 +2525,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get supportTypingSlow =>
       'Still working on it. This can take a few more seconds.';
+
+  @override
+  String get supportRepliesFast => 'Replies in a few seconds';
+
+  @override
+  String get supportTimedOutOffer =>
+      'No answer yet. Someone from our team can take this over.';
+
+  @override
+  String get supportSettledAsk => 'Did that sort it out?';
+
+  @override
+  String get supportSettledYes => 'Yes, all done';
+
+  @override
+  String get supportSettledNo => 'I still need help';
 }

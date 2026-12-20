@@ -30,6 +30,47 @@ void main() {
     expect(DispatchStatus.assigned.isNews, isFalse);
   });
 
+  test('tracking carries dispatch only when the server sends it', () {
+    final OrderTracking stuck = OrderTracking.fromJson(<String, dynamic>{
+      'status': 'preparing',
+      'status_label': 'Preparing',
+      'dispatch_status': 'no_rider_found',
+      'dispatch_label': '  ',
+    });
+    expect(stuck.dispatchStatus, DispatchStatus.noRiderFound);
+    // A blank label is no label: the app's own words stand in.
+    expect(stuck.dispatchLabel, isNull);
+
+    // The field the server sends is `dispatch_label`.
+    expect(
+      OrderTracking.fromJson(<String, dynamic>{
+        'status': 'preparing',
+        'status_label': 'Preparing',
+        'dispatch_status': 'searching',
+        'dispatch_label': 'ரைடரைத் தேடுகிறோம்',
+      }).dispatchLabel,
+      'ரைடரைத் தேடுகிறோம்',
+    );
+    // A phrase the server could not translate arrives as its key: never
+    // shown to a customer.
+    expect(
+      OrderTracking.fromJson(<String, dynamic>{
+        'status': 'preparing',
+        'status_label': 'Preparing',
+        'dispatch_status': 'searching',
+        'dispatch_label': 'portal.dispatch.searching',
+      }).dispatchLabel,
+      isNull,
+    );
+
+    // Absent is not "unknown": the order's own copy is then the one to use.
+    final OrderTracking silent = OrderTracking.fromJson(<String, dynamic>{
+      'status': 'preparing',
+      'status_label': 'Preparing',
+    });
+    expect(silent.dispatchStatus, isNull);
+  });
+
   test('every request carries the chosen language', () async {
     late http.Request sent;
     final ApiClient client = ApiClient(

@@ -87,17 +87,25 @@ Dart defines:
   - `route_starts_at` (`restaurant` | `rider`) says where that polyline begins;
   - `next_stop` (`restaurant` | `customer`) says where the rider is heading;
   - `restaurant` and `destination` give the two pins;
-  - before a rider is assigned, the map shows both pins and the food route, with a "finding a delivery partner" state;
+  - before a rider is assigned, the map fits both pins and shows the food route, with a "finding a delivery partner" state. It reframes when a pin changes, and retries a refused fit, since no rider fix will;
+  - `no_rider_found` is its own state (support icon, no spinner, orange wash), on both the tracking and order screens. Dispatch comes from `/track` when sent, else from the order, which is re-read every fourth poll while searching;
+  - the sheet opens with the restaurant and order number, since two orders from one kitchen look alike;
   - the rider card appears only once there is a rider;
   - the order details block is at the bottom.
+  - **A white map with no streets** is almost always the Maps key, not the app: look for "Authorization failure" in logcat. A fresh clone without `android/maps.properties` builds with an empty key and only a Gradle warning, and a phone whose build's SHA-1 isn't on the key draws white too.
 - **Support chat** (`features/support`), against the `/v1/support/...` calls in `docs/API.md`:
-  - **Replies:** a reply is expected only while `pending_reply` is true. The chat polls every 2 seconds for at most 30 seconds.
-  - **Hand-over:** once the thread is `handed_over`, a person owns it. The chat shows no typing dots and no timeout, and offers "Start a new chat".
+  - **Replies:** a reply is expected only while `pending_reply` is true. The chat polls every 2 seconds for at most 30 seconds. Keep the 30: since December 2026 a reply can take about 26 s.
+  - **Timeout:** after 30 s with no reply, the chat offers a person first (a filled button), and "Retry" second. Retry resends under the same `client_id`, which the controller keeps even when the server's copy of the message drops it.
+  - **"Did that sort it out?":** after `support.idle_prompt_seconds` (app config; none sent means never) of silence since the last message, a row at the foot of the thread, never a dialog. "Yes" posts `/close`; "I still need help" hides it for that silence, kept in preferences. Never on a handed-over thread, while waiting or timed out, or offline.
+  - **Talk to a person:** while the assistant has the thread, a "Talk to a person" button sits above the composer the whole time (key `support-person`). The ⋮ menu holds only "Mark as solved".
+  - **Hand-over:** once the thread is `handed_over` (also read from `with_agent`), a person owns it. The chat shows no typing dots and no timeout, and offers "Start a new chat".
   - **Language:** the thread's language comes from `data.language` or `meta.language`.
   - **Order cards:** `SupportOrderCard` shows an order inside the chat. `restaurant` is a string.
-  - **Chips:** a chosen chip turns green with a tick and the others grey out.
-  - **Order choices:** a `select_order` with `detail` or `status_label` is a card (title and amount, then `detail` whole, with an icon from the raw `status`). Without them it stays a chip. Never show `status` as words, never split `detail`, and treat every order field as optional.
-  - **Waiting:** the typing row changes its words after 10 s.
+  - **Buttons on a reply:** one filled button per message: the first destination (`track_order`, `view_order`, `call_rider`, `reorder`, `leave_review`, `close_thread`), else `talk_to_person`. Everything else is a plain text button. Filled means primary, never "tapped": a chosen one-time choice gets a tick and the others fade. Order choices without a card are tonal chips. No outlines.
+  - **Order choices:** a `select_order` is a card (a faint fill, no border) when it has `status_label` or `placed_at`: title and amount (tabular figures), then a `StatusLine` ("● Ready · 4:10 pm", the dot coloured from the raw `status`), then the order number, smallest and grey. Without those but with `detail`, the card shows `detail` whole. With neither, it stays a chip. `placed_at` is shown on its own wall clock, never converted between zones. Never show `status` as words, never split `detail`, and treat every order field as optional.
+  - **Layout:** name and avatar once per run of messages from one sender, time once at the end of a run, a "Today" or date divider, a time divider after more than an hour's gap (which also starts a new run), system lines as small grey left-aligned text, spacing on an 8 grid (8 in a run, 24 between runs), and the mic inside the field with the send button always beside it. The title has "Replies in a few seconds" under it while the assistant has the thread.
+  - **Colours:** text on green uses `AppColors.greenInk` (#28800C) and orange text uses `orangeInk` (#C74200), because white on `greenDeep` is 4.37:1 and fails AA. `status_tone.dart` holds the status dot colours (amber, blue, green, grey) for light and dark; the colour goes on the dot only, never on the words. Only the support chat uses the ink colours so far; buttons elsewhere still put white on `greenDeep`.
+  - **Waiting:** the typing row changes its words after 10 s. With replies taking up to 26 s, that line now carries most long waits.
   - **Voice:** `support_voice.dart` uses on-device speech-to-text and `flutter_tts`, with no audio uploaded. Replies are read from the `spoken` field when present.
   - **iPhone audio:** reading aloud uses the playback audio mode, so the silent switch doesn't mute it.
 - **Wallet** (`features/wallet`): Razorpay sits behind the `PaymentGateway` interface. Orders are paid only by cash on delivery or wallet; Razorpay is used for wallet top-ups alone.
@@ -152,12 +160,13 @@ A fresh clone needs both files recreated by hand. The road route for tracking is
 - **Plugins:** most come through Swift Package Manager. `flutter_tts`, `flutter_secure_storage` and `google_maps_flutter_ios` need CocoaPods, and `Podfile.lock` is committed.
 - **Permission text:** the microphone and speech permission texts in `Info.plist` cover both search and the support assistant. Keep them in step with how the app uses the microphone.
 
-## Open items (as of 2026-12-16)
+## Open items (as of 2026-12-20)
 
 - **User:** rotate the old Maps key. If it is an app key, put the new key in both apps and rebuild before deleting the old one, or maps go blank on installed phones.
-- **On a device:** on an iPhone, check that replies are read aloud with the silent switch on.
-- **Translations:** have a native speaker review the guessed voice strings.
-- **Backend, server speech:** `POST /v1/speech/transcribe` and `/speak` have no request/response shapes yet. `speech_enabled` is parsed but not used. Two briefs disagreed on whether `false` hides the mic; the app keeps the on-device mic.
-- **Backend, saved cards on top-ups:** the app passes `customer_id` (with `save: 1`) to Razorpay only if `POST /v1/wallet/topups` sends one. So far only `POST /v1/orders/{id}/payment` does, and the app doesn't pay orders online.
-- **Support design pass:** Tamil screenshots of the waiting state and the order buttons are in `docs/mockups/`, waiting for approval before the wider visual pass (an always-visible "Talk to a person", the timeout as an escalation, the status colours, dark mode).
-- **Banners:** `/v1/home` caps the carousel at 4 of the 6 banners. The backend will raise the cap if asked.
+- **On a device:** on an iPhone, check that replies are read aloud with the silent switch on. On the Android phone with the white tracking map, run the logcat check first (`adb logcat | grep -i "Authorization\|Google Maps"`, with the key masked, since that log prints it). No phone was attached here.
+- **Support handovers:** a handover on an ordinary "where is my order" after the backend's December 2026 timeout fix means the fix wasn't enough. Tell the backend.
+- **Translations:** have a native speaker review the guessed voice strings, and the support strings `supportRepliesFast`, `supportTimedOutOffer`, `supportSettledAsk`, `supportSettledYes` and `supportSettledNo` in sat, brx, mni, ks, kok, doi, sa and mai.
+- **Server speech (not built):** the contract for `POST /v1/speech/transcribe` and `/speak` is in `docs/API.md`. Both answer 503 until the backend sets a provider. They will give notice; the client, the privacy texts and the `Info.plist` texts then ship in one release. Until then the on-device mic stays, and `speech_enabled: false` never hides it.
+- **Razorpay saved cards on top-ups:** `POST /v1/wallet/topups` now sends `customer_id` (null means no saved section). Before release, check in Razorpay test mode that `save: 1` shows the save-card consent, and tell the backend if it doesn't.
+- **Support redesign:** built (December 2026), with the backend's design pass and the "Did that sort it out?" row. The push version of that question waits for the `support.notify` scope, after launch.
+- **App-wide contrast:** buttons outside the support chat still put white text on `greenDeep` (4.37:1). Move them to `greenInk`. The rider app likely has the same problem.
